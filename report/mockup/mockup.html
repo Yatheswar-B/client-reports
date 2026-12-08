@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Client Report — suggested design (mockup)</title>
+<style>
+  :root { --gain:#008a17; --loss:#ec4647; --loss-text:#b91c1c; --blue:#257de0; --ind:#6a4ce2; --bsk:#00b894; --muted:#6b7280; --border:#e5e7eb; --soft:#f9fafb; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #111827; background: #fff; font-size: 14px; }
+  nav { height: 56px; background: #1f2937; color: #fff; display: flex; align-items: center; padding: 0 20px; gap: 16px; }
+  nav .brand { font-weight: 600; font-size: 18px; }
+  nav .asof { margin-left: auto; font-size: 13px; color: #d1d5db; display: flex; align-items: center; gap: 14px; }
+  nav .live { display: inline-flex; align-items: center; gap: 6px; background: rgba(0,138,23,.18); color: #86efac; padding: 3px 10px; border-radius: 999px; font-weight: 600; font-size: 12px; }
+  nav .live i { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.25); }
+  nav .who { color: #fff; font-weight: 500; }
+  .layout { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 56px); }
+  aside { background: #f3f4f6; border-right: 1px solid var(--border); padding: 16px 0; }
+  aside a { display: block; padding: 8px 20px; color: #374151; text-decoration: none; font-size: 14px; border-left: 3px solid transparent; }
+  aside a.active { background: #e5e7eb; border-left-color: var(--blue); font-weight: 600; }
+  aside h4 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 12px 20px 6px; }
+  aside .sub { padding-left: 40px; font-size: 13.5px; }
+  main { padding: 22px 24px 32px; }
+  .seg { display: inline-flex; gap: 4px; padding: 4px; background: #f3f4f6; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 18px; }
+  .seg b { font-size: 14px; font-weight: 600; color: #4b5563; padding: 8px 16px; border-radius: 7px; }
+  .seg b.on { background: #fff; color: #111827; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .seg small { display: inline-block; margin-left: 6px; padding: 1px 7px; font-size: 12px; border-radius: 999px; background: #e5e7eb; }
+  .seg b.on small { background: var(--blue); color: #fff; }
+  .pos { color: var(--gain); } .neg { color: var(--loss-text); } .mut { color: var(--muted); }
+  .new { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .05em; color: #fff; background: #f59e0b; border-radius: 4px; padding: 1px 6px; vertical-align: 2px; margin-left: 6px; }
+
+  /* KPI row */
+  .kpis { display: grid; grid-template-columns: 1.35fr 1fr 1fr 1fr 1fr; gap: 12px; }
+  .card { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .card .label { font-size: 12px; color: var(--muted); }
+  .card .value { font-size: 22px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .card .note { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+  .hero-card { background: linear-gradient(180deg,#f0f7ff,#fff); border-color: #bfdbfe; }
+  .hero-card .value { font-size: 28px; }
+  .split { display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: #e5e7eb; margin-top: 12px; gap: 2px; }
+  .split i { display: block; height: 100%; }
+  .pnl-rows { margin-top: 10px; font-size: 13px; }
+  .pnl-rows div { display: flex; justify-content: space-between; padding: 2px 0; }
+  .pnl-rows div b { font-variant-numeric: tabular-nums; }
+  .pnl-rows .tot { border-top: 1px solid var(--border); margin-top: 4px; padding-top: 5px; font-weight: 700; }
+
+  h2 { font-size: 16px; margin: 24px 0 10px; display: flex; align-items: baseline; gap: 10px; }
+  h2 .hint { font-size: 12px; font-weight: 400; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .tw { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  th { text-align: left; font-size: 12px; font-weight: 600; color: #4b5563; background: var(--soft); padding: 9px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td { padding: 9px 12px; border-bottom: 1px solid #f1f5f9; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  tr:last-child td { border-bottom: 0; }
+  .num { text-align: right; }
+  .badge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+  .b-act { background: #dcfce7; color: #166534; } .b-in { background: #f3f4f6; color: #4b5563; }
+  .tag { font-size: 11px; color: var(--muted); font-weight: 500; margin-left: 6px; }
+  .minibar { display: inline-flex; width: 110px; height: 6px; border-radius: 3px; overflow: hidden; background: #e5e7eb; vertical-align: middle; margin-right: 8px; }
+  .minibar i { background: var(--blue); }
+  .row-profit td { background: #f0fdf4; } .row-loss td { background: #fef2f2; }
+  .group td { background: #f3f4f6; font-weight: 600; font-size: 12.5px; }
+  .group span { font-weight: 400; color: var(--muted); margin-left: 8px; }
+
+  /* target progress */
+  .tgt { display: flex; align-items: center; gap: 8px; }
+  .track { position: relative; width: 120px; height: 8px; border-radius: 4px; background: #e5e7eb; overflow: hidden; }
+  .track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--gain); }
+  .tgt small { font-size: 12px; color: #374151; min-width: 92px; }
+  .tgt.below .track { background: #fee2e2; }
+  .tgt.below small { color: var(--loss-text); }
+
+  .chips { display: flex; gap: 8px; margin-bottom: 12px; }
+  .chip { font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); color: #374151; background: #fff; }
+  .chip.on { background: #111827; color: #fff; border-color: #111827; }
+  .chip small { font-weight: 500; opacity: .7; margin-left: 4px; }
+
+  /* strategy page */
+  .title { font-size: 22px; font-weight: 700; } .subt { color: var(--muted); margin-top: 2px; }
+  .sticky { position: sticky; left: 0; background: #fff; box-shadow: 1px 0 0 var(--border); }
+  .toggle { margin-left: auto; font-size: 12.5px; font-weight: 600; color: var(--blue); }
+  .caption { position: fixed; right: 18px; bottom: 16px; background: #111827; color: #fff; font-size: 12px; padding: 8px 12px; border-radius: 8px; opacity: .9; }
+  section { display: none; } section.show { display: block; }
+</style>
+</head>
+<body>
+<nav>
+  <span class="brand">Client Report</span>
+  <span class="asof">As of 4 Dec 2026, 5:30 pm <span class="live"><i></i>Live prices</span><span class="who">yatheswartwo</span></span>
+</nav>
+<div class="layout">
+  <aside>
+    <a class="active" href="#">Overview</a>
+    <h4>Individual</h4><a href="#">6% I1</a><a href="#">▾ 10%</a><a class="sub" href="#">I1</a><a class="sub" href="#">I2</a>
+    <h4>Basket</h4><a href="#">2% B1</a><a href="#">3% B1</a><a href="#">▾ 3.5%</a><a class="sub" href="#">B1</a><a class="sub" href="#">B2</a><a class="sub" href="#">B3</a><a href="#">6% B1</a><a href="#">▾ 10%</a><a class="sub" href="#">B1</a><a class="sub" href="#">B2</a>
+  </aside>
+  <main>
+
+<!-- ============ 1. OVERVIEW ============ -->
+<section id="overview">
+  <div class="seg"><b class="on">Overview</b><b>Open positions <small>24</small></b><b>Summary <small>11</small></b></div>
+  <div class="kpis">
+    <div class="card hero-card">
+      <div class="label">Current value <span class="new">NEW</span></div>
+      <div class="value">₹50,87,397.79</div>
+      <div class="pnl-rows">
+        <div><span class="mut">Realized P&amp;L</span><b class="pos">+₹5,447.95</b></div>
+        <div><span class="mut">Unrealized P&amp;L</span><b class="neg">−₹6,886.11</b></div>
+        <div class="tot"><span>Total P&amp;L</span><b class="neg">−₹1,438.16</b></div>
+      </div>
+    </div>
+    <div class="card"><div class="label">Total capital</div><div class="value">₹50,94,283.90</div>
+      <div class="split"><i style="flex:16.1;background:var(--blue)"></i><i style="flex:34.8;background:#cbd5e1"></i></div>
+      <div class="note">Deployed <b>₹16,13,703</b> · Free <b>₹34,80,096</b><br>+ ₹11,02,955 returned to bank</div></div>
+    <div class="card"><div class="label">Realized P&amp;L</div><div class="value pos">+₹5,447.95</div>
+      <div class="split"><i style="flex:4284;background:var(--ind)"></i><i style="flex:1163;background:var(--bsk)"></i></div>
+      <div class="note">Individual <b class="pos">+₹4,284.90</b> · Basket <b class="pos">+₹1,163.05</b><br>17 closed so far</div></div>
+    <div class="card"><div class="label">Open positions</div><div class="value">24</div>
+      <div class="split"><i style="flex:5;background:var(--ind)"></i><i style="flex:19;background:var(--bsk)"></i></div>
+      <div class="note">Individual <b>5</b> · Basket <b>19</b><br><span class="pos">14 in profit</span> · <span class="neg">10 in loss</span></div></div>
+    <div class="card"><div class="label">Subscriptions</div><div class="value">11</div>
+      <div class="split"><i style="flex:3;background:var(--ind)"></i><i style="flex:8;background:var(--bsk)"></i></div>
+      <div class="note">Individual <b>3</b> · Basket <b>8</b><br>9 active · 2 inactive</div></div>
+  </div>
+
+  <h2>Strategies <span class="new">REPLACES THE 2 CHARTS</span> <span class="hint">one row each · click to open</span></h2>
+  <div class="tw"><table>
+    <thead><tr><th>Strategy</th><th>Status</th><th class="num">Capital</th><th>Deployed / Free</th><th class="num">Realized P&amp;L</th><th class="num">Unrealized P&amp;L</th><th class="num">Open</th></tr></thead>
+    <tbody>
+      <tr><td><b>10% I2</b><span class="tag">Individual</span></td><td><span class="badge b-act">active</span></td><td class="num">₹11,04,284.90</td><td><span class="minibar"><i style="width:45%"></i></span>45% deployed</td><td class="num mut">₹0.00</td><td class="num pos">+₹10,378.50</td><td class="num">5</td></tr>
+      <tr><td><b>10% B1</b><span class="tag">Basket</span></td><td><span class="badge b-act">active</span></td><td class="num">₹5,00,000.00</td><td><span class="minibar"><i style="width:99%"></i></span>99% deployed</td><td class="num mut">₹0.00</td><td class="num neg">−₹606.60</td><td class="num">5</td></tr>
+      <tr><td><b>10% B2</b><span class="tag">Basket</span></td><td><span class="badge b-act">active</span></td><td class="num">₹5,00,000.00</td><td><span class="minibar"><i style="width:99%"></i></span>99% deployed</td><td class="num mut">₹0.00</td><td class="num neg">−₹606.60</td><td class="num">5</td></tr>
+      <tr><td><b>2% B1</b><span class="tag">Basket</span></td><td><span class="badge b-act">active</span></td><td class="num">₹2,60,000.00</td><td><span class="minibar"><i style="width:0%"></i></span>all free</td><td class="num pos">+₹1,647.55</td><td class="num mut">—</td><td class="num">0</td></tr>
+      <tr><td><b>3.5% B1</b><span class="tag">Basket</span></td><td><span class="badge b-act">active</span></td><td class="num">₹20,000.00</td><td><span class="minibar"><i style="width:0%"></i></span>all free</td><td class="num neg">−₹484.50</td><td class="num mut">—</td><td class="num">0</td></tr>
+      <tr><td><b>3.5% B3</b><span class="tag">Basket</span></td><td><span class="badge b-act">active</span></td><td class="num">₹20,000.00</td><td><span class="minibar"><i style="width:72%"></i></span>72% deployed</td><td class="num mut">₹0.00</td><td class="num pos">+₹230.99</td><td class="num">3</td></tr>
+      <tr><td><b>6% I1</b><span class="tag">Individual</span></td><td><span class="badge b-in">inactive</span></td><td class="num mut">₹0.00</td><td class="mut">₹6,04,285 returned to bank</td><td class="num pos">+₹5,614.60</td><td class="num mut">—</td><td class="num">0</td></tr>
+      <tr><td><b>10% I1</b><span class="tag">Individual</span></td><td><span class="badge b-in">inactive</span></td><td class="num mut">₹0.00</td><td class="mut">₹4,98,670 returned to bank</td><td class="num neg">−₹1,329.70</td><td class="num mut">—</td><td class="num">0</td></tr>
+      <tr><td class="mut" colspan="7">+ 3 more (3% B1, 3.5% B2, 6% B1)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ 2. OPEN POSITIONS ============ -->
+<section id="open">
+  <div class="seg"><b>Overview</b><b class="on">Open positions <small>24</small></b><b>Summary <small>11</small></b></div>
+  <div class="chips"><span class="chip on">All <small>24</small></span><span class="chip">Individual <small>5</small></span><span class="chip">Basket <small>19</small></span><span class="chip">In profit <small>14</small></span><span class="chip">In loss <small>10</small></span><span class="chip">Near target <small>2</small></span></div>
+  <div class="tw"><table>
+    <thead><tr><th>Stock</th><th class="num">Qty</th><th class="num">Buy price</th><th class="num">LTP</th><th class="num">Unrealized P&amp;L</th><th>To target <span class="new">NEW</span></th><th class="num">Target price</th><th class="num">Days held</th></tr></thead>
+    <tbody>
+      <tr class="group"><td colspan="8">10% I2<span>Individual · 5 stocks · ₹4.9L invested · now <b class="pos">+₹10,378.50</b></span></td></tr>
+      <tr class="row-profit"><td><b>BHARTIARTL</b></td><td class="num">47</td><td class="num">₹2,101.70</td><td class="num">₹2,159.25</td><td class="num pos">+₹2,704.85 <small>+2.7%</small></td><td><div class="tgt"><div class="track"><i style="width:27%"></i></div><small>27% of the way</small></div></td><td class="num">₹2,311.87 <small class="mut">+10%</small></td><td class="num">3</td></tr>
+      <tr class="row-profit"><td><b>MARUTI</b></td><td class="num">7</td><td class="num">₹13,793.00</td><td class="num">₹14,157.75</td><td class="num pos">+₹2,553.25 <small>+2.6%</small></td><td><div class="tgt"><div class="track"><i style="width:26%"></i></div><small>26% of the way</small></div></td><td class="num">₹15,172.30 <small class="mut">+10%</small></td><td class="num">3</td></tr>
+      <tr class="row-profit"><td><b>KOTAKBANK</b></td><td class="num">192</td><td class="num">₹516.55</td><td class="num">₹529.80</td><td class="num pos">+₹2,544.00 <small>+2.6%</small></td><td><div class="tgt"><div class="track"><i style="width:26%"></i></div><small>26% of the way</small></div></td><td class="num">₹568.21 <small class="mut">+10%</small></td><td class="num">3</td></tr>
+      <tr class="row-profit"><td><b>HINDUNILVR</b></td><td class="num">46</td><td class="num">₹2,157.50</td><td class="num">₹2,162.15</td><td class="num pos">+₹213.90 <small>+0.2%</small></td><td><div class="tgt"><div class="track"><i style="width:2%"></i></div><small>2% of the way</small></div></td><td class="num">₹2,373.25 <small class="mut">+10%</small></td><td class="num">3</td></tr>
+      <tr class="group"><td colspan="8">3.5% B2<span>Basket · Rotation 1 · 4 stocks · ₹18.5K invested · now <b class="pos">+₹15.05</b></span></td></tr>
+      <tr class="row-profit"><td><b>NIFTYBEES</b></td><td class="num">16</td><td class="num">₹292.80</td><td class="num">₹299.30</td><td class="num pos">+₹104.00 <small>+2.2%</small></td><td><div class="tgt"><div class="track"><i style="width:63%"></i></div><small>63% of the way</small></div></td><td class="num">₹303.05 <small class="mut">+3.5%</small></td><td class="num">7</td></tr>
+      <tr class="row-loss"><td><b>ARE&amp;M</b></td><td class="num">6</td><td class="num">₹732.00</td><td class="num">₹729.05</td><td class="num neg">−₹17.70 <small>−0.4%</small></td><td><div class="tgt below"><div class="track"></div><small>below buy price</small></div></td><td class="num">₹757.62 <small class="mut">+3.5%</small></td><td class="num">7</td></tr>
+      <tr class="row-loss"><td><b>SHYAMCENT</b></td><td class="num">1,065</td><td class="num">₹4.65</td><td class="num">₹4.60</td><td class="num neg">−₹53.25 <small>−1.1%</small></td><td><div class="tgt below"><div class="track"></div><small>below buy price</small></div></td><td class="num">₹4.81 <small class="mut">+3.5%</small></td><td class="num">7</td></tr>
+      <tr class="group"><td colspan="8">10% B1<span>Basket · Rotation 1 · 5 stocks · ₹4.9L invested · now <b class="neg">−₹606.60</b></span></td></tr>
+      <tr class="row-loss"><td><b>TITAN</b></td><td class="num">21</td><td class="num">₹4,675.30</td><td class="num">₹4,547.10</td><td class="num neg">−₹2,692.20 <small>−2.7%</small></td><td><div class="tgt below"><div class="track"></div><small>below buy price</small></div></td><td class="num">₹5,142.83 <small class="mut">+10%</small></td><td class="num">7</td></tr>
+      <tr class="row-profit"><td><b>BRITANNIA</b></td><td class="num">19</td><td class="num">₹5,065.00</td><td class="num">₹5,167.80</td><td class="num pos">+₹1,953.20 <small>+2.0%</small></td><td><div class="tgt"><div class="track"><i style="width:20%"></i></div><small>20% of the way</small></div></td><td class="num">₹5,571.50 <small class="mut">+10%</small></td><td class="num">7</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ 3. INDIVIDUAL STRATEGY TRADES ============ -->
+<section id="trades">
+  <div class="title">10% I1 <span class="badge b-in" style="font-size:12px;vertical-align:4px">inactive</span></div>
+  <div class="subt">Individual strategy · Target 10%</div>
+  <h2>Trades <span class="hint">(5) · Net profit moved next to the stock · stock column stays fixed when scrolling</span><span class="toggle">Show all columns ▸</span></h2>
+  <div class="tw"><table>
+    <thead><tr><th class="sticky">Stock</th><th>Status</th><th class="num">Net profit <span class="new">MOVED</span></th><th class="num">Qty</th><th class="num">Buy price</th><th class="num">Sell price</th><th class="num">P&amp;L</th><th class="num">Charges</th><th>Bought → Sold</th></tr></thead>
+    <tbody>
+      <tr style="background:#eff6ff"><td class="sticky" style="background:#eff6ff"><b>HINDUNILVR</b></td><td><span class="badge" style="background:#ede9fe;color:#5b21b6">INTRADAY</span></td><td class="num neg"><b>−₹264.14</b></td><td class="num">46</td><td class="num">₹2,117.20</td><td class="num">₹2,117.20</td><td class="num">₹0.00</td><td class="num">₹264.14</td><td>27 Nov, 6:17 pm → 6:37 pm</td></tr>
+      <tr style="background:#eff6ff"><td class="sticky" style="background:#eff6ff"><b>NESTLEIND</b></td><td><span class="badge" style="background:#ede9fe;color:#5b21b6">INTRADAY</span></td><td class="num neg"><b>−₹268.50</b></td><td class="num">75</td><td class="num">₹1,317.00</td><td class="num">₹1,317.00</td><td class="num">₹0.00</td><td class="num">₹268.50</td><td>27 Nov, 6:17 pm → 6:37 pm</td></tr>
+      <tr style="background:#eff6ff"><td class="sticky" style="background:#eff6ff"><b>TITAN</b></td><td><span class="badge" style="background:#ede9fe;color:#5b21b6">INTRADAY</span></td><td class="num neg"><b>−₹267.04</b></td><td class="num">21</td><td class="num">₹4,675.30</td><td class="num">₹4,675.30</td><td class="num">₹0.00</td><td class="num">₹267.04</td><td>27 Nov, 6:17 pm → 6:37 pm</td></tr>
+      <tr style="background:#eff6ff"><td class="sticky" style="background:#eff6ff"><b>ASIANPAINT</b></td><td><span class="badge" style="background:#ede9fe;color:#5b21b6">INTRADAY</span></td><td class="num neg"><b>−₹268.48</b></td><td class="num">39</td><td class="num">₹2,532.60</td><td class="num">₹2,532.60</td><td class="num">₹0.00</td><td class="num">₹268.48</td><td>27 Nov, 6:17 pm → 6:37 pm</td></tr>
+      <tr style="background:#eff6ff"><td class="sticky" style="background:#eff6ff"><b>BRITANNIA</b></td><td><span class="badge" style="background:#ede9fe;color:#5b21b6">INTRADAY</span></td><td class="num neg"><b>−₹261.54</b></td><td class="num">19</td><td class="num">₹5,070.00</td><td class="num">₹5,070.00</td><td class="num">₹0.00</td><td class="num">₹261.54</td><td>27 Nov, 6:17 pm → 6:37 pm</td></tr>
+      <tr><td class="sticky" style="background:var(--soft)"><b>Total</b></td><td style="background:var(--soft)"></td><td class="num neg" style="background:var(--soft)"><b>−₹1,329.70</b></td><td style="background:var(--soft)" colspan="3"></td><td class="num" style="background:var(--soft)"><b>₹0.00</b></td><td class="num" style="background:var(--soft)"><b>₹1,329.70</b></td><td style="background:var(--soft)"></td></tr>
+    </tbody>
+  </table></div>
+  <p class="mut" style="font-size:12px;margin-top:8px">Hidden behind “Show all columns”: Buy amt, Sell amt, Brokerage, Govt &amp; other, Buy/Sell type. Charges = brokerage + govt (hover shows the split).</p>
+</section>
+
+  </main>
+</div>
+<div class="caption">MOCKUP — suggested design, not the live report</div>
+<script>
+  const v = new URLSearchParams(location.search).get('v') || 'overview';
+  document.getElementById(v).classList.add('show');
+  if (v === 'trades') document.querySelector('aside a.active').classList.remove('active');
+</script>
+</body>
+</html>

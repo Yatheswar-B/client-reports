@@ -2775,140 +2775,223 @@
     const pickCols = (cols, keys) => keys.map(k => cols.find(c => c[1] === k)).filter(Boolean)
       .map(c => /_date$/.test(c[1]) ? [c[0], c[1], v => dash(v) ? '—' : new Date(v).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: '2-digit', hour: 'numeric', minute: '2-digit' }), c[3]] : c);
 
-    // One subscription as a PDF section: everything expanded (no tabs), all rotations listed.
-    function pdfSection(s0) {
-      const s = rangeStrategy(s0), sub = SUBS.find(x => x.strategy === s.strategy) || {};
-      let body = '';
+    // ---------- PDF statement: a formal A4 report (its own layout, not a copy of the screen) ----------
+    const PN = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const pAmt = v => dash(v) ? '—' : (v < 0 ? '-' : '') + PN.format(Math.abs(v));            // 1,23,456.00
+    const pPl = v => dash(v) ? '—' : `<span class="${v > 0 ? 'g' : v < 0 ? 'r' : ''}">${v > 0 ? '+' : ''}${pAmt(v)}</span>`;
+    const pRs = v => dash(v) ? '—' : '₹' + pAmt(v);
+    const pDay = v => dash(v) ? '—' : new Date(v).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    const pDayT = v => dash(v) ? '—' : `<span class="nw">${new Date(v).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: '2-digit' })}</span>`;
+    const pQty = v => dash(v) ? '—' : num.format(v);
+    const pPct = v => dash(v) || !isFinite(v) ? '—' : `<span class="${v > 0 ? 'g' : v < 0 ? 'r' : ''}">${v > 0 ? '+' : ''}${v.toFixed(2)}%</span>`;
+    // One table: cols = [header, cell(row) → html, 'n' for numbers]
+    const pTable = (cols, rows, foot, empty = 'Nothing in this period.', rowCls = null) => `<table class="st"><thead><tr>${cols.map(c => `<th class="${c[2] || ''}">${c[0]}</th>`).join('')}</tr></thead>
+      <tbody>${rows.length ? rows.map(r => `<tr class="${rowCls ? rowCls(r) : ''}">${cols.map(c => `<td class="${c[2] || ''}">${c[1](r)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${cols.length}" class="none">${empty}</td></tr>`}</tbody>
+      ${foot ? `<tfoot><tr>${foot.map((f, i) => `<td class="${cols[i]?.[2] || ''}">${f ?? ''}</td>`).join('')}</tr></tfoot>` : ''}</table>`;
+    // Label / value pairs in a ruled box, n pairs per line.
+    const pKv = (pairs, per = 3) => {
+      const rows = []; for (let i = 0; i < pairs.length; i += per) rows.push(pairs.slice(i, i + per));
+      return `<table class="kv">${rows.map(r => `<tr>${r.map(([k, v]) => `<th>${k}</th><td>${v}</td>`).join('')}${'<th></th><td></td>'.repeat(per - r.length)}</tr>`).join('')}</table>`;
+    };
+    const pStatus = x => partSold(x) ? 'Partially sold' : isSold(x) || ['CLOSED', 'INTRADAY'].includes(x.status) || (x.sell_date && x.status !== 'OPEN') ? 'Sold' : partFilled(x) ? 'Partially bought' : 'Held';
+    const pQtyCell = x => {
+      if (partFilled(x)) return `${pQty(x.buy_qty)}/${pQty(x.buy_fill.ordered_qty)}`;
+      if (partSold(x) && x.sell_fill) return `${pQty(x.sell_fill.filled_qty)}/${pQty(x.sell_fill.ordered_qty)} sold`;
+      return pQty(x.buy_qty);
+    };
+    const pRemark = x => [
+      x.sell_date && x.sell_type ? x.sell_type : '',
+      x.replaces ? `Replaces ${x.replaces.stock_name}` : '',
+      x.replacement?.status === 'bought' && x.replaced_by ? `Replaced by ${x.replaced_by.stock_name}` : '',
+      x.replacement && ['waiting', 'pending'].includes(x.replacement.status) ? 'Not replaced yet' : '',
+      x.is_averaged || x.units > 1 ? `${x.units} units` : '',
+    ].filter(Boolean).join('; ') || '—';
+    const pLtp = name => PRICES.get(name);
+    const pLegend = items => `<div class="lg">${items.map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>`;
+    const P_TRADE_LG = pLegend([['#fff', 'Open: still held'], ['#dcfce7', 'Sold in profit'], ['#fee2e2', 'Sold in loss'], ['#dbeafe', 'Intraday: bought &amp; sold the same day'], ['#fef3c7', 'Partially sold']]);
+    const P_PNL_LG = pLegend([['#dcfce7', 'In profit'], ['#fee2e2', 'In loss']]);
+
+    function pdfSubscription(r, no) {
+      const s = rangeStrategy(r.s), sub = r.sub, id = slug(r.name), st = statusOf(s.status_label ? s : sub);
+      const note = nextNote(s, sub);
+      let h = `<div class="sec-head" id="${esc(id)}"><h2>${no}. ${esc(r.name)} <small>${typeName(r.type)} subscription</small></h2><a href="#contents">Back to summary ↑</a></div>`;
+      h += pKv([
+        ['Status', esc(st)], ['Profit treatment', esc(PAYOUT_NAME[s.payout_type] || s.payout_type_label || '—')], ['Target', dash(s.target_pct) ? '—' : `${num.format(s.target_pct * 100)}%`],
+        ['Capital', pRs(r.capital)], ['Deployed in stocks', pRs(r.deployed)], ['Free cash', pRs(r.free)],
+        ['Current value', r.current ? pRs(r.current) : '—'], ['Realized P&amp;L (net)', pPl(r.realized)], ['Unrealized P&amp;L', pPl(r.unr)],
+        ['Gross profit on sales', pPl(r.gross)], ['Charges on sales', pRs(Math.max(0, r.gross - r.realized))], ['Profit paid out', pRs(r.paid)],
+      ]);
+      if (note || s.status_reason) h += `<p class="remark"><b>Remark:</b> ${esc(note?.text || s.status_reason)}</p>`;
+
       if (s.baskets) {
-        const rr = rotRows(s).reverse();
-        body += replWaitingBox(midSales(s));
-        body += `<h2>Rotations <span class="sub2">(${rr.length})</span></h2>`;
-        body += rr.length ? table([
-          ['Rotation', 'n', (v, r) => `<a href="#${esc(slug(s.strategy))}-r${r.i}"><b>Rotation ${plain(r.n)}</b></a> <span class="sub2">${esc(r.b.basket_id || '')}</span>`],
-          ['Status', 'b', (v, r) => badge(r.b.status_label || r.b.status)],
-          ['Bought', 'o', (v, r) => shortDate(r.o.buy_date)],
-          ['Sold', 'o', (v, r) => r.done ? shortDate(r.o.sell_date) : 'Running'],
-          ['Stocks', 'st', (v, r) => stocksText(r)],
-          ['Invested', 'o', (v, r) => rupees(r.o.invested || 0), true],
-          ['Sell amount', 'o', (v, r) => r.done ? rupees(r.o.sell_amt || 0) : '—', true],
-          ['Gross profit', 'o', (v, r) => dash(r.o.pandl) ? '—' : `<span class="${cls(r.o.pandl)}">${sgnR(r.o.pandl)}</span>`, true],
-          ['Charges', 'charges', v => rupees(v), true],
-          ['Net profit', 'net', v => v === null ? '<span class="sub2">after sale</span>' : `<span class="${cls(v)}">${sgnR(v)}</span>`, true],
-          ['Return', 'ret', v => pctText(v), true],
-        ], rr) : '<div class="empty">No baskets in this period.</div>';
-        rr.forEach(r => {
-          const cols = pickCols(basketCols(r.st), ['stock_name', 'replacement', 'buy_qty', 'buy_date', 'buy_price', 'buy_amt', 'buy_charges', 'sell_date', 'sell_qty', 'sell_price', 'sell_amt', 'sell_charges', 'pandl', 'net_profit', 'status']);
-          body += `<div class="pdf-rot" id="${esc(slug(s.strategy))}-r${r.i}"><h3>Rotation ${plain(r.n)} <span class="sub2">${esc(r.b.basket_id || '')}</span> ${badge(r.b.status_label || r.b.status)}</h3>
-            ${rotationStrip(r.o, r.b)}
-            ${table(cols, r.st, { footer: r.b.stock_totals, rowAttrs: x => `class="${tradeRowClass(x)}"` })}</div>`;
+        const rr = rotRows(s);
+        h += `<h3>${no}.1 Rotation summary</h3>`;
+        h += pTable([
+          ['Rotation', x => `<a href="#${esc(id)}-r${x.i}">Rotation ${x.n}</a>`],
+          ['Status', x => esc(x.b.status_label || x.b.status)],
+          ['Bought on', x => pDay(x.o.buy_date)], ['Sold on', x => x.done ? pDay(x.o.sell_date) : 'Running'],
+          ['Stocks', x => pQty(x.st.length), 'n'],
+          ['Invested', x => pAmt(x.o.invested), 'n'], ['Sell value', x => x.done ? pAmt(x.o.sell_amt) : '—', 'n'],
+          ['Gross P&amp;L', x => x.done ? pPl(x.o.pandl) : '—', 'n'], ['Charges', x => pAmt(x.charges), 'n'],
+          ['Net P&amp;L', x => x.net === null ? '—' : pPl(x.net), 'n'], ['Return', x => pPct(x.ret), 'n'],
+        ], rr, ['Total', '', '', '', '', pAmt(rr.reduce((a, x) => a + (+x.o.invested || 0), 0)), '', rr.some(x => x.done) ? pPl(rr.filter(x => x.done).reduce((a, x) => a + (+x.o.pandl || 0), 0)) : '—',
+          pAmt(rr.reduce((a, x) => a + x.charges, 0)), rr.some(x => x.net !== null) ? pPl(rr.reduce((a, x) => a + (x.net || 0), 0)) : '—', ''], undefined,
+          x => x.done ? ((x.net || 0) < 0 ? 'row-loss' : 'row-profit') : partSold(x.b) || String(x.b.status_label).startsWith('Partially') ? 'row-partial' : '');
+        h += pLegend([['#fff', 'Running'], ['#dcfce7', 'Sold in profit'], ['#fee2e2', 'Sold in loss'], ['#fef3c7', 'Partially sold']]);
+        rr.slice().reverse().forEach((x, k) => {
+          h += `<div class="rot" id="${esc(id)}-r${x.i}"><h3>${no}.${k + 2} Rotation ${x.n} <small>${esc(x.b.basket_id || '')} · ${pDay(x.o.buy_date)} to ${x.done ? pDay(x.o.sell_date) : 'running'} · ${esc(x.b.status_label || '')} · unit ${pRs(x.b.unit_size)}</small></h3>`;
+          const rows = x.st.map(y => {
+            const sold = isSold(y), ltp = pLtp(y.stock_name) ?? y.ltp, held = y.held_qty ?? y.buy_qty;
+            const cur = sold ? y.sell_amt : dash(ltp) ? null : held * ltp;
+            return { y, sold, ltp, cur, pl: sold ? y.pandl : cur === null ? null : cur - held * y.buy_price, ch: (+y.buy_charges || 0) + (+y.sell_charges || 0) };
+          });
+          h += pTable([
+            ['Stock', z => `<b>${esc(z.y.stock_name)}</b>`], ['Qty', z => pQtyCell(z.y), 'n'],
+            ['Buy price', z => pAmt(z.y.buy_price), 'n'], ['Buy value', z => pAmt(z.y.buy_amt), 'n'],
+            ['Sell price / LTP', z => z.sold ? pAmt(z.y.sell_price) : `${pAmt(z.ltp)}<i>LTP</i>`, 'n'],
+            ['Sell / current value', z => pAmt(z.cur), 'n'], ['Charges', z => pAmt(z.ch), 'n'],
+            ['P&amp;L', z => z.pl === null ? '—' : z.sold ? pPl(z.pl) : `${pPl(z.pl)}<i>unrealized</i>`, 'n'],
+            ['Status', z => pStatus(z.y)], ['Remarks', z => esc(pRemark(z.y))],
+          ], rows, ['Total', '', '', pAmt(rows.reduce((a, z) => a + (+z.y.buy_amt || 0), 0)), '', pAmt(rows.reduce((a, z) => a + (z.cur || 0), 0)),
+            pAmt(rows.reduce((a, z) => a + z.ch, 0)), pPl(rows.reduce((a, z) => a + (z.pl || 0), 0)), '', ''], undefined, z => tradeRowClass(z.y));
+          h += '</div>';
         });
+        if (rr.length) h += P_TRADE_LG;
       } else {
-        const trades = s.trades || [];
-        const keys = ['stock_name', 'status', 'replacement', 'units', 'buy_date', 'buy_qty', 'buy_price', 'buy_amt', 'sell_date', 'sell_qty', 'sell_price', 'sell_amt', 'pandl', 'total_charges', 'net_profit']
-          .filter(k => k !== 'replacement' || trades.some(t => t.replaces || (t.replacement && t.replacement.status !== 'not_applicable')));
-        body += replWaitingBox(trades);
-        body += `<h2>Trades <span class="sub2">(${trades.length})</span></h2>`;
-        body += trades.length ? table(pickCols(tradeCols, keys), trades, { rowAttrs: r => `class="${tradeRowClass(r)}"` }) : '<div class="empty">No trades in this period.</div>';
+        const trades = s.trades || [], sold = trades.filter(t => t.sell_date), held = TRADES.filter(t => t.strategy === r.name && t.open);
+        h += `<h3>${no}.1 Transactions <small>(stocks bought or sold in the period)</small></h3>`;
+        h += pTable([
+          ['Stock', t => `<b>${esc(t.stock_name)}</b>`], ['Qty', t => pQtyCell(t), 'n'],
+          ['Buy date', t => pDayT(t.buy_date)], ['Buy price', t => pAmt(t.buy_price), 'n'], ['Buy value', t => pAmt(t.buy_amt), 'n'],
+          ['Sell date', t => pDayT(t.sell_date)], ['Sell price', t => pAmt(t.sell_price), 'n'], ['Sell value', t => pAmt(t.sell_amt), 'n'],
+          ['Charges', t => pAmt(t.total_charges), 'n'], ['Net P&amp;L', t => pPl(t.net_profit), 'n'],
+          ['Status', t => pStatus(t)], ['Remarks', t => esc(pRemark(t))],
+        ], trades, ['Total', '', '', '', pAmt(trades.reduce((a, t) => a + (+t.buy_amt || 0), 0)), '', '', pAmt(sold.reduce((a, t) => a + (+t.sell_amt || 0), 0)),
+          pAmt(trades.reduce((a, t) => a + (+t.total_charges || 0), 0)), pPl(sold.reduce((a, t) => a + (+t.net_profit || 0), 0)), '', ''], undefined, tradeRowClass);
+        if (trades.length) h += P_TRADE_LG;
+        h += `<h3>${no}.2 Holdings as on ${pDay(DATA.as_of)}</h3>`;
+        h += pTable([
+          ['Stock', p => `<b>${esc(p.stock_name)}</b>`], ['Qty held', p => pQty(p.held_qty), 'n'], ['Buy price', p => pAmt(p.buy_price), 'n'],
+          ['Invested', p => pAmt(p.invested), 'n'], ['LTP', p => pAmt(p.ltp_now ?? p.ltp), 'n'], ['Current value', p => pAmt(p.value), 'n'],
+          ['Unrealized P&amp;L', p => pPl(p.unrealized), 'n'], ['Change', p => pPct(p.unrealized_pct), 'n'],
+        ], held, ['Total', '', '', pAmt(held.reduce((a, p) => a + (p.invested || 0), 0)), '', pAmt(held.reduce((a, p) => a + (p.value || 0), 0)),
+          pPl(held.reduce((a, p) => a + (p.unrealized || 0), 0)), ''], 'No stocks held.', p => pnlRowClass(p.unrealized));
+        if (held.length) h += P_PNL_LG;
       }
-      if (body.includes('row-')) body += TRADE_LEGEND;
-      if ((s.top_ups || []).length) body += `<h2>Top-ups</h2>${topUpsTable(s)}`;
-      if ((s.capital_history || []).length) body += `<h2>Money in &amp; out</h2>${moneyTable(s)}`;
-      const cards = s.trades ? individualCards(s, sub) : s.baskets ? basketCards(s, sub) : '';
-      return `<div class="pdf-sec-head"><h1>${esc(s.strategy)} ${bookBadge(s.status_label ? s : sub)}</h1><a class="pdf-top" href="#contents">↑ Contents</a></div>
-        <div class="sub">${sublineOf(s)}</div>
-        ${statusBanner(s)}${cards}${body}`;
+      const mv = [...(s.capital_history || [])].sort((a, b) => new Date(a.date) - new Date(b.date));
+      const sch = (s.top_ups || []).filter(t => t.state === 'scheduled');
+      h += `<h3>${no}.${s.baskets ? rotRows(s).length + 2 : 3} Money in &amp; out</h3>`;
+      h += pTable([
+        ['Date', m => pDay(m.date)], ['Particulars', m => esc(m.label || m.type) + (m.related_strategy && !String(m.label || '').includes(m.related_strategy) ? ` (${esc(m.related_strategy)})` : '')],
+        ['Money in', m => m.amount > 0 ? pAmt(m.amount) : '', 'n'], ['Money out', m => m.amount < 0 ? pAmt(-m.amount) : '', 'n'],
+      ], mv, ['Total', '', pAmt(mv.filter(m => m.amount > 0).reduce((a, m) => a + m.amount, 0)), pAmt(-mv.filter(m => m.amount < 0).reduce((a, m) => a + m.amount, 0))]);
+      if (sch.length) h += `<p class="remark"><b>Scheduled:</b> ${sch.map(t => `top-up of ${pRs(t.amount)} (${esc(t.mode_label || '')}) on ${pDay(t.effective_from)}`).join('; ')}.</p>`;
+      return `<section class="sub-sec">${h}</section>`;
     }
 
-    function pdfHtml({ R, names, note, to }) {
-      const c = DATA.client || {};
+    function pdfHtml({ R, names }) {
+      const c = DATA.client || {}, now = new Date();
       const logo = document.querySelector('.app-logo svg')?.outerHTML || '';
-      const now = new Date();
-      const content = withRange(R, () => {
-        const all = subRows();
-        const rows = names.size ? all.filter(r => names.has(r.name)) : all;
-        const sum = k => rows.reduce((a, r) => a + (r[k] || 0), 0);
-        const brk = brokerageByStrategy(rows.map(r => r.s));
-        const brokerage = brk.reduce((a, b) => a + b.brokerage, 0), govt = brk.reduce((a, b) => a + b.govt, 0);
-        const realized = sum('realized'), unr = sum('unr'), gross = sum('gross');
-        const head = `<div class="pdf-mini">${logo}<b>RBH</b> · Portfolio statement · ${esc(c.name || '')} (${esc(c.client_code || '')}) · ${esc(R.label)}</div>`;
-        const summary = `<div class="cards kpis">
-          ${kpi('Total capital', money(sum('capital')), miniSplit([{ value: sum('deployed'), color: 'var(--blue)', label: 'Deployed', text: shortInr(sum('deployed')) }, { value: sum('free'), color: '#cbd5e1', label: 'Free', text: shortInr(sum('free')) }]), `Money in ${rows.length} subscription${rows.length === 1 ? '' : 's'}`)}
-          ${kpi('Current value', money(sum('current')), '', `Stocks at ${esc(shortDate(DATA.as_of))} prices + free cash`)}
-          ${kpi('Total P&amp;L', signed(realized + unr), miniSplit([{ value: Math.abs(realized), color: realized < 0 ? 'var(--loss)' : 'var(--gain)', label: 'Realized', text: sgnR(realized) }, { value: Math.abs(unr), color: '#cbd5e1', label: 'Unrealized', text: sgnR(unr) }]), `Realized gross ${sgnR(gross)} − charges`)}
-          ${kpi('Profit paid out', money(sum('paid')), '', 'As per each payout type')}
-          ${kpi('Brokerage (incl. GST)', money(brokerage), '', `Govt & other charges ${rupees(govt)}`)}
-        </div>`;
-        const list = table([
-          ['Subscription', 'name', (v, r) => `<a href="#${esc(slug(v))}"><b>${esc(v)}</b></a><div class="sub2">${typeName(r.type)}${r.s.payout_type_label ? ' · ' + esc(r.s.payout_type_label) : ''}</div>`],
-          ['Status', 's', (v, r) => bookBadge(r.s.status_label ? r.s : r.sub)],
-          ['Capital', 'capital', v => rupees(v), true],
-          ['Current value', 'current', v => v ? rupees(v) : '—', true],
-          ['Realized P&amp;L', 'realized', (v, r) => `<span class="${cls(v)}">${sgnR(v)}</span>${r.gross ? `<div class="sub2">gross ${sgnR(r.gross)}</div>` : ''}`, true],
-          ['Unrealized', 'unr', v => `<span class="${cls(v)}">${sgnR(v)}</span>`, true],
-          ['Profit paid out', 'paid', v => v ? rupees(v) : '—', true],
-          ['Open positions', 'open', v => plain(v || 0), true],
-          ['', 'name', v => `<a class="pdf-go" href="#${esc(slug(v))}">View →</a>`],
-        ], rows, { footer: { __label: `Total · ${rows.length}`, capital: sum('capital'), current: sum('current'), realized, unr, paid: sum('paid'), open: sum('open'), gross } });
-        const first = `<section class="sheet">
-            <header class="lh"><div class="lh-brand">${logo}<div><b>RBH</b><small>Trading Platform</small></div></div>
-              <div class="lh-co"><b>${esc(COMPANY.name)}</b><br>${esc(COMPANY.address)}<br>${esc(COMPANY.contact)}<br><span>${esc(COMPANY.reg)}</span></div></header>
-            <div class="lh-bar"></div>
-            <div class="lh-title"><div><h1>Portfolio statement</h1><div class="sub2">Period: <b>${esc(R.label)}</b> · Figures as of ${esc(date(DATA.as_of))}</div></div>
-              <div class="lh-meta">Statement no. <b>${esc(c.client_code || '')}-${now.toISOString().slice(0, 10).replace(/-/g, '')}</b><br>Generated on ${esc(date(now))}</div></div>
-            <h2>Summary</h2>${summary}
-            <h2 id="contents">Subscriptions <span class="sub2">· click a name to jump to its page</span></h2>${list}
-          </section>`;
-        const secs = rows.map((r, i) => `<section class="sheet" id="${esc(slug(r.name))}">${head}${pdfSection(r.s)}${i === rows.length - 1 ? pdfEnd() : ''}</section>`).join('');
-        return first + secs;
-      });
-      // Icons are drawn here, then the finished markup goes into the PDF document.
-      const tmp = document.createElement('div'); tmp.hidden = true; tmp.innerHTML = content; document.body.appendChild(tmp);
-      if (window.lucide) lucide.createIcons();
-      tmp.querySelectorAll('.banner').forEach(b => b.classList.add('open'));
-      tmp.querySelectorAll('[data-help]').forEach(e => e.removeAttribute('data-help'));
-      const out = tmp.innerHTML; tmp.remove();
-      const css = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n');
-      const foot = `${COMPANY.name} · Portfolio statement · ${c.name || ''} (${c.client_code || ''}) · ${R.label}`.replace(/"/g, '');
-      return `<!DOCTYPE html><ht${""}ml><he${""}ad><meta charset="utf-8"><title>Portfolio statement - ${esc(c.client_code || '')} - ${esc(R.label)}</title>
-        <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Roboto:wght@300..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-        <style>${css}
-        @page { size: A4 landscape; margin: 12mm 12mm 14mm;
-          @bottom-left { content: "${foot}"; font: 7.5pt Roboto, sans-serif; color: #94a3b8; }
-          @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7.5pt Roboto, sans-serif; color: #94a3b8; } }
-        html, body { overflow: auto !important; height: auto !important; background: #e5e7eb !important; }
-        body { margin: 0; padding: 16px 0; font-family: Roboto, system-ui, sans-serif; color: #111827; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        @media screen { body { zoom: var(--z, 1); } }
-        .sheet { width: 297mm; min-height: 210mm; box-sizing: border-box; padding: 12mm; margin: 0 auto 16px; background: #fff; box-shadow: 0 2px 12px rgba(15,23,42,.15); font-size: 11px; }
-        @media print { html, body { background: #fff !important; padding: 0; } .sheet { width: auto; min-height: 0; padding: 0; margin: 0; box-shadow: none; break-after: page; } .sheet:last-child { break-after: auto; } }
-        a { color: #4f46e5; text-decoration: none; }
-        h1 { font-size: 18px; margin: 0; display: flex; align-items: center; gap: 8px; } h2 { font-size: 13px; margin: 16px 0 8px; } h3 { font-size: 12.5px; margin: 14px 0 6px; display: flex; gap: 8px; align-items: center; }
-        .sub { color: #64748b; font-size: 11.5px; margin: 2px 0 10px; }
-        .lh { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
-        .lh-brand { display: flex; align-items: center; gap: 10px; } .lh-brand svg { width: 64px; height: 34px; }
-        .lh-brand b { display: block; font: 700 22px Archivo, sans-serif; color: #0f172a; letter-spacing: .02em; } .lh-brand small { display: block; font-size: 9px; letter-spacing: .18em; text-transform: uppercase; color: #64748b; }
-        .lh-co { text-align: right; font-size: 10px; line-height: 1.55; color: #475569; } .lh-co b { color: #0f172a; font-size: 11.5px; } .lh-co span { color: #94a3b8; }
-        .lh-bar { height: 4px; border-radius: 2px; margin: 10px 0 14px; background: linear-gradient(90deg, rgb(23,124,192), rgb(78,168,222), rgb(138,210,213)); }
-        .lh-title { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 12px; } .lh-title h1 { font: 700 22px Archivo, sans-serif; }
-        .lh-meta { text-align: right; font-size: 10.5px; color: #64748b; line-height: 1.6; }
-        .pdf-mini { display: flex; align-items: center; gap: 6px; font-size: 10px; color: #64748b; padding-bottom: 8px; margin-bottom: 12px; border-bottom: 2px solid #e0e7ff; } .pdf-mini svg { width: 30px; height: 16px; } .pdf-mini b { color: #0f172a; }
-        .pdf-sec-head { display: flex; justify-content: space-between; align-items: center; } .pdf-top { font-size: 10.5px; }
-        .pdf-rot { break-inside: avoid; } .pdf-go { font-size: 10.5px; font-weight: 600; white-space: nowrap; }
-        .pdf-end { margin-top: 18px; padding-top: 10px; border-top: 1px solid #e2e8f0; font-size: 9.5px; color: #64748b; line-height: 1.6; }
-        #dbody { overflow: visible; padding: 0; }
-        .table-wrap { overflow: visible !important; max-height: none !important; } table { font-size: 9px; width: 100% !important; min-width: 0 !important; table-layout: auto; } th { font-size: 8px; white-space: normal !important; } td, th { padding: 4px 4px !important; }
-        td { white-space: nowrap; } td .repl { white-space: normal; } td.num { font-size: 8.5px; }
-        .help, .bn-toggle { display: none !important; }
-        .card-note.clamp { display: block !important; -webkit-line-clamp: unset !important; overflow: visible !important; }
-        tr { break-inside: avoid; } thead { display: table-header-group; }
-        .cards.kpis { break-inside: avoid; } .banner { break-inside: avoid; }
-        </style></he${""}ad><bo${""}dy><div id="dbody">${out}</div></bo${""}dy></ht${""}ml>`;
-    }
-    function pdfEnd() {
-      return `<div class="pdf-end"><b>Notes</b><br>
-        • Current value and unrealized P&amp;L use prices at ${esc(date(DATA.as_of))}. Realized P&amp;L is after brokerage and government charges; gross is before charges.<br>
-        • Profit paid out follows the payout type of each subscription (bank, mutual fund or stock). Closing payouts follow the same payout type.<br>
-        • This is a computer-generated statement and does not need a signature. Please write to us within 30 days if anything looks wrong.<br>
-        ${esc(COMPANY.name)} · ${esc(COMPANY.contact)}</div>`;
+      const stmtNo = `${c.client_code || ''}-${now.toISOString().slice(0, 10).replace(/-/g, '')}`;
+      const keepH = HOLDINGS;
+      HOLDINGS = TRADES.filter(x => x.open); HOLDINGS.forEach(applyPrice);   // holdings are always today's, whatever page is open
+      let body;
+      try {
+        body = withRange(R, () => {
+          const all = subRows(), rows = names.size ? all.filter(r => names.has(r.name)) : all;
+          const sum = k => rows.reduce((a, r) => a + (r[k] || 0), 0);
+          const brk = brokerageByStrategy(rows.map(r => r.s));
+          const brokerage = brk.reduce((a, b) => a + b.brokerage, 0), govt = brk.reduce((a, b) => a + b.govt, 0);
+          const realized = sum('realized'), unr = sum('unr'), gross = sum('gross');
+          let h = `<header class="lh"><div class="lh-brand">${logo}<div><b>RBH</b><small>Trading Platform</small></div></div>
+              <div class="lh-co"><b>${esc(COMPANY.name)}</b><br>${esc(COMPANY.address)}<br>${esc(COMPANY.contact)}<br>${esc(COMPANY.reg)}</div></header>
+            <div class="lh-rule"></div>
+            <h1>Portfolio Statement</h1>
+            <p class="period">For the period ${pDay(R.from || DATA.as_of)} to ${pDay(R.to || DATA.as_of)}</p>
+            <table class="info"><tr><th>Client name</th><td>${esc(c.name || '—')}</td><th>Statement no.</th><td>${esc(stmtNo)}</td></tr>
+              <tr><th>Client code</th><td>${esc(c.client_code || '—')}</td><th>Statement date</th><td>${pDay(now)}</td></tr>
+              <tr><th>Registered email</th><td>${esc(c.email || '—')}</td><th>Prices as on</th><td>${esc(date(DATA.as_of))}</td></tr></table>`;
+          h += `<h2>1. Portfolio summary</h2><div class="two">
+            ${pTable([['Capital', x => x[0]], ['Amount (₹)', x => x[1], 'n']], [
+              ['Total capital invested', pAmt(sum('capital'))], ['Deployed in stocks (at cost)', pAmt(sum('deployed'))],
+              ['Free cash', pAmt(sum('free'))], ['Current value (stocks at market + free cash)', pAmt(sum('current'))]])}
+            ${pTable([['Profit &amp; loss', x => x[0]], ['Amount (₹)', x => x[1], 'n']], [
+              ['Gross profit on stocks sold', pPl(gross)], ['Less: charges on stocks sold', pAmt(-(gross - realized))],
+              ['<b>Realized P&amp;L (net)</b>', `<b>${pPl(realized)}</b>`], ['Unrealized P&amp;L on holdings', pPl(unr)],
+              ['<b>Total P&amp;L</b>', `<b>${pPl(realized + unr)}</b>`], ['Profit paid out', pAmt(sum('paid'))]])}
+          </div>
+          <p class="small">Brokerage (incl. GST) ${pRs(brokerage)} · Govt &amp; other charges (STT, stamp duty, exchange) ${pRs(govt)} · all charges in the period.</p>`;
+          h += `<h2 id="contents">2. Subscription summary</h2>`;
+          h += pTable([
+            ['Subscription', r => `<a href="#${esc(slug(r.name))}"><b>${esc(r.name)}</b></a>`],
+            ['Type', r => typeName(r.type)], ['Status', r => esc(statusOf(r.s.status_label ? r.s : r.sub))],
+            ['Capital', r => pAmt(r.capital), 'n'], ['Current value', r => r.current ? pAmt(r.current) : '—', 'n'],
+            ['Realized P&amp;L', r => pPl(r.realized), 'n'], ['Unrealized P&amp;L', r => pPl(r.unr), 'n'], ['Paid out', r => r.paid ? pAmt(r.paid) : '—', 'n'],
+          ], rows, [`Total (${rows.length})`, '', '', pAmt(sum('capital')), pAmt(sum('current')), pPl(realized), pPl(unr), pAmt(sum('paid'))]);
+          h += `<p class="small">Amounts in ₹. Click a subscription name to go to its details.</p>`;
+          h += rows.map((r, i) => pdfSubscription(r, i + 3)).join('');
+          h += `<section class="notes"><h2>Notes</h2><ol>
+            <li>Realized P&amp;L is profit or loss on stocks already sold, after brokerage and government charges. It does not change.</li>
+            <li>Unrealized P&amp;L is today's value of stocks still held minus their buy value, at prices as on ${esc(date(DATA.as_of))}. It changes with the market.</li>
+            <li>Profit paid out follows the profit treatment of each subscription (bank, mutual fund or stock). Under compounding, profit stays invested.</li>
+            <li>In a basket, the whole rotation sells together when it reaches its target; each new rotation is bought with the money from the last one.</li>
+            <li>This is a computer-generated statement and does not require a signature. Please report any difference within 30 days to ${esc(COMPANY.contact)}.</li>
+          </ol></section>`;
+          return h;
+        });
+      } finally { HOLDINGS = keepH; }
+      const foot = `${COMPANY.name} · Portfolio statement ${stmtNo}`.replace(/"/g, '');
+      return `<!DOCTYPE html><ht${""}ml><he${""}ad><meta charset="utf-8"><title>Portfolio statement ${esc(stmtNo)}</title>
+        <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+        <style>
+        @page { size: A4 portrait; margin: 14mm 12mm 16mm;
+          @bottom-left { content: "${foot}"; font: 7pt Roboto, sans-serif; color: #64748b; }
+          @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7pt Roboto, sans-serif; color: #64748b; } }
+        * { box-sizing: border-box; }
+        html { background: #e5e7eb; }
+        body { margin: 0; padding: 16px 0; font: 8.5pt/1.45 Roboto, Arial, sans-serif; color: #111827; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        @media screen { body { zoom: var(--z, 1); } .doc { width: 210mm; margin: 0 auto; padding: 14mm 12mm; background: #fff; box-shadow: 0 2px 12px rgba(15,23,42,.15); }
+          .sub-sec, .notes { margin-top: 10mm; padding-top: 8mm; border-top: 1px dashed #cbd5e1; } }
+        @media print { html { background: #fff; } body { padding: 0; } .sub-sec { break-before: page; } .notes { break-inside: avoid; margin-top: 8mm; } }
+        a { color: #1e40af; text-decoration: none; }
+        .lh { display: flex; justify-content: space-between; align-items: flex-start; }
+        .lh-brand { display: flex; align-items: center; gap: 8px; } .lh-brand svg { width: 52px; height: 28px; }
+        .lh-brand b { display: block; font: 700 19pt Archivo, sans-serif; color: #0f172a; line-height: 1; } .lh-brand small { display: block; font-size: 6.5pt; letter-spacing: .2em; text-transform: uppercase; color: #64748b; margin-top: 3px; }
+        .lh-co { text-align: right; font-size: 7.5pt; line-height: 1.55; color: #475569; } .lh-co b { color: #0f172a; font-size: 9pt; }
+        .lh-rule { border-top: 2px solid #1e3a8a; border-bottom: 1px solid #1e3a8a; height: 4px; margin: 8px 0 12px; }
+        h1 { text-align: center; font: 700 14pt Archivo, sans-serif; letter-spacing: .12em; text-transform: uppercase; margin: 0; color: #0f172a; }
+        .period { text-align: center; margin: 2px 0 10px; color: #334155; }
+        h2 { font-size: 10pt; margin: 14px 0 6px; padding-bottom: 3px; border-bottom: 1.5px solid #1e3a8a; color: #1e3a8a; text-transform: uppercase; letter-spacing: .04em; }
+        h2 small, h3 small { font-weight: 400; color: #64748b; text-transform: none; letter-spacing: 0; font-size: 8pt; margin-left: 4px; }
+        h3 { font-size: 9pt; margin: 12px 0 5px; color: #0f172a; break-after: avoid; page-break-after: avoid; }
+        h3 + table { break-before: avoid; }
+        .sec-head { display: flex; justify-content: space-between; align-items: baseline; } .sec-head h2 { flex: 1; } .sec-head a { font-size: 7.5pt; margin-left: 10px; }
+        table { width: 100%; border-collapse: collapse; }
+        .info, .kv { border: 1px solid #94a3b8; margin-bottom: 4px; }
+        .info th, .kv th { width: 15%; text-align: left; font-weight: 500; color: #475569; background: #f1f5f9; padding: 4px 7px; border: 1px solid #cbd5e1; white-space: nowrap; }
+        .info td, .kv td { padding: 4px 7px; border: 1px solid #cbd5e1; font-weight: 500; }
+        .kv th { width: auto; } .kv td { white-space: nowrap; }
+        table.st { border: 1px solid #94a3b8; font-size: 7.5pt; }
+        .st th { background: #1e3a8a; color: #fff; font-weight: 500; text-align: left; padding: 4px 5px; border: 1px solid #1e3a8a; vertical-align: bottom; }
+        .st td { padding: 3.5px 5px; border-bottom: 1px solid #e2e8f0; border-left: 1px solid #eef2f7; vertical-align: top; }
+        .st tbody tr:nth-child(even) td { background: #f8fafc; }
+        .st tbody tr.row-profit td { background: #dcfce7; } .st tbody tr.row-loss td { background: #fee2e2; }
+        .st tbody tr.row-intraday td { background: #dbeafe; } .st tbody tr.row-open td { background: #fff; } .st tbody tr.row-partial td { background: #fef3c7; }
+        .st tbody tr[class^="row-"] td { border-bottom-color: #fff; }
+        .lg { display: flex; flex-wrap: wrap; gap: 12px; margin: 4px 0 2px; font-size: 7pt; color: #475569; }
+        .lg span { display: inline-flex; align-items: center; gap: 4px; } .lg i { width: 9px; height: 9px; border: 1px solid #cbd5e1; display: inline-block; }
+        .st tfoot td { font-weight: 700; background: #eef2ff; border-top: 1.5px solid #1e3a8a; }
+        .st .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .st td i { display: block; font-style: normal; font-size: 6.5pt; color: #64748b; }
+        .st td.none { text-align: center; color: #64748b; padding: 8px; }
+        thead { display: table-header-group; } tr { break-inside: avoid; }
+        .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; } .two table.st td { height: 22px; }
+        .nw { white-space: nowrap; } .g { color: #166534; } .r { color: #b91c1c; }
+        .remark { margin: 6px 0; padding: 5px 8px; background: #fffbeb; border-left: 3px solid #d97706; font-size: 8pt; }
+        .small { font-size: 7.5pt; color: #475569; margin: 5px 0; }
+        .rot { break-inside: auto; } .rot h3 { break-after: avoid; }
+        .notes ol { margin: 4px 0 0 16px; padding: 0; } .notes li { margin-bottom: 4px; color: #334155; }
+        </style></he${""}ad><bo${""}dy><div class="doc">${body}</div></bo${""}dy></ht${""}ml>`;
     }
 
     // ----- modal -----
@@ -2958,9 +3041,10 @@
       SRM.querySelector('.sr-modal').classList.add('wide'); srStep('preview');
       const f = document.getElementById('sr-frame');
       f.onload = () => {
-        const d = f.contentDocument, mm = 96 / 25.4, pageH = (210 - 26) * mm;
-        SR.pages = [...d.querySelectorAll('.sheet')].reduce((a, sh) => a + Math.max(1, Math.ceil((sh.scrollHeight - 24 * mm) / pageH)), 0);
-        d.documentElement.style.setProperty('--z', String(Math.min(1, (f.clientWidth - 40) / (297 * mm))));
+        const d = f.contentDocument, mm = 96 / 25.4, pageH = (297 - 30) * mm;
+        const parts = [...d.querySelectorAll('.sub-sec, .notes')], first = parts[0] ? parts[0].offsetTop - d.querySelector('.doc').offsetTop : d.body.scrollHeight;
+        SR.pages = Math.max(1, Math.ceil(first / pageH)) + parts.reduce((a, x) => a + Math.max(1, Math.ceil((x.scrollHeight - 18 * mm) / pageH)), 0);
+        d.documentElement.style.setProperty('--z', String(Math.min(1, (f.clientWidth - 40) / (210 * mm))));
         const n = SR.names.size || SUBS.length;
         document.getElementById('sr-info').innerHTML = `<span>A4 · about <b>${SR.pages}</b> pages</span><span>Period <b>${esc(SR.R.label)}</b></span><span><b>${n}</b> subscription${n === 1 ? '' : 's'}</span><span>To <b>${esc(SR.to)}</b></span>`;
       };
