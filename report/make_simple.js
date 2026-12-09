@@ -63,28 +63,29 @@ function individual({ name, target, capital, units, payout, start, trades }) {
   return S;
 }
 
-// 10% I1: compounding. RELIANCE hits its 10% target and is sold; the whole amount buys INFY.
+// Client 2 has ₹30,000 in total: 10% I1 ₹12,000 · 5% I1 ₹6,000 · 3.5% B1 ₹6,000 · 5% B1 ₹6,000.
+// 10% I1: compounding, 3 units of ₹4,000. IOC hits its 10% target and is sold; the whole amount buys BPCL.
 const tgtA = 0.10;
-const rel = trade({ name: 'RELIANCE', budget: 100000, price: 1400, buyOn: t('11-24', '09:18'), sellPrice: 1540.5, sellOn: t('12-02', '11:05'), sellType: 'Exit price hit', target: tgtA });
+const rel = trade({ name: 'IOC', budget: 4000, price: 140, buyOn: t('11-24', '09:18'), sellPrice: 154.5, sellOn: t('12-02', '11:05'), sellType: 'Exit price hit', target: tgtA });
 const infBudget = rel._proceeds;
-const inf = trade({ name: 'INFY', budget: infBudget, price: 1860, buyOn: t('12-02', '11:06'), ltp: 1905.4, target: tgtA, buyType: 'Replacement' });
+const inf = trade({ name: 'BPCL', budget: infBudget, price: 310, buyOn: t('12-02', '11:06'), ltp: 318.4, target: tgtA, buyType: 'Replacement' });
 inf._budget = infBudget;
-linkReplacement(rel, inf, 'Sold at its 10% target. The next stock on the replacement list (INFY) was bought with the whole amount (compounding).');
-const I1 = individual({ name: '10% I1', target: tgtA, capital: 300000, units: 3, payout: 'compounding', start: t('11-24', '09:15'), trades: [
+linkReplacement(rel, inf, 'Sold at its 10% target. The next stock on the replacement list (BPCL) was bought with the whole amount (compounding).');
+const I1 = individual({ name: '10% I1', target: tgtA, capital: 12000, units: 3, payout: 'compounding', start: t('11-24', '09:15'), trades: [
   rel, inf,
-  trade({ name: 'TCS', budget: 100000, price: 4100, buyOn: t('11-24', '09:18'), ltp: 3950.2, target: tgtA }),
-  trade({ name: 'HDFCBANK', budget: 100000, price: 1720, buyOn: t('11-24', '09:19'), ltp: 1764.8, target: tgtA }),
+  trade({ name: 'NTPC', budget: 4000, price: 355, buyOn: t('11-24', '09:18'), ltp: 344.8, target: tgtA }),
+  trade({ name: 'COALINDIA', budget: 4000, price: 395, buyOn: t('11-24', '09:19'), ltp: 405.3, target: tgtA }),
 ] });
 
-// 5% I1: payout. ITC hits 5% and is sold; profit goes to the bank, the unit (₹50,000) buys SBIN.
+// 5% I1: payout, 2 units of ₹3,000. GAIL hits 5% and is sold; profit goes to the bank, the unit (₹3,000) buys SAIL.
 const tgtB = 0.05;
-const itc = trade({ name: 'ITC', budget: 50000, price: 410, buyOn: t('11-25', '09:21'), sellPrice: 430.6, sellOn: t('12-03', '10:40'), sellType: 'Exit price hit', target: tgtB });
-const sbi = trade({ name: 'SBIN', budget: 50000, price: 800, buyOn: t('12-03', '10:41'), ltp: 791.6, target: tgtB, buyType: 'Replacement' });
-sbi._budget = 50000;
-linkReplacement(itc, sbi, 'Sold at its 5% target. The profit was paid to the bank; the unit amount (₹50,000) bought the next stock on the list (SBIN).');
-const I2 = individual({ name: '5% I1', target: tgtB, capital: 100000, units: 2, payout: 'payout', start: t('11-25', '09:15'), trades: [
+const itc = trade({ name: 'GAIL', budget: 3000, price: 190, buyOn: t('11-25', '09:21'), sellPrice: 199.6, sellOn: t('12-03', '10:40'), sellType: 'Exit price hit', target: tgtB });
+const sbi = trade({ name: 'SAIL', budget: 3000, price: 120, buyOn: t('12-03', '10:41'), ltp: 118.4, target: tgtB, buyType: 'Replacement' });
+sbi._budget = 3000;
+linkReplacement(itc, sbi, 'Sold at its 5% target. The profit was paid to the bank; the unit amount (₹3,000) bought the next stock on the list (SAIL).');
+const I2 = individual({ name: '5% I1', target: tgtB, capital: 6000, units: 2, payout: 'payout', start: t('11-25', '09:15'), trades: [
   itc, sbi,
-  trade({ name: 'AXISBANK', budget: 50000, price: 1180, buyOn: t('11-25', '09:22'), ltp: 1212.3, target: tgtB }),
+  trade({ name: 'BANKBARODA', budget: 3000, price: 245, buyOn: t('11-25', '09:22'), ltp: 251.3, target: tgtB }),
 ] });
 
 // ---------------- Basket ----------------
@@ -155,26 +156,26 @@ function basket({ name, target, capital, units, payout, start, baskets }) {
   };
 }
 
-// 3.5% B1: compounding basket, 4 units. Rotation 1 and 2 sold at the 3.5% target, Rotation 3 running.
-const tB = 0.035, capB = 100000;
-const R1 = rotation(1, 25000, tB, t('11-03', '09:20'), t('11-12', '13:40'), [
-  { name: 'ITC', price: 410, sellPrice: 425 }, { name: 'HCLTECH', price: 1450, sellPrice: 1505 },
-  { name: 'SUNPHARMA', price: 1780, sellPrice: 1840 }, { name: 'NTPC', price: 355, sellPrice: 368 }]);
+// 3.5% B1: compounding basket, 4 units of ₹1,500. Rotation 1 and 2 sold at the 3.5% target, Rotation 3 running.
+const tB = 0.035, capB = 6000;
+const R1 = rotation(1, 1500, tB, t('11-03', '09:20'), t('11-12', '13:40'), [
+  { name: 'IDFCFIRSTB', price: 70, sellPrice: 72.6 }, { name: 'PNB', price: 105, sellPrice: 108.9 },
+  { name: 'TATASTEEL', price: 150, sellPrice: 155.5 }, { name: 'NHPC', price: 85, sellPrice: 87.9 }]);
 const u2 = (capB + R1.overview.net_profit) / 4;
 const R2 = rotation(2, u2, tB, t('11-13', '09:20'), t('11-26', '14:10'), [
-  { name: 'MARUTI', price: 12400, sellPrice: 13050 }, { name: 'WIPRO', price: 245, sellPrice: 242.5 },
-  { name: 'TATASTEEL', price: 150, sellPrice: 159.2 }, { name: 'COALINDIA', price: 395, sellPrice: 410.5 }]);
+  { name: 'WIPRO', price: 245, sellPrice: 242.5 }, { name: 'IRFC', price: 140, sellPrice: 148 },
+  { name: 'ZOMATO', price: 230, sellPrice: 241.5 }, { name: 'YESBANK', price: 20, sellPrice: 20.9 }]);
 const u3 = (capB + R1.overview.net_profit + R2.overview.net_profit) / 4;
 const R3 = rotation(3, u3, tB, t('11-27', '09:20'), null, [
   { name: 'BEL', price: 300, ltp: 309.4 }, { name: 'ONGC', price: 245, ltp: 241.1 },
-  { name: 'DLF', price: 800, ltp: 812.6 }, { name: 'TITAN', price: 3300, ltp: 3288.5 }]);
+  { name: 'RECLTD', price: 480, ltp: 488.2 }, { name: 'GMRINFRA', price: 85, ltp: 83.9 }]);
 const B1 = basket({ name: '3.5% B1', target: tB, capital: capB, units: 4, payout: 'compounding', start: t('11-03', '09:15'), baskets: [R1, R2, R3] });
 
-// 5% B1: payout basket, 4 units. Rotation 1 bought on 2 Dec, still running.
-const B2 = basket({ name: '5% B1', target: 0.05, capital: 100000, units: 4, payout: 'payout', start: t('12-02', '09:15'), baskets: [
-  rotation(1, 25000, 0.05, t('12-02', '09:20'), null, [
-    { name: 'LT', price: 3600, ltp: 3655.2 }, { name: 'ASIANPAINT', price: 2450, ltp: 2398.7 },
-    { name: 'POWERGRID', price: 310, ltp: 316.4 }, { name: 'HINDALCO', price: 690, ltp: 701.3 }]),
+// 5% B1: payout basket, 4 units of ₹1,500. Rotation 1 bought on 2 Dec, still running.
+const B2 = basket({ name: '5% B1', target: 0.05, capital: 6000, units: 4, payout: 'payout', start: t('12-02', '09:15'), baskets: [
+  rotation(1, 1500, 0.05, t('12-02', '09:20'), null, [
+    { name: 'POWERGRID', price: 310, ltp: 316.4 }, { name: 'HINDALCO', price: 690, ltp: 701.3 },
+    { name: 'ASHOKLEY', price: 220, ltp: 216.8 }, { name: 'NMDC', price: 70, ltp: 71.6 }]),
 ] });
 
 // ---------------- Summary rows + totals ----------------

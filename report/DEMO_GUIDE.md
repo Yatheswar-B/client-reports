@@ -52,12 +52,14 @@ How it can be stopped:
 ## 3b. Client 2: simple data (easier to learn from)
 Click the **Client 2** badge next to the *Report* title (or open `index.html?client=2`). **Client 1** (the default) has every case. Made by `node make_simple.js` → `json_simple.js`.
 
+Total capital **₹30,000**.
+
 | Subscription | What happens |
 |---|---|
-| **10% I1** · Individual · Compounding · 3 × ₹1L | RELIANCE bought at ₹1,400, sold at ₹1,540.50 (10% target) → gross +₹9,975.50, charges ₹741, **realized +₹9,234**. The whole amount buys INFY (replacement). TCS, HDFCBANK, INFY still held → their profit/loss is **unrealized**. |
-| **5% I1** · Individual · Payout · 2 × ₹50k | ITC sold at its 5% target → **realized +₹2,132**, paid to the bank. The ₹50k unit buys SBIN. AXISBANK still held. |
-| **3.5% B1** · Basket · Compounding · 4 units | **Rotation 1** (3–12 Nov) sold: net +₹2,822. **Rotation 2** (13–26 Nov) sold: net +₹2,866, each unit bigger (₹25,706) because profit stays in. **Rotation 3** (27 Nov) running, unit ₹26,422. |
-| **5% B1** · Basket · Payout · 4 × ₹25k | Rotation 1 bought on 2 Dec, still running. No realized profit yet, only unrealized. |
+| **10% I1** · Individual · Compounding · 3 × ₹4,000 | IOC bought 28 at ₹140, sold at ₹154.50 (10% target) → gross +₹406, charges ₹29, **realized +₹377**. The whole amount buys BPCL (replacement). NTPC, COALINDIA, BPCL still held → their profit/loss is **unrealized**. |
+| **5% I1** · Individual · Payout · 2 × ₹3,000 | GAIL sold at its 5% target → **realized +₹123**, paid to the bank. The ₹3,000 unit buys SAIL. BANKBARODA still held. |
+| **3.5% B1** · Basket · Compounding · 4 × ₹1,500 | **Rotation 1** (3–12 Nov) sold: net +₹167. **Rotation 2** (13–26 Nov) sold: net +₹161, each unit bigger (₹1,542) because profit stays in. **Rotation 3** (27 Nov) running, unit ₹1,582. |
+| **5% B1** · Basket · Payout · 4 × ₹1,500 | Rotation 1 bought on 2 Dec, still running. No realized profit yet, only unrealized. |
 
 **Realized** = profit from stocks already sold (after charges), fixed. **Unrealized** = today's price − buy price on stocks still held; it moves with the price. **Total P&L** = both added.
 
