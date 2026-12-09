@@ -68,7 +68,6 @@ Total capital **₹30,000**.
 The badges with a green dot, **Arvind Kale** and **Milind Pendse**, show real client data (`json_arvind.js`, `json_milind.js`; `?client=arvind`, `?client=milind`).
 - Prices (LTP) are live from Google Finance (NSE) via the Cloudflare Worker, refreshed every 15 seconds; the pill at the top shows the time of the last update. Google Finance can be up to 15 minutes delayed.
 - Basket stocks have only total charges (brokerage and govt together), so basket brokerage shows "not in data".
-- Arvind's 3.5% I1 trades SILVERMIC (MCX). Google Finance has no MCX prices, so it is counted at its buy value.
 
 ## 4. Demo click-path (about 5 min)
 
