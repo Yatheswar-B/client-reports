@@ -1,6 +1,7 @@
 # Portfolio Report: demo guide
 
-Open: run `python3 -m http.server` in this folder, then go to http://localhost:8000
+Open: the GitHub Pages link, or this folder with VS Code Live Server.
+Prices: live from Google Finance through the Cloudflare Worker (`ltp-worker.js`, its URL is set in `LTP_WORKER` in index.html). If the Worker can't be reached, the pill says "Prices unavailable" and open positions are counted at their buy value.
 Where it sits: Client Management → Client Details → **Report** tab (the same place as today)
 
 ---
@@ -63,6 +64,12 @@ Total capital **₹30,000**.
 
 **Realized** = profit from stocks already sold (after charges), fixed. **Unrealized** = today's price − buy price on stocks still held; it moves with the price. **Total P&L** = both added.
 
+## 3c. Real clients
+The badges with a green dot, **Arvind Kale** and **Milind Pendse**, show real client data (`json_arvind.js`, `json_milind.js`; `?client=arvind`, `?client=milind`).
+- Prices (LTP) are live from Google Finance (NSE) via the Cloudflare Worker, refreshed every 15 seconds; the pill at the top shows the time of the last update. Google Finance can be up to 15 minutes delayed.
+- Basket stocks have only total charges (brokerage and govt together), so basket brokerage shows "not in data".
+- Arvind's 3.5% I1 trades SILVERMIC (MCX). Google Finance has no MCX prices, so it is counted at its buy value.
+
 ## 4. Demo click-path (about 5 min)
 
 0. The page opens on the client's **Activity** tab. Click **Report**: the client card and tabs slide away so the report gets the whole screen. The **←** button (or Esc) brings them back.
@@ -89,7 +96,7 @@ Total capital **₹30,000**.
 14. **Send report** (top right, purple): pick **Date From** and **Date To** (same calendar as the rest of RBH; it opens on this month, or on the dates set in the report's date filter) and the subscriptions (leave empty = all), check the email, edit the message → **Preview PDF**. The preview is a formal A4 portrait statement on RBH letterhead: client and statement details, 1. Portfolio summary (capital and P&L), 2. Subscription summary, then one numbered section per subscription (key figures, transactions, holdings as on date, or for a basket the rotation summary and each rotation's stocks, then money in & out) and Notes. Names and "↑ Contents" are clickable links inside the PDF. **Download PDF** saves it; **Send to client** shows the sent confirmation (demo: nothing is emailed).
 
 ## 5. Say this first
-- Prices are **demo (random)**. The real app uses the live feed.
+- Prices are **live from Google Finance** (up to 15 min delayed). The real RBH app uses its own WebSocket feed.
 - The numbers are **mock data**, built to show every case.
 
 ---

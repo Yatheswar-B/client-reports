@@ -69,10 +69,11 @@
     .top-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
     .live { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; border: 1px solid #bbf7d0; background: #f0fdf4; color: #15803d; font-size: 11px; font-weight: 700; }
     .live i { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
-    .client-sw { display: inline-flex; gap: 4px; margin-left: 10px; vertical-align: middle; }
-    .client-sw a { padding: 3px 10px; border-radius: 999px; border: 1px solid #e2e8f0; background: #fff; color: #64748b; font-size: 11.5px; font-weight: 600; text-decoration: none; line-height: 1.4; }
+    .client-sw { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 10px; vertical-align: middle; }
+    .client-sw a { white-space: nowrap; padding: 3px 10px; border-radius: 999px; border: 1px solid #e2e8f0; background: #fff; color: #64748b; font-size: 11.5px; font-weight: 600; text-decoration: none; line-height: 1.4; }
     .client-sw a:hover { border-color: #c7c2fb; color: #4f46e5; }
     .client-sw a.on { background: #eef2ff; border-color: #c7d2fe; color: #4f46e5; }
+    .client-sw a.real::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #16a34a; margin-right: 5px; vertical-align: 1px; }
     .live.demo { border-color: #fde68a; background: #fffbeb; color: #b45309; } .live.demo i { background: #f59e0b; }
     .top-icon { position: relative; padding: 8px; color: #64748b; display: grid; place-items: center; }
     .top-icon .badge-n { position: absolute; top: 2px; right: 0; background: #ef4444; color: #fff; font-size: 9px; font-weight: 700; border-radius: 999px; padding: 0 4px; line-height: 14px; }
@@ -473,7 +474,6 @@
     tr.row-loss td { background: #fee2e2; }
     tr.row-intraday td { background: #dbeafe; }
     tr.row-partial td { background: #fef3c7; }
-    .demo-note { color: #92400e; }
     /* Baskets: every basket / rotation gets its own colour (set per basket via --bk-*). */
     .basket tfoot td { background: var(--soft); }
     .legend-note { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 8px; }
@@ -725,7 +725,7 @@
       <i data-lucide="panel-left-close" class="tg"></i><span class="sep"></span>
       <div class="crumbs"><i data-lucide="home" class="ic"></i><i data-lucide="chevron-right" class="chev"></i>Client Management<i data-lucide="chevron-right" class="chev"></i><span id="crumb-client"><b>Client Details</b></span></div>
       <div class="top-right">
-        <span class="live demo" id="live-pill"><i></i>Demo prices</span>
+        <span class="live demo" id="live-pill"><i></i>Loading prices…</span>
         <span class="top-icon"><i data-lucide="shopping-bag" class="ic"></i></span>
         <span class="top-icon"><i data-lucide="bell" class="ic"></i><span class="badge-n">729</span></span>
       </div>
@@ -753,7 +753,7 @@
         <section class="rbh-card report-card" id="report-card" hidden>
           <div class="report-head">
             <div class="report-title"><button class="btn back-btn" type="button" id="back-btn" title="Back" data-help="Back"><i data-lucide="arrow-left" class="ic"></i></button>
-            <div style="display:flex;align-items:center"><h2 id="brand">Report</h2><span class="client-sw" data-help="Demo: switch between two sample clients. Client 1 has every case (14 subscriptions). Client 2 is a simple one: 2 individual + 2 basket subscriptions, one basket with 3 rotations."><a href="?client=1#overview" id="cl-1">Client 1</a><a href="?client=2#overview" id="cl-2">Client 2</a></span></div>
+            <div style="display:flex;align-items:center"><h2 id="brand">Report</h2><span class="client-sw" data-help="Switch client. Client 1 and Client 2 are sample data (Client 1 has every case; Client 2 is a simple one). Green dot = real client data, with live prices."><a href="?client=arvind#overview" id="cl-arvind" class="real" data-help="Real client data. Live prices from Google Finance.">Arvind Kale</a><a href="?client=milind#overview" id="cl-milind" class="real" data-help="Real client data. Live prices from Google Finance.">Milind Pendse</a><a href="?client=1#overview" id="cl-1">Client 1</a><a href="?client=2#overview" id="cl-2">Client 2</a></span></div>
             </div>
             <div class="btns">
               <div class="date-filter" data-help="Shows realized profit, trades, rotations, top-ups and money in &amp; out for these dates. Current value and holdings are always today’s.">
@@ -864,7 +864,9 @@
     const cls = v => v > 0 ? 'pos' : v < 0 ? 'neg' : '';
     const signed = v => dash(v) ? '—' : `<span class="${cls(v)}">${signedMoney(v)}</span>`;
     const pct = v => dash(v) ? '—' : `<span class="${cls(v)}">${sign(v)}${num.format(Math.abs(v))}%</span>`;
-    const date = v => dash(v) ? '—' : new Date(v).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+    // A plain 'YYYY-MM-DD' (date with no time, as in the real client data) is shown as a date only.
+    const dateOnly = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+    const date = v => dash(v) ? '—' : dateOnly(v) ? new Date(v).toLocaleDateString('en-IN', { dateStyle: 'medium' }) : new Date(v).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
     const day = v => new Date(v).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
     const shortDay = v => new Date(v).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
     const text = v => dash(v) ? '—' : esc(v);
@@ -938,7 +940,7 @@
     // Card with two labelled values stacked, e.g. Budget / Invested.
     const pairCard = (label, pairs) => `<div class="card pair-card"><div class="label">${label}</div>${pairs.map(([k, v]) =>
       `<div class="pair"><span>${k}</span><b>${v}</b></div>`).join('')}</div>`;
-    const shortDate = v => dash(v) ? '—' : new Date(v).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+    const shortDate = v => dash(v) ? '—' : dateOnly(v) ? new Date(v).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : new Date(v).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
     const card2 = (label, value, note) => `<div class="card"><div class="label">${label}</div><div class="value">${value}</div>${note ? `<div class="card-note">${note}</div>` : ''}</div>`;
     // KPI card: label, big value, a small graph, then a short note.
     const plainText = h => String(h || '').replace(/<br\s*\/?>/g, ' · ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
@@ -1257,7 +1259,7 @@
       if (cp) out.push(`Closing payout ${closingText(cp)}`);
       if (movedIn > 0) out.push(`${rupees(movedIn)} moved in`);
       if (toppedUp > 0) out.push(`incl. ${rupees(toppedUp)} top-up${(s.top_ups || []).filter(t => t.state === 'applied').length > 1 ? 's' : ''}`);
-      if (!out.length && sub.returned_to_bank) out.push(`+ ${rupees(sub.returned_to_bank)} paid out on close`);
+      if (!out.length && sub.returned_to_bank) out.push(`+ ${rupees(sub.returned_to_bank)} ${statusOf(s) === 'Closed' ? 'paid out on close' : 'returned to bank'}`);
       return out.join(' · ');
     }
 
@@ -1547,11 +1549,11 @@
 
     // ---------- live prices (LTP) ----------
     // PRICES holds the latest price per stock. Everything on screen reads from it.
-    // The backend WebSocket should call setPrices([{ stock_name, ltp }, ...]) on each tick;
-    // until then the demo feed below calls it with random prices.
+    // Prices come from the Cloudflare Worker (ltp-worker.js), which reads Google Finance, every 15 s.
+    // Until a price arrives (or if the Worker can't be reached) an open position is counted at its buy value.
     const PRICES = new Map();
-    const DEMO_PRICES = true;   // set to false once the real WebSocket feed is wired in
-    let demoTimer = null;
+    const LTP_WORKER = 'https://rbh-ltp.yathe847.workers.dev/ltp';
+    let liveTimer = null, LIVE_INFO = null, LIVE_STATE = 'loading';   // loading | live | off
 
     // Recompute a position's live numbers from the latest price.
     function applyPrice(p) {
@@ -1565,7 +1567,7 @@
     }
     const pnlRowClass = v => dash(v) ? '' : v > 0 ? 'row-profit' : v < 0 ? 'row-loss' : '';
 
-    // Entry point for the price feed (demo now, WebSocket later).
+    // Entry point for prices: setPrices([{ stock_name, ltp }, ...]).
     function setPrices(updates) {
       updates.forEach(u => { if (u && u.stock_name && !dash(u.ltp)) PRICES.set(u.stock_name, +u.ltp); });
       TRADES.forEach(applyPrice);
@@ -1573,17 +1575,40 @@
     }
     window.setPrices = setPrices;
 
-    // Demo feed: start each held stock within ±3% of its buy price, then random-walk every 2s.
-    function startDemoFeed() {
-      clearInterval(demoTimer);
-      const held = new Map();
-      TRADES.filter(t => t.open).forEach(t => { if (!held.has(t.stock_name)) held.set(t.stock_name, t.buy_price); });
-      if (!held.size) return;
-      const round = v => Math.round(v * 20) / 20;   // NSE tick size ₹0.05
-      setPrices([...held].map(([name, buy]) => ({ stock_name: name, ltp: PRICES.get(name) ?? round(buy * (1 + (Math.random() - 0.5) * 0.06)) })));
-      demoTimer = setInterval(() => {
-        setPrices([...held.keys()].map(name => ({ stock_name: name, ltp: round(PRICES.get(name) * (1 + (Math.random() - 0.5) * 0.008)) })));
-      }, 2000);
+    function heldNames() { return [...new Set(TRADES.filter(t => t.open).map(t => t.stock_name))]; }
+    async function fetchLive() {
+      const names = heldNames();
+      if (!names.length) return;
+      if (!LTP_WORKER) throw new Error('LTP_WORKER is not set');
+      const r = await fetch(LTP_WORKER + '?s=' + encodeURIComponent(names.join(',')), { cache: 'no-store' });
+      if (!r.ok) throw new Error('Worker answered ' + r.status);
+      const d = await r.json();
+      LIVE_INFO = { at: new Date(), missing: d.missing || [], source: d.source };
+      setPrices(Object.entries(d.prices || {}).map(([stock_name, v]) => ({ stock_name, ltp: v.ltp })));
+    }
+    function startLiveFeed() {
+      clearInterval(liveTimer);
+      const tick = first => fetchLive()
+        .then(() => { const was = LIVE_STATE; LIVE_STATE = 'live'; setLivePill(); if (first || was !== 'live') route(); })
+        .catch(err => { LIVE_STATE = 'off'; LIVE_INFO = { error: err.message }; setLivePill(); });
+      tick(true);
+      liveTimer = setInterval(() => tick(false), 15000);
+    }
+    function setLivePill() {
+      const pill = document.getElementById('live-pill');
+      if (!pill) return;
+      pill.classList.toggle('demo', LIVE_STATE !== 'live');
+      if (LIVE_STATE === 'loading') { pill.innerHTML = '<i></i>Loading prices…'; pill.removeAttribute('data-help'); return; }
+      if (LIVE_STATE === 'off') {
+        pill.innerHTML = '<i></i>Prices unavailable';
+        pill.dataset.help = `Live prices couldn't be loaded (${LIVE_INFO?.error || 'no answer'}). Open positions are counted at their buy value. Retrying every 15 seconds.`;
+        return;
+      }
+      const t = LIVE_INFO?.at ? LIVE_INFO.at.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '';
+      const miss = LIVE_INFO?.missing?.length ? ` · ${LIVE_INFO.missing.length} not found` : '';
+      pill.innerHTML = `<i></i>Live prices${t ? ' · ' + t : ''}${miss}`;
+      pill.dataset.help = `Last traded prices from ${LIVE_INFO?.source || 'Google Finance'}, refreshed every 15 seconds. Google Finance prices can be delayed by up to 15 minutes.` +
+        (LIVE_INFO?.missing?.length ? ` No price found for: ${LIVE_INFO.missing.join(', ')} (counted at buy value).` : '');
     }
 
     // Update the open-positions table and the card in place (no full re-render, hover stays put).
@@ -1675,7 +1700,7 @@
       const foot = `<tfoot><tr>${cols.map(c => `<td class="${c[3] ? 'num' : ''}">${footCell[c[1]] ?? ''}</td>`).join('')}</tr></tfoot>`;
       return `<div class="table-wrap" id="holdings"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody>${foot}</table></div>
         ${live
-          ? rowLegend([['#dcfce7', 'In profit'], ['#fee2e2', 'In loss']]) + (DEMO_PRICES ? '<div class="legend-note demo-note">⚠ Demo prices — LTPs are random numbers for testing. They will be replaced by the live price feed (WebSocket).</div>' : '')
+          ? rowLegend([['#dcfce7', 'In profit'], ['#fee2e2', 'In loss']])
           : '<div class="legend-note">Current prices aren’t available yet — unrealized P&amp;L for open positions will appear here once live prices (LTP) are added.</div>'}`;
     }
 
@@ -1852,6 +1877,7 @@
       const brk = brokerageByStrategy(STRATEGIES);
       const brkOf = k => brk.filter(b => b.type === k).reduce((a, b) => a + b.brokerage, 0);
       const brkTot = brkOf('individual') + brkOf('basket');
+      const brkMissing = brk.filter(b => b.rows && !b.available).map(b => b.strategy);
       const curOf = k => rows.filter(r => r.type === k).reduce((a, r) => a + r.current, 0);
       const series = profitSeries(TRADES.filter(t => !rangeOn() || inRange(t.sell_date)));
       const pts = [{ v: 0 }, ...series.map(p => ({ v: p.pnl }))];
@@ -1872,9 +1898,9 @@
         ${item(`Profit paid out${help(HELP.payout)}`, rupees(paid), due ? `${shortInr(due)} closing payout to pay` : 'Nothing pending',
           miniSplit([{ value: paid, color: 'var(--gain)', label: 'Paid', text: shortInr(paid) },
                      { value: due, color: '#f59e0b', label: 'To pay', text: shortInr(due) }]))}
-        ${item(`Brokerage earned${help('Brokerage incl. GST on every buy and sell. Hover the bar to see it per subscription.')}`, rupees(brkTot), 'Incl. GST · all subscriptions',
+        ${item(`Brokerage earned${help('Brokerage incl. GST on every buy and sell. Hover the bar to see it per subscription.' + (brkMissing.length ? ` Not in the data for: ${brkMissing.join(', ')} (only total charges, brokerage + govt together).` : ''))}`, rupees(brkTot), brkMissing.length ? `Incl. GST · ${brkMissing.length === brk.filter(b => b.rows).length ? 'not in data (charges only)' : 'baskets not in data'}` : 'Incl. GST · all subscriptions',
           miniSplit([{ value: brkOf('individual'), color: 'var(--ind)', label: 'Individual', text: shortInr(brkOf('individual')) },
-                     { value: brkOf('basket'), color: 'var(--bsk)', label: 'Basket', text: shortInr(brkOf('basket')) }]), 'sl-brk')}
+                     { value: brkOf('basket'), color: 'var(--bsk)', label: 'Basket', text: brk.some(b => b.type === 'basket' && b.rows && !b.available) ? '—' : shortInr(brkOf('basket')) }]), 'sl-brk')}
       </div>`;
     }
     // Hover lists for the summary graphs.
@@ -2305,7 +2331,7 @@
           ${card('Net profit', signed(sm.net_profit))}
           ${(() => { const b = brokerageByStrategy([s])[0]; return b.rows ? card('Brokerage (incl. GST)', b.available ? money(b.brokerage) : '<span style="font-size:13px;color:var(--muted)">Not in data yet</span>') : ''; })()}
           ${'profit_paid_out' in sm ? card('Profit paid out', money(sm.profit_paid_out)) : ''}
-          ${sub.returned_to_bank ? card('Paid out on close', money(sub.returned_to_bank)) : ''}
+          ${sub.returned_to_bank ? card(statusOf(s) === 'Closed' ? 'Paid out on close' : 'Returned to bank', money(sub.returned_to_bank)) : ''}
         </div>`}
         ${body}
       `;
@@ -2639,7 +2665,7 @@
       SUBS = [...withType(byType(data.subscriptions, 'individual'), 'individual'), ...withType(byType(data.subscriptions, 'basket'), 'basket')];
       TRADES = buildTrades(STRATEGIES);
       TRADES.forEach(applyPrice);
-      if (DEMO_PRICES) startDemoFeed();
+      startLiveFeed();
 
       document.getElementById('brand').textContent = 'Report';
       if (data.as_of && document.getElementById('asof')) document.getElementById('asof').innerHTML = `Figures as of <b>${esc(date(data.as_of))}</b> · prices update live`;
@@ -2652,8 +2678,7 @@
       pre.onchange = () => { cust.hidden = pre.value !== 'custom'; if (pre.value !== 'custom') setRange(pre.value); else if (fromI.value || toI.value) setRange('custom', fromI.value, toI.value); };
       fromI.onchange = toI.onchange = () => setRange('custom', fromI.value, toI.value);
       document.getElementById('dr-clear').onclick = () => { pre.value = 'all'; cust.hidden = true; fromI.value = toI.value = ''; setRange('all'); };
-      document.getElementById('live-pill').innerHTML = DEMO_PRICES ? '<i></i>Demo prices (random)' : '<i></i>Live prices';
-      document.getElementById('live-pill').classList.toggle('demo', DEMO_PRICES);
+      setLivePill();
       const nav = document.getElementById('strategy-nav');
       nav.innerHTML =
         (ind.length ? `<h4>Individual</h4>${navTree(ind)}` : '') +
@@ -2692,6 +2717,8 @@
     const withRange = (R, fn) => { const old = RANGE; RANGE = R; try { return fn(); } finally { RANGE = old; } };
     const maskMobile = m => m ? String(m).replace(/^(\d{2})\d+(\d{3})$/, '$1•••••$2') : '—';
     const SR = { names: new Set(), html: '', pages: 0, R: null };
+    // Client code, or the name's initials when the data has none (the real client data has no code).
+    const codeOf = c => c.client_code || (c.name || '').split(/\s+/).map(w => w[0] || '').join('').toUpperCase();
 
     // ---- Date picker: same behaviour and look as RBH components/ui/DatePicker.tsx ----
     const DP_MS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -2780,7 +2807,7 @@
         !dash(s.target_pct) ? `Target ${num.format(s.target_pct * 100)}%` : ''].filter(Boolean).join(' · ');
     }
     const pickCols = (cols, keys) => keys.map(k => cols.find(c => c[1] === k)).filter(Boolean)
-      .map(c => /_date$/.test(c[1]) ? [c[0], c[1], v => dash(v) ? '—' : new Date(v).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: '2-digit', hour: 'numeric', minute: '2-digit' }), c[3]] : c);
+      .map(c => /_date$/.test(c[1]) ? [c[0], c[1], v => dash(v) ? '—' : (dateOnly(v) ? new Date(v).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit' }) : new Date(v).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: '2-digit', hour: 'numeric', minute: '2-digit' })), c[3]] : c);
 
     // ---------- PDF statement: a formal A4 report (its own layout, not a copy of the screen) ----------
     const PN = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -2901,7 +2928,7 @@
     function pdfHtml({ R, names }) {
       const c = DATA.client || {}, now = new Date();
       const logo = document.querySelector('.app-logo svg')?.outerHTML || '';
-      const stmtNo = `${c.client_code || ''}-${now.toISOString().slice(0, 10).replace(/-/g, '')}`;
+      const stmtNo = `${codeOf(c)}-${now.toISOString().slice(0, 10).replace(/-/g, '')}`;
       const keepH = HOLDINGS;
       HOLDINGS = TRADES.filter(x => x.open); HOLDINGS.forEach(applyPrice);   // holdings are always today's, whatever page is open
       let body;
@@ -3059,7 +3086,7 @@
         const brk = brokerageByStrategy(rows.map(r => r.s));
         const brokerage = brk.reduce((a, b) => a + b.brokerage, 0), govt = brk.reduce((a, b) => a + b.govt, 0);
         const realized = sum('realized'), unr = sum('unr'), gross = sum('gross');
-        const head = `<div class="pdf-mini">${logo}<b>RBH</b> · Portfolio statement · ${esc(c.name || '')} (${esc(c.client_code || '')}) · ${esc(R.label)}</div>`;
+        const head = `<div class="pdf-mini">${logo}<b>RBH</b> · Portfolio statement · ${esc(c.name || '')} (${esc(codeOf(c))}) · ${esc(R.label)}</div>`;
         const summary = `<div class="cards kpis">
           ${kpi('Total capital', money(sum('capital')), miniSplit([{ value: sum('deployed'), color: 'var(--blue)', label: 'Deployed', text: shortInr(sum('deployed')) }, { value: sum('free'), color: '#cbd5e1', label: 'Free', text: shortInr(sum('free')) }]), `Money in ${rows.length} subscription${rows.length === 1 ? '' : 's'}`)}
           ${kpi('Current value', money(sum('current')), '', `Stocks at ${esc(shortDate(DATA.as_of))} prices + free cash`)}
@@ -3083,7 +3110,7 @@
               <div class="lh-co"><b>${esc(COMPANY.name)}</b><br>${esc(COMPANY.address)}<br>${esc(COMPANY.contact)}<br><span>${esc(COMPANY.reg)}</span></div></header>
             <div class="lh-bar"></div>
             <div class="lh-title"><div><h1>Portfolio statement</h1><div class="sub2">Period: <b>${esc(R.label)}</b> · Figures as of ${esc(date(DATA.as_of))}</div></div>
-              <div class="lh-meta">Statement no. <b>${esc(c.client_code || '')}-${now.toISOString().slice(0, 10).replace(/-/g, '')}</b><br>Generated on ${esc(date(now))}</div></div>
+              <div class="lh-meta">Statement no. <b>${esc(codeOf(c))}-${now.toISOString().slice(0, 10).replace(/-/g, '')}</b><br>Generated on ${esc(date(now))}</div></div>
             <h2>Summary</h2>${summary}
             <h2 id="contents">Subscriptions <span class="sub2">· click a name to jump to its page</span></h2>${list}
           </section>`;
@@ -3097,8 +3124,8 @@
       tmp.querySelectorAll('[data-help]').forEach(e => e.removeAttribute('data-help'));
       const out = tmp.innerHTML; tmp.remove();
       const css = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n');
-      const foot = `${COMPANY.name} · Portfolio statement · ${c.name || ''} (${c.client_code || ''}) · ${R.label}`.replace(/"/g, '');
-      return `<!DOCTYPE html><ht${""}ml><he${""}ad><meta charset="utf-8"><title>Portfolio statement - ${esc(c.client_code || '')} - ${esc(R.label)}</title>
+      const foot = `${COMPANY.name} · Portfolio statement · ${c.name || ''} (${codeOf(c)}) · ${R.label}`.replace(/"/g, '');
+      return `<!DOCTYPE html><ht${""}ml><he${""}ad><meta charset="utf-8"><title>Portfolio statement - ${esc(codeOf(c))} - ${esc(R.label)}</title>
         <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Roboto:wght@300..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
         <style>${css}
         @page { size: A4 landscape; margin: 12mm 12mm 14mm;
@@ -3275,9 +3302,10 @@
     document.getElementById('app-main').addEventListener('scroll', hideTip);
 
     // ---------- load data ----------
-    const QS = new URLSearchParams(location.search), CLIENT2 = QS.get('client') === '2' || QS.get('data') === 'simple';
-    const DATA_FILE = CLIENT2 ? 'json_simple.js' : 'json.js';
-    document.getElementById(CLIENT2 ? 'cl-2' : 'cl-1').classList.add('on');
+    const QS = new URLSearchParams(location.search);
+    const CLIENT = QS.get('data') === 'simple' ? '2' : ({ '1': '1', '2': '2', arvind: 'arvind', milind: 'milind' }[QS.get('client')] || 'arvind');
+    const DATA_FILE = { '1': 'json.js', '2': 'json_simple.js', arvind: 'json_arvind.js', milind: 'json_milind.js' }[CLIENT];
+    document.getElementById('cl-' + CLIENT).classList.add('on');
     fetch(DATA_FILE)
       .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(init)
@@ -3286,7 +3314,7 @@
         main.innerHTML = `
           <div class="error">
             Couldn't load <code>json.js</code> automatically (browsers block this when the page is opened directly from disk).<br>
-            Either run <code>python3 -m http.server</code> in this folder and open <code>http://localhost:8000</code>, or pick the file here:<br>
+            Open it through VS Code Live Server or the GitHub Pages link, or pick the file here:<br>
             <input type="file" id="picker" accept=".js,.json,application/json">
           </div>`;
         document.getElementById('picker').addEventListener('change', e => {

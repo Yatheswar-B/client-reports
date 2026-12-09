@@ -1027,7 +1027,7 @@
                 "ltp": 488.2
               },
               {
-                "stock_name": "GMRINFRA",
+                "stock_name": "GMRAIRPORT",
                 "buy_qty": 18,
                 "budget": 1581.82,
                 "buy_date": "2026-11-27T09:20:00+05:30",

@@ -168,7 +168,7 @@ const R2 = rotation(2, u2, tB, t('11-13', '09:20'), t('11-26', '14:10'), [
 const u3 = (capB + R1.overview.net_profit + R2.overview.net_profit) / 4;
 const R3 = rotation(3, u3, tB, t('11-27', '09:20'), null, [
   { name: 'BEL', price: 300, ltp: 309.4 }, { name: 'ONGC', price: 245, ltp: 241.1 },
-  { name: 'RECLTD', price: 480, ltp: 488.2 }, { name: 'GMRINFRA', price: 85, ltp: 83.9 }]);
+  { name: 'RECLTD', price: 480, ltp: 488.2 }, { name: 'GMRAIRPORT', price: 85, ltp: 83.9 }]);
 const B1 = basket({ name: '3.5% B1', target: tB, capital: capB, units: 4, payout: 'compounding', start: t('11-03', '09:15'), baskets: [R1, R2, R3] });
 
 // 5% B1: payout basket, 4 units of ₹1,500. Rotation 1 bought on 2 Dec, still running.
