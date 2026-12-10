@@ -1,0 +1,1775 @@
+{
+    "message": "Activity fetched successfully",
+    "status": true,
+    "error_status": {
+        "error_code": "000",
+        "description": ""
+    },
+    "data": {
+        "user_id": "1425bfa7-e113-4db7-b0d1-c7353a08eb6c",
+        "mode": "client",
+        "items": [
+            {
+                "at": "2026-12-09T17:36:20.738186",
+                "at_text": "09 Dec 2026, 5:36 pm",
+                "category": "subscription",
+                "action": "book_closed",
+                "title": "Subscription closed",
+                "summary": "Strategy 10% B6 closed — every holding has sold. Capital ₹20,000.00; ₹19,947.96 is refunded to the client. Result against capital: −₹52.04 (profit paid out earlier is not in this figure).",
+                "actor": null,
+                "by_system": true,
+                "changes": [],
+                "reason": null,
+                "subscription": {
+                    "id": "04725363-5fb5-4718-ad9e-af272011f273",
+                    "label": "Strategy 10% B6",
+                    "display_name": "10% B6",
+                    "cycle_label": "B6",
+                    "application_level": "basket"
+                },
+                "amount": 19947.96,
+                "amount_text": "₹19,947.96",
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T17:36:20.738176",
+                "at_text": "09 Dec 2026, 5:36 pm",
+                "category": "subscription",
+                "action": "sizing_changed",
+                "title": "Unit size changed",
+                "summary": "Unit size ₹9,986.98 → ₹9,973.98 on Strategy 10% B6.",
+                "actor": null,
+                "by_system": true,
+                "changes": [
+                    {
+                        "field": "unit_size",
+                        "label": "Unit size",
+                        "from": 9986.98,
+                        "to": 9973.98,
+                        "from_text": "₹9,986.98",
+                        "to_text": "₹9,973.98"
+                    }
+                ],
+                "reason": "BSK-74 sold at a loss of ₹26.00 — ₹19,947.96 left ÷ 2 units",
+                "subscription": {
+                    "id": "04725363-5fb5-4718-ad9e-af272011f273",
+                    "label": "Strategy 10% B6",
+                    "display_name": "10% B6",
+                    "cycle_label": "B6",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T17:36:16.897788",
+                "at_text": "09 Dec 2026, 5:36 pm",
+                "category": "trading",
+                "action": "force_exit",
+                "title": "Force exit",
+                "summary": "Holdings were force-exited (subscription scope) — 1 sell order(s) placed, 1 filled; booking −₹26.00; ₹9,904.81 freed (it stays as cash — a force exit never buys a replacement).",
+                "actor": {
+                    "id": "76966100-749f-4e8b-93cd-60b733f6162b",
+                    "name": "Maazid"
+                },
+                "by_system": false,
+                "changes": [],
+                "reason": "Unsubscribe (force_exit): exit all open positions at LTP",
+                "subscription": null,
+                "amount": 9904.81,
+                "amount_text": "₹9,904.81",
+                "link": {
+                    "type": "force_exit",
+                    "id": "80797777-d6e2-4bef-aab7-8a7f8d7da2a9"
+                },
+                "note": null
+            },
+            {
+                "at": "2026-12-09T17:36:16.882407",
+                "at_text": "09 Dec 2026, 5:36 pm",
+                "category": "subscription",
+                "action": "unsubscribed",
+                "title": "Unsubscribed",
+                "summary": "Strategy 10% B6 unsubscribed (force exit — every holding sold now). At that moment: capital ₹20,000.00 · free cash ₹10,043.15 · 1 holding(s) worth ₹9,930.81 at cost · 2 unit(s) of ₹9,986.98.",
+                "actor": {
+                    "id": "76966100-749f-4e8b-93cd-60b733f6162b",
+                    "name": "Maazid"
+                },
+                "by_system": false,
+                "changes": [],
+                "reason": null,
+                "subscription": {
+                    "id": "04725363-5fb5-4718-ad9e-af272011f273",
+                    "label": "Strategy 10% B6",
+                    "display_name": "10% B6",
+                    "cycle_label": "B6",
+                    "application_level": "basket"
+                },
+                "amount": 20000,
+                "amount_text": "₹20,000.00",
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T17:35:40.179771",
+                "at_text": "09 Dec 2026, 5:35 pm",
+                "category": "subscription",
+                "action": "basket_target_resized",
+                "title": "Basket target re-sized",
+                "summary": "Basket target 10.07% → 10.06% · Working — → {'goal': 998.7, 'made': 0, 'held_cost': 9930.81, 'still_to_make': 998.7} on Strategy 10% B6.",
+                "actor": null,
+                "by_system": true,
+                "changes": [
+                    {
+                        "field": "basket_target_pct",
+                        "label": "Basket target",
+                        "from": 10.07,
+                        "to": 10.06,
+                        "from_text": "10.07%",
+                        "to_text": "10.06%"
+                    },
+                    {
+                        "field": "working",
+                        "label": "Working",
+                        "from": null,
+                        "to": {
+                            "goal": 998.7,
+                            "made": 0,
+                            "held_cost": 9930.81,
+                            "still_to_make": 998.7
+                        },
+                        "from_text": "—",
+                        "to_text": "{'goal': 998.7, 'made': 0, 'held_cost': 9930.81, 'still_to_make': 998.7}"
+                    }
+                ],
+                "reason": "the new stocks were bought (actual price) — ₹0.00 made so far, so ₹998.70 is still to make for the ₹998.70 goal",
+                "subscription": {
+                    "id": "04725363-5fb5-4718-ad9e-af272011f273",
+                    "label": "Strategy 10% B6",
+                    "display_name": "10% B6",
+                    "cycle_label": "B6",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T17:35:39.789453",
+                "at_text": "09 Dec 2026, 5:35 pm",
+                "category": "trading",
+                "action": "basket_approved",
+                "title": "Basket approved",
+                "summary": "Ordered BHEL EQ for BSK-74 on Strategy 10% B6.",
+                "actor": {
+                    "id": "76966100-749f-4e8b-93cd-60b733f6162b",
+                    "name": "Maazid"
+                },
+                "by_system": false,
+                "changes": [],
+                "reason": null,
+                "subscription": {
+                    "id": "04725363-5fb5-4718-ad9e-af272011f273",
+                    "label": "Strategy 10% B6",
+                    "display_name": "10% B6",
+                    "cycle_label": "B6",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T17:35:39.789440",
+                "at_text": "09 Dec 2026, 5:35 pm",
+                "category": "subscription",
+                "action": "basket_target_resized",
+                "title": "Basket target re-sized",
+                "summary": "Basket target 10% → 10.07% · Working — → {'goal': 998.7, 'made': 0, 'held_cost': 9916.45, 'still_to_make': 998.7} on Strategy 10% B6.",
+                "actor": null,
+                "by_system": true,
+                "changes": [
+                    {
+                        "field": "basket_target_pct",
+                        "label": "Basket target",
+                        "from": 10,
+                        "to": 10.07,
+                        "from_text": "10%",
+                        "to_text": "10.07%"
+                    },
+                    {
+                        "field": "working",
+                        "label": "Working",
+                        "from": null,
+                        "to": {
+                            "goal": 998.7,
+                            "made": 0,
+                            "held_cost": 9916.45,
+                            "still_to_make": 998.7
+                        },
+                        "from_text": "—",
+                        "to_text": "{'goal': 998.7, 'made': 0, 'held_cost': 9916.45, 'still_to_make': 998.7}"
+                    }
+                ],
+                "reason": "stocks were added (order price) — ₹0.00 made so far, so ₹998.70 is still to make for the ₹998.70 goal",
+                "subscription": {
+                    "id": "04725363-5fb5-4718-ad9e-af272011f273",
+                    "label": "Strategy 10% B6",
+                    "display_name": "10% B6",
+                    "cycle_label": "B6",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T17:25:46.256171",
+                "at_text": "09 Dec 2026, 5:25 pm",
+                "category": "subscription",
+                "action": "sizing_changed",
+                "title": "Unit size changed",
+                "summary": "Unit size ₹10,000.00 → ₹9,986.98 on Strategy 10% B6.",
+                "actor": null,
+                "by_system": true,
+                "changes": [
+                    {
+                        "field": "unit_size",
+                        "label": "Unit size",
+                        "from": 10000,
+                        "to": 9986.98,
+                        "from_text": "₹10,000.00",
+                        "to_text": "₹9,986.98"
+                    }
+                ],
+                "reason": "BSK-73 sold at a loss of ₹26.04 — ₹19,973.96 left ÷ 2 units",
+                "subscription": {
+                    "id": "04725363-5fb5-4718-ad9e-af272011f273",
+                    "label": "Strategy 10% B6",
+                    "display_name": "10% B6",
+                    "cycle_label": "B6",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T17:25:16.005549",
+                "at_text": "09 Dec 2026, 5:25 pm",
+                "category": "trading",
+                "action": "basket_approved",
+                "title": "Basket approved",
+                "summary": "Ordered NHPC EQ for BSK-73 on Strategy 10% B6.",
+                "actor": {
+                    "id": "76966100-749f-4e8b-93cd-60b733f6162b",
+                    "name": "Maazid"
+                },
+                "by_system": false,
+                "changes": [],
+                "reason": null,
+                "subscription": {
+                    "id": "04725363-5fb5-4718-ad9e-af272011f273",
+                    "label": "Strategy 10% B6",
+                    "display_name": "10% B6",
+                    "cycle_label": "B6",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T17:22:59.695445",
+                "at_text": "09 Dec 2026, 5:22 pm",
+                "category": "subscription",
+                "action": "subscription_created",
+                "title": "Subscription created and funded",
+                "summary": "The client was subscribed to Strategy 10% B6 and funded with ₹20,000.00 across 2 unit(s).",
+                "actor": {
+                    "id": "76966100-749f-4e8b-93cd-60b733f6162b",
+                    "name": "Maazid"
+                },
+                "by_system": false,
+                "changes": [],
+                "reason": null,
+                "subscription": {
+                    "id": "04725363-5fb5-4718-ad9e-af272011f273",
+                    "label": "Strategy 10% B6",
+                    "display_name": "10% B6",
+                    "cycle_label": "B6",
+                    "application_level": "basket"
+                },
+                "amount": 20000,
+                "amount_text": "₹20,000.00",
+                "link": {
+                    "type": "capital_movement",
+                    "id": "b971d60b-cd04-41af-ab92-d2eff61fbf0a"
+                },
+                "note": null
+            },
+            {
+                "at": "2026-12-09T17:20:02.927308",
+                "at_text": "09 Dec 2026, 5:20 pm",
+                "category": "subscription",
+                "action": "units_after_basket",
+                "title": "Units set for after the basket sells",
+                "summary": "Units will change to 4 when the running basket sells on Strategy 2.5% B2.",
+                "actor": {
+                    "id": "76966100-749f-4e8b-93cd-60b733f6162b",
+                    "name": "Maazid"
+                },
+                "by_system": false,
+                "changes": [
+                    {
+                        "field": "units_after_basket",
+                        "label": "Units after the basket sells",
+                        "from": null,
+                        "to": 4,
+                        "from_text": "—",
+                        "to_text": "4"
+                    }
+                ],
+                "reason": "4 units (about ₹1,25,000.00 each) from the next basket buy — BSK-62 keeps 5 units of ₹1,00,000.00 until it sells",
+                "subscription": {
+                    "id": "868695b0-9c5e-49a0-a4b9-ae0535e9964a",
+                    "label": "Strategy 2.5% B2",
+                    "display_name": "2.5% B2",
+                    "cycle_label": "B2",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T17:18:26.266815",
+                "at_text": "09 Dec 2026, 5:18 pm",
+                "category": "subscription",
+                "action": "basket_target_resized",
+                "title": "Basket target re-sized",
+                "summary": "Basket target 10.18% → 12.53% · Working — → {'goal': 296.99, 'made': -60.22, 'held_cost': 2850.12, 'still_to_make': 357.21} on Strategy 10% B3.",
+                "actor": null,
+                "by_system": true,
+                "changes": [
+                    {
+                        "field": "basket_target_pct",
+                        "label": "Basket target",
+                        "from": 10.18,
+                        "to": 12.53,
+                        "from_text": "10.18%",
+                        "to_text": "12.53%"
+                    },
+                    {
+                        "field": "working",
+                        "label": "Working",
+                        "from": null,
+                        "to": {
+                            "goal": 296.99,
+                            "made": -60.22,
+                            "held_cost": 2850.12,
+                            "still_to_make": 357.21
+                        },
+                        "from_text": "—",
+                        "to_text": "{'goal': 296.99, 'made': -60.22, 'held_cost': 2850.12, 'still_to_make': 357.21}"
+                    }
+                ],
+                "reason": "a stock was switched — −₹60.22 made so far, so ₹357.21 is still to make for the ₹296.99 goal",
+                "subscription": {
+                    "id": "a2529241-956c-4570-8de7-3818602e4b74",
+                    "label": "Strategy 10% B3",
+                    "display_name": "10% B3",
+                    "cycle_label": "B3",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T17:18:25.260678",
+                "at_text": "09 Dec 2026, 5:18 pm",
+                "category": "subscription",
+                "action": "sizing_changed",
+                "title": "Unit size changed",
+                "summary": "Unit size ₹52,835.17 → ₹52,805.06 on Strategy 10% B3.",
+                "actor": null,
+                "by_system": true,
+                "changes": [
+                    {
+                        "field": "unit_size",
+                        "label": "Unit size",
+                        "from": 52835.17,
+                        "to": 52805.06,
+                        "from_text": "₹52,835.17",
+                        "to_text": "₹52,805.06"
+                    }
+                ],
+                "reason": "SAIL was switched at a loss of ₹60.22 — ₹1,05,610.12 left ÷ 2 units",
+                "subscription": {
+                    "id": "a2529241-956c-4570-8de7-3818602e4b74",
+                    "label": "Strategy 10% B3",
+                    "display_name": "10% B3",
+                    "cycle_label": "B3",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T17:18:11.913777",
+                "at_text": "09 Dec 2026, 5:18 pm",
+                "category": "trading",
+                "action": "switch",
+                "title": "Switch",
+                "summary": "STEEL AUTHORITY OF INDIA LTD. was switched into AMARA RAJA ENERGY MOB LTD (position scope) — status completed.",
+                "actor": {
+                    "id": "76966100-749f-4e8b-93cd-60b733f6162b",
+                    "name": "Maazid"
+                },
+                "by_system": false,
+                "changes": [],
+                "reason": "QA test: basket switch trade — SAIL sold for ₹2,858.48 (a loss of ₹60.22), AMARA RAJA bought for ₹2,850.12",
+                "subscription": null,
+                "amount": null,
+                "amount_text": null,
+                "link": {
+                    "type": "switch",
+                    "id": "fd2d0612-c073-4428-a6a3-9a03eda74882"
+                },
+                "note": null
+            },
+            {
+                "at": "2026-12-09T17:14:02.642998",
+                "at_text": "09 Dec 2026, 5:14 pm",
+                "category": "subscription",
+                "action": "subscription_created",
+                "title": "Subscription created",
+                "summary": "The client was subscribed to Strategy 10% B5 and funded with ₹10.00 across 3 unit(s).",
+                "actor": {
+                    "id": "76966100-749f-4e8b-93cd-60b733f6162b",
+                    "name": "Maazid"
+                },
+                "by_system": false,
+                "changes": [],
+                "reason": null,
+                "subscription": {
+                    "id": "88b01f2a-a9e7-4847-b06b-b8739f93aa8e",
+                    "label": "Strategy 10% B5",
+                    "display_name": "10% B5",
+                    "cycle_label": "B5",
+                    "application_level": "basket"
+                },
+                "amount": 10,
+                "amount_text": "₹10.00",
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T17:12:49.724417",
+                "at_text": "09 Dec 2026, 5:12 pm",
+                "category": "subscription",
+                "action": "book_moved_in",
+                "title": "Subscription moved in",
+                "summary": "Moved in from 10% B4 (Club holdings).",
+                "actor": {
+                    "id": "76966100-749f-4e8b-93cd-60b733f6162b",
+                    "name": "Maazid"
+                },
+                "by_system": false,
+                "changes": [
+                    {
+                        "field": "capital",
+                        "label": "Capital",
+                        "from": 100000,
+                        "to": 105939.78,
+                        "from_text": "₹1,00,000.00",
+                        "to_text": "₹1,05,939.78"
+                    },
+                    {
+                        "field": "no_of_units",
+                        "label": "Number of units",
+                        "from": 1,
+                        "to": 2,
+                        "from_text": "1",
+                        "to_text": "2"
+                    },
+                    {
+                        "field": "free_cash",
+                        "label": "Free cash",
+                        "from": 99730.56,
+                        "to": 102751.64,
+                        "from_text": "₹99,730.56",
+                        "to_text": "₹1,02,751.64"
+                    },
+                    {
+                        "field": "deployed_cash",
+                        "label": "Deployed",
+                        "from": 0,
+                        "to": 2918.7,
+                        "from_text": "₹0.00",
+                        "to_text": "₹2,918.70"
+                    }
+                ],
+                "reason": "Moved in from 10% B4 (Club holdings)",
+                "subscription": {
+                    "id": "a2529241-956c-4570-8de7-3818602e4b74",
+                    "label": "Strategy 10% B3",
+                    "display_name": "10% B3",
+                    "cycle_label": "B3",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T17:12:49.724404",
+                "at_text": "09 Dec 2026, 5:12 pm",
+                "category": "subscription",
+                "action": "book_moved_out",
+                "title": "Subscription moved out",
+                "summary": "10% B4 merged into 10% B3 (Club holdings).",
+                "actor": {
+                    "id": "76966100-749f-4e8b-93cd-60b733f6162b",
+                    "name": "Maazid"
+                },
+                "by_system": false,
+                "changes": [
+                    {
+                        "field": "capital",
+                        "label": "Capital",
+                        "from": 6000,
+                        "to": 0,
+                        "from_text": "₹6,000.00",
+                        "to_text": "₹0.00"
+                    },
+                    {
+                        "field": "free_cash",
+                        "label": "Free cash",
+                        "from": 3021.08,
+                        "to": 0,
+                        "from_text": "₹3,021.08",
+                        "to_text": "₹0.00"
+                    },
+                    {
+                        "field": "deployed_cash",
+                        "label": "Deployed",
+                        "from": 2918.7,
+                        "to": 0,
+                        "from_text": "₹2,918.70",
+                        "to_text": "₹0.00"
+                    },
+                    {
+                        "field": "status",
+                        "label": "Status",
+                        "from": "Active",
+                        "to": "Moved",
+                        "from_text": "Active",
+                        "to_text": "Moved"
+                    }
+                ],
+                "reason": "10% B4 merged into 10% B3 (Club holdings)",
+                "subscription": {
+                    "id": "70039e5c-6b95-49f5-b85e-ed8939163620",
+                    "label": "Strategy 10% B4",
+                    "display_name": "10% B4",
+                    "cycle_label": "B4",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T17:12:49.724400",
+                "at_text": "09 Dec 2026, 5:18 pm",
+                "category": "subscription",
+                "action": "sizing_changed",
+                "title": "Unit size changed",
+                "summary": "Unit size ₹99,730.56 → ₹52,835.17 on Strategy 10% B3.",
+                "actor": null,
+                "by_system": true,
+                "changes": [
+                    {
+                        "field": "unit_size",
+                        "label": "Unit size",
+                        "from": 99730.56,
+                        "to": 52835.17,
+                        "from_text": "₹99,730.56",
+                        "to_text": "₹52,835.17"
+                    }
+                ],
+                "reason": "10% B4 merged in — ₹1,05,670.34 now ÷ 2 units",
+                "subscription": {
+                    "id": "a2529241-956c-4570-8de7-3818602e4b74",
+                    "label": "Strategy 10% B3",
+                    "display_name": "10% B3",
+                    "cycle_label": "B3",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T17:12:49.717403",
+                "at_text": "09 Dec 2026, 5:12 pm",
+                "category": "subscription",
+                "action": "basket_target_resized",
+                "title": "Basket target re-sized",
+                "summary": "Basket target 0.02% → 10.18% · Working — → {'goal': 296.99, 'made': 0, 'held_cost': 2918.7, 'still_to_make': 296.99} on Strategy 10% B3.",
+                "actor": null,
+                "by_system": true,
+                "changes": [
+                    {
+                        "field": "basket_target_pct",
+                        "label": "Basket target",
+                        "from": 0.02,
+                        "to": 10.18,
+                        "from_text": "0.02%",
+                        "to_text": "10.18%"
+                    },
+                    {
+                        "field": "working",
+                        "label": "Working",
+                        "from": null,
+                        "to": {
+                            "goal": 296.99,
+                            "made": 0,
+                            "held_cost": 2918.7,
+                            "still_to_make": 296.99
+                        },
+                        "from_text": "—",
+                        "to_text": "{'goal': 296.99, 'made': 0, 'held_cost': 2918.7, 'still_to_make': 296.99}"
+                    }
+                ],
+                "reason": "a subscription was moved in with its basket (its own 10% goal, so the hand-set 0.02% no longer applies) — ₹0.00 made so far, so ₹296.99 is still to make for the ₹296.99 goal",
+                "subscription": {
+                    "id": "a2529241-956c-4570-8de7-3818602e4b74",
+                    "label": "Strategy 10% B3",
+                    "display_name": "10% B3",
+                    "cycle_label": "B3",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T17:12:49.668933",
+                "at_text": "09 Dec 2026, 5:12 pm",
+                "category": "money",
+                "action": "movement_top_up",
+                "title": "Moved in from another subscription",
+                "summary": "Moved in from another subscription of ₹5,939.78 on Strategy 10% B3.",
+                "actor": {
+                    "id": "76966100-749f-4e8b-93cd-60b733f6162b",
+                    "name": "Maazid"
+                },
+                "by_system": false,
+                "changes": [],
+                "reason": "Moved from 10% B4",
+                "subscription": {
+                    "id": "a2529241-956c-4570-8de7-3818602e4b74",
+                    "label": "Strategy 10% B3",
+                    "display_name": "10% B3",
+                    "cycle_label": "B3",
+                    "application_level": "basket"
+                },
+                "amount": 5939.78,
+                "amount_text": "₹5,939.78",
+                "link": {
+                    "type": "capital_movement",
+                    "id": "765a9098-ef6c-4764-a7fb-c2896986e29f"
+                },
+                "note": null
+            },
+            {
+                "at": "2026-12-09T17:12:49.668933",
+                "at_text": "09 Dec 2026, 5:12 pm",
+                "category": "money",
+                "action": "movement_refund",
+                "title": "Moved to another subscription",
+                "summary": "Moved to another subscription of ₹5,939.78 on Strategy 10% B4.",
+                "actor": {
+                    "id": "76966100-749f-4e8b-93cd-60b733f6162b",
+                    "name": "Maazid"
+                },
+                "by_system": false,
+                "changes": [],
+                "reason": "Subscription merged into 10% B3",
+                "subscription": {
+                    "id": "70039e5c-6b95-49f5-b85e-ed8939163620",
+                    "label": "Strategy 10% B4",
+                    "display_name": "10% B4",
+                    "cycle_label": "B4",
+                    "application_level": "basket"
+                },
+                "amount": 5939.78,
+                "amount_text": "₹5,939.78",
+                "link": {
+                    "type": "capital_movement",
+                    "id": "01725704-2f30-480b-ad9c-f4ac76114239"
+                },
+                "note": null
+            },
+            {
+                "at": "2026-12-09T17:10:51.693103",
+                "at_text": "09 Dec 2026, 5:10 pm",
+                "category": "subscription",
+                "action": "basket_target_resized",
+                "title": "Basket target re-sized",
+                "summary": "Basket target 10.07% → 10.18% · Working — → {'goal': 296.99, 'made': 0, 'held_cost': 2918.7, 'still_to_make': 296.99} on Strategy 10% B4.",
+                "actor": null,
+                "by_system": true,
+                "changes": [
+                    {
+                        "field": "basket_target_pct",
+                        "label": "Basket target",
+                        "from": 10.07,
+                        "to": 10.18,
+                        "from_text": "10.07%",
+                        "to_text": "10.18%"
+                    },
+                    {
+                        "field": "working",
+                        "label": "Working",
+                        "from": null,
+                        "to": {
+                            "goal": 296.99,
+                            "made": 0,
+                            "held_cost": 2918.7,
+                            "still_to_make": 296.99
+                        },
+                        "from_text": "—",
+                        "to_text": "{'goal': 296.99, 'made': 0, 'held_cost': 2918.7, 'still_to_make': 296.99}"
+                    }
+                ],
+                "reason": "the new stocks were bought (actual price) — ₹0.00 made so far, so ₹296.99 is still to make for the ₹296.99 goal",
+                "subscription": {
+                    "id": "70039e5c-6b95-49f5-b85e-ed8939163620",
+                    "label": "Strategy 10% B4",
+                    "display_name": "10% B4",
+                    "cycle_label": "B4",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T17:10:48.884034",
+                "at_text": "09 Dec 2026, 5:10 pm",
+                "category": "trading",
+                "action": "basket_approved",
+                "title": "Basket approved",
+                "summary": "Ordered SAIL (on BSE, other exchange) for BSK-71 on Strategy 10% B4.",
+                "actor": {
+                    "id": "76966100-749f-4e8b-93cd-60b733f6162b",
+                    "name": "Maazid"
+                },
+                "by_system": false,
+                "changes": [],
+                "reason": null,
+                "subscription": {
+                    "id": "70039e5c-6b95-49f5-b85e-ed8939163620",
+                    "label": "Strategy 10% B4",
+                    "display_name": "10% B4",
+                    "cycle_label": "B4",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T17:10:48.884026",
+                "at_text": "09 Dec 2026, 5:10 pm",
+                "category": "subscription",
+                "action": "basket_target_resized",
+                "title": "Basket target re-sized",
+                "summary": "Basket target 10% → 10.07% · Working — → {'goal': 296.99, 'made': 0, 'held_cost': 2948.4, 'still_to_make': 296.99} on Strategy 10% B4.",
+                "actor": null,
+                "by_system": true,
+                "changes": [
+                    {
+                        "field": "basket_target_pct",
+                        "label": "Basket target",
+                        "from": 10,
+                        "to": 10.07,
+                        "from_text": "10%",
+                        "to_text": "10.07%"
+                    },
+                    {
+                        "field": "working",
+                        "label": "Working",
+                        "from": null,
+                        "to": {
+                            "goal": 296.99,
+                            "made": 0,
+                            "held_cost": 2948.4,
+                            "still_to_make": 296.99
+                        },
+                        "from_text": "—",
+                        "to_text": "{'goal': 296.99, 'made': 0, 'held_cost': 2948.4, 'still_to_make': 296.99}"
+                    }
+                ],
+                "reason": "stocks were added (order price) — ₹0.00 made so far, so ₹296.99 is still to make for the ₹296.99 goal",
+                "subscription": {
+                    "id": "70039e5c-6b95-49f5-b85e-ed8939163620",
+                    "label": "Strategy 10% B4",
+                    "display_name": "10% B4",
+                    "cycle_label": "B4",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T17:09:35.299582",
+                "at_text": "09 Dec 2026, 5:09 pm",
+                "category": "subscription",
+                "action": "sizing_changed",
+                "title": "Unit size changed",
+                "summary": "Unit size ₹3,000.00 → ₹2,969.89 on Strategy 10% B4.",
+                "actor": null,
+                "by_system": true,
+                "changes": [
+                    {
+                        "field": "unit_size",
+                        "label": "Unit size",
+                        "from": 3000,
+                        "to": 2969.89,
+                        "from_text": "₹3,000.00",
+                        "to_text": "₹2,969.89"
+                    }
+                ],
+                "reason": "BSK-70 sold at a loss of ₹60.22 — ₹5,939.78 left ÷ 2 units",
+                "subscription": {
+                    "id": "70039e5c-6b95-49f5-b85e-ed8939163620",
+                    "label": "Strategy 10% B4",
+                    "display_name": "10% B4",
+                    "cycle_label": "B4",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T17:08:11.215303",
+                "at_text": "09 Dec 2026, 5:08 pm",
+                "category": "trading",
+                "action": "basket_approved",
+                "title": "Basket approved",
+                "summary": "Ordered SAIL EQ for BSK-70 on Strategy 10% B4.",
+                "actor": {
+                    "id": "76966100-749f-4e8b-93cd-60b733f6162b",
+                    "name": "Maazid"
+                },
+                "by_system": false,
+                "changes": [],
+                "reason": null,
+                "subscription": {
+                    "id": "70039e5c-6b95-49f5-b85e-ed8939163620",
+                    "label": "Strategy 10% B4",
+                    "display_name": "10% B4",
+                    "cycle_label": "B4",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T17:06:44.965614",
+                "at_text": "09 Dec 2026, 5:06 pm",
+                "category": "subscription",
+                "action": "subscription_created",
+                "title": "Subscription created and funded",
+                "summary": "The client was subscribed to Strategy 10% B4 and funded with ₹6,000.00 across 2 unit(s).",
+                "actor": {
+                    "id": "76966100-749f-4e8b-93cd-60b733f6162b",
+                    "name": "Maazid"
+                },
+                "by_system": false,
+                "changes": [],
+                "reason": null,
+                "subscription": {
+                    "id": "70039e5c-6b95-49f5-b85e-ed8939163620",
+                    "label": "Strategy 10% B4",
+                    "display_name": "10% B4",
+                    "cycle_label": "B4",
+                    "application_level": "basket"
+                },
+                "amount": 6000,
+                "amount_text": "₹6,000.00",
+                "link": {
+                    "type": "capital_movement",
+                    "id": "62425d3c-2884-4c6f-988b-1ab30ea21674"
+                },
+                "note": null
+            },
+            {
+                "at": "2026-12-09T17:04:46.189002",
+                "at_text": "09 Dec 2026, 5:04 pm",
+                "category": "subscription",
+                "action": "book_closed",
+                "title": "Subscription closed",
+                "summary": "Strategy 10% B2 closed — every holding has sold. Capital ₹6,00,000.00; ₹6,28,834.59 is refunded to the client. Result against capital: +₹28,834.59 (profit paid out earlier is not in this figure).",
+                "actor": null,
+                "by_system": true,
+                "changes": [],
+                "reason": null,
+                "subscription": {
+                    "id": "407122ea-7a23-4f01-999c-3a9d12149187",
+                    "label": "Strategy 10% B2",
+                    "display_name": "10% B2",
+                    "cycle_label": "B2",
+                    "application_level": "basket"
+                },
+                "amount": 628834.59,
+                "amount_text": "₹6,28,834.59",
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T17:03:48.021575",
+                "at_text": "09 Dec 2026, 5:03 pm",
+                "category": "trading",
+                "action": "force_exit",
+                "title": "Force exit",
+                "summary": "Holdings were force-exited (subscription scope) — 1 sell order(s) placed, 1 filled; booking −₹281.92; ₹99,334.85 freed (it stays as cash — a force exit never buys a replacement).",
+                "actor": {
+                    "id": "76966100-749f-4e8b-93cd-60b733f6162b",
+                    "name": "Maazid"
+                },
+                "by_system": false,
+                "changes": [],
+                "reason": "Unsubscribe (force_exit): exit all open positions at LTP",
+                "subscription": null,
+                "amount": 99334.85,
+                "amount_text": "₹99,334.85",
+                "link": {
+                    "type": "force_exit",
+                    "id": "bb4614f1-eae1-4429-af8e-8814f7c798c5"
+                },
+                "note": null
+            },
+            {
+                "at": "2026-12-09T17:03:47.415798",
+                "at_text": "09 Dec 2026, 5:03 pm",
+                "category": "subscription",
+                "action": "unsubscribed",
+                "title": "Unsubscribed",
+                "summary": "Strategy 10% B2 unsubscribed (force exit — every holding sold now). At that moment: capital ₹6,00,000.00 · free cash ₹5,29,499.74 · 1 holding(s) worth ₹99,616.77 at cost · 6 unit(s) of ₹1,00,000.00.",
+                "actor": {
+                    "id": "76966100-749f-4e8b-93cd-60b733f6162b",
+                    "name": "Maazid"
+                },
+                "by_system": false,
+                "changes": [],
+                "reason": null,
+                "subscription": {
+                    "id": "407122ea-7a23-4f01-999c-3a9d12149187",
+                    "label": "Strategy 10% B2",
+                    "display_name": "10% B2",
+                    "cycle_label": "B2",
+                    "application_level": "basket"
+                },
+                "amount": 600000,
+                "amount_text": "₹6,00,000.00",
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T16:59:16.666708",
+                "at_text": "09 Dec 2026, 4:59 pm",
+                "category": "subscription",
+                "action": "sizing_changed",
+                "title": "Unit size changed",
+                "summary": "Unit size ₹1,00,000.00 → ₹99,946.65 on Strategy 10% B1.",
+                "actor": null,
+                "by_system": true,
+                "changes": [
+                    {
+                        "field": "unit_size",
+                        "label": "Unit size",
+                        "from": 100000,
+                        "to": 99946.65,
+                        "from_text": "₹1,00,000.00",
+                        "to_text": "₹99,946.65"
+                    }
+                ],
+                "reason": "BSK-68 sold at a loss of ₹266.75 — ₹4,99,733.25 left ÷ 5 units",
+                "subscription": {
+                    "id": "069c81bb-993c-4e95-9e73-4f12a56fc49b",
+                    "label": "Strategy 10% B1",
+                    "display_name": "10% B1",
+                    "cycle_label": "B1",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T16:59:16.589746",
+                "at_text": "09 Dec 2026, 4:59 pm",
+                "category": "subscription",
+                "action": "sizing_changed",
+                "title": "Unit size changed",
+                "summary": "Unit size ₹99,745.64 → ₹99,692.30 on Strategy 4% B2.",
+                "actor": null,
+                "by_system": true,
+                "changes": [
+                    {
+                        "field": "unit_size",
+                        "label": "Unit size",
+                        "from": 99745.64,
+                        "to": 99692.3,
+                        "from_text": "₹99,745.64",
+                        "to_text": "₹99,692.30"
+                    }
+                ],
+                "reason": "BSK-67 sold at a loss of ₹266.70 — ₹4,98,461.50 left ÷ 5 units",
+                "subscription": {
+                    "id": "b86eaa5d-207e-4e0f-9699-f5c7ca20862d",
+                    "label": "Strategy 4% B2",
+                    "display_name": "4% B2",
+                    "cycle_label": "B2",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T16:59:13.241350",
+                "at_text": "09 Dec 2026, 4:59 pm",
+                "category": "trading",
+                "action": "force_exit",
+                "title": "Force exit",
+                "summary": "Holdings were force-exited (position scope) — 2 sell order(s) placed, 2 filled; booking −₹533.45; ₹1,95,796.47 freed (it stays as cash — a force exit never buys a replacement).",
+                "actor": {
+                    "id": "76966100-749f-4e8b-93cd-60b733f6162b",
+                    "name": "Maazid"
+                },
+                "by_system": false,
+                "changes": [],
+                "reason": "QA test: basket force exit loss case",
+                "subscription": null,
+                "amount": 195796.47,
+                "amount_text": "₹1,95,796.47",
+                "link": {
+                    "type": "force_exit",
+                    "id": "bf412ab3-272c-44ad-bdbb-c8fc5856e22b"
+                },
+                "note": null
+            },
+            {
+                "at": "2026-12-09T16:55:45.081852",
+                "at_text": "09 Dec 2026, 4:55 pm",
+                "category": "trading",
+                "action": "basket_approved",
+                "title": "Basket approved",
+                "summary": "Ordered LUPIN (on BSE, other exchange) for BSK-69 on Strategy 10% B2.",
+                "actor": {
+                    "id": "76966100-749f-4e8b-93cd-60b733f6162b",
+                    "name": "Maazid"
+                },
+                "by_system": false,
+                "changes": [],
+                "reason": null,
+                "subscription": {
+                    "id": "407122ea-7a23-4f01-999c-3a9d12149187",
+                    "label": "Strategy 10% B2",
+                    "display_name": "10% B2",
+                    "cycle_label": "B2",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T16:53:41.773583",
+                "at_text": "09 Dec 2026, 4:53 pm",
+                "category": "subscription",
+                "action": "basket_target_set",
+                "title": "Basket target set",
+                "summary": "Basket target 10% → 0.02% · Set by a user No → Yes on Strategy 10% B1.",
+                "actor": {
+                    "id": "76966100-749f-4e8b-93cd-60b733f6162b",
+                    "name": "Maazid"
+                },
+                "by_system": false,
+                "changes": [
+                    {
+                        "field": "basket_target_pct",
+                        "label": "Basket target",
+                        "from": 10,
+                        "to": 0.02,
+                        "from_text": "10%",
+                        "to_text": "0.02%"
+                    },
+                    {
+                        "field": "basket_target_by_user",
+                        "label": "Set by a user",
+                        "from": false,
+                        "to": true,
+                        "from_text": "No",
+                        "to_text": "Yes"
+                    }
+                ],
+                "reason": "Target updated to 0.02%",
+                "subscription": {
+                    "id": "069c81bb-993c-4e95-9e73-4f12a56fc49b",
+                    "label": "Strategy 10% B1",
+                    "display_name": "10% B1",
+                    "cycle_label": "B1",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T16:53:09.141318",
+                "at_text": "09 Dec 2026, 4:53 pm",
+                "category": "trading",
+                "action": "basket_approved",
+                "title": "Basket approved",
+                "summary": "Ordered RELIANCE EQ for BSK-68 on Strategy 10% B1.",
+                "actor": {
+                    "id": "76966100-749f-4e8b-93cd-60b733f6162b",
+                    "name": "Maazid"
+                },
+                "by_system": false,
+                "changes": [],
+                "reason": null,
+                "subscription": {
+                    "id": "069c81bb-993c-4e95-9e73-4f12a56fc49b",
+                    "label": "Strategy 10% B1",
+                    "display_name": "10% B1",
+                    "cycle_label": "B1",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T16:51:47.999536",
+                "at_text": "09 Dec 2026, 4:51 pm",
+                "category": "subscription",
+                "action": "basket_target_resized",
+                "title": "Basket target re-sized",
+                "summary": "Basket target 4.03% → 4.07% · Working — → {'goal': 3989.83, 'made': 0, 'held_cost': 98042.6, 'still_to_make': 3989.83} on Strategy 4% B2.",
+                "actor": null,
+                "by_system": true,
+                "changes": [
+                    {
+                        "field": "basket_target_pct",
+                        "label": "Basket target",
+                        "from": 4.03,
+                        "to": 4.07,
+                        "from_text": "4.03%",
+                        "to_text": "4.07%"
+                    },
+                    {
+                        "field": "working",
+                        "label": "Working",
+                        "from": null,
+                        "to": {
+                            "goal": 3989.83,
+                            "made": 0,
+                            "held_cost": 98042.6,
+                            "still_to_make": 3989.83
+                        },
+                        "from_text": "—",
+                        "to_text": "{'goal': 3989.83, 'made': 0, 'held_cost': 98042.6, 'still_to_make': 3989.83}"
+                    }
+                ],
+                "reason": "the new stocks were bought (actual price) — ₹0.00 made so far, so ₹3,989.83 is still to make for the ₹3,989.83 goal",
+                "subscription": {
+                    "id": "b86eaa5d-207e-4e0f-9699-f5c7ca20862d",
+                    "label": "Strategy 4% B2",
+                    "display_name": "4% B2",
+                    "cycle_label": "B2",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T16:51:45.588883",
+                "at_text": "09 Dec 2026, 4:51 pm",
+                "category": "trading",
+                "action": "basket_approved",
+                "title": "Basket approved",
+                "summary": "Ordered RELIANCE EQ for BSK-67 on Strategy 4% B2.",
+                "actor": {
+                    "id": "76966100-749f-4e8b-93cd-60b733f6162b",
+                    "name": "Maazid"
+                },
+                "by_system": false,
+                "changes": [],
+                "reason": null,
+                "subscription": {
+                    "id": "b86eaa5d-207e-4e0f-9699-f5c7ca20862d",
+                    "label": "Strategy 4% B2",
+                    "display_name": "4% B2",
+                    "cycle_label": "B2",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T16:51:45.588861",
+                "at_text": "09 Dec 2026, 4:51 pm",
+                "category": "subscription",
+                "action": "basket_target_resized",
+                "title": "Basket target re-sized",
+                "summary": "Basket target 4% → 4.03% · Working — → {'goal': 3989.83, 'made': 0, 'held_cost': 99041.6, 'still_to_make': 3989.83} on Strategy 4% B2.",
+                "actor": null,
+                "by_system": true,
+                "changes": [
+                    {
+                        "field": "basket_target_pct",
+                        "label": "Basket target",
+                        "from": 4,
+                        "to": 4.03,
+                        "from_text": "4%",
+                        "to_text": "4.03%"
+                    },
+                    {
+                        "field": "working",
+                        "label": "Working",
+                        "from": null,
+                        "to": {
+                            "goal": 3989.83,
+                            "made": 0,
+                            "held_cost": 99041.6,
+                            "still_to_make": 3989.83
+                        },
+                        "from_text": "—",
+                        "to_text": "{'goal': 3989.83, 'made': 0, 'held_cost': 99041.6, 'still_to_make': 3989.83}"
+                    }
+                ],
+                "reason": "stocks were added (order price) — ₹0.00 made so far, so ₹3,989.83 is still to make for the ₹3,989.83 goal",
+                "subscription": {
+                    "id": "b86eaa5d-207e-4e0f-9699-f5c7ca20862d",
+                    "label": "Strategy 4% B2",
+                    "display_name": "4% B2",
+                    "cycle_label": "B2",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T15:59:43.473449",
+                "at_text": "09 Dec 2026, 3:59 pm",
+                "category": "subscription",
+                "action": "sizing_changed",
+                "title": "Unit size changed",
+                "summary": "Unit size ₹1,00,000.00 → ₹99,730.56 on Strategy 10% B3.",
+                "actor": null,
+                "by_system": true,
+                "changes": [
+                    {
+                        "field": "unit_size",
+                        "label": "Unit size",
+                        "from": 100000,
+                        "to": 99730.56,
+                        "from_text": "₹1,00,000.00",
+                        "to_text": "₹99,730.56"
+                    }
+                ],
+                "reason": "BSK-66 sold at a loss — ₹99,730.56 left ÷ 1 units",
+                "subscription": {
+                    "id": "a2529241-956c-4570-8de7-3818602e4b74",
+                    "label": "Strategy 10% B3",
+                    "display_name": "10% B3",
+                    "cycle_label": "B3",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T15:58:17.191272",
+                "at_text": "09 Dec 2026, 3:58 pm",
+                "category": "subscription",
+                "action": "basket_target_set",
+                "title": "Basket target set",
+                "summary": "Basket target 10% → 0.02% · Set by a user No → Yes on Strategy 10% B3.",
+                "actor": {
+                    "id": "76966100-749f-4e8b-93cd-60b733f6162b",
+                    "name": "Maazid"
+                },
+                "by_system": false,
+                "changes": [
+                    {
+                        "field": "basket_target_pct",
+                        "label": "Basket target",
+                        "from": 10,
+                        "to": 0.02,
+                        "from_text": "10%",
+                        "to_text": "0.02%"
+                    },
+                    {
+                        "field": "basket_target_by_user",
+                        "label": "Set by a user",
+                        "from": false,
+                        "to": true,
+                        "from_text": "No",
+                        "to_text": "Yes"
+                    }
+                ],
+                "reason": "Target updated to 0.02%",
+                "subscription": {
+                    "id": "a2529241-956c-4570-8de7-3818602e4b74",
+                    "label": "Strategy 10% B3",
+                    "display_name": "10% B3",
+                    "cycle_label": "B3",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T15:57:47.437204",
+                "at_text": "09 Dec 2026, 3:57 pm",
+                "category": "trading",
+                "action": "basket_approved",
+                "title": "Basket approved",
+                "summary": "Ordered SYNGENE EQ for BSK-66 on Strategy 10% B3.",
+                "actor": {
+                    "id": "76966100-749f-4e8b-93cd-60b733f6162b",
+                    "name": "Maazid"
+                },
+                "by_system": false,
+                "changes": [],
+                "reason": null,
+                "subscription": {
+                    "id": "a2529241-956c-4570-8de7-3818602e4b74",
+                    "label": "Strategy 10% B3",
+                    "display_name": "10% B3",
+                    "cycle_label": "B3",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T15:57:05.259784",
+                "at_text": "09 Dec 2026, 3:57 pm",
+                "category": "subscription",
+                "action": "subscription_created",
+                "title": "Subscription created and funded",
+                "summary": "The client was subscribed to Strategy 10% B3 and funded with ₹1,00,000.00 across 1 unit(s).",
+                "actor": {
+                    "id": "76966100-749f-4e8b-93cd-60b733f6162b",
+                    "name": "Maazid"
+                },
+                "by_system": false,
+                "changes": [],
+                "reason": null,
+                "subscription": {
+                    "id": "a2529241-956c-4570-8de7-3818602e4b74",
+                    "label": "Strategy 10% B3",
+                    "display_name": "10% B3",
+                    "cycle_label": "B3",
+                    "application_level": "basket"
+                },
+                "amount": 100000,
+                "amount_text": "₹1,00,000.00",
+                "link": {
+                    "type": "capital_movement",
+                    "id": "c9c5f341-b96e-4ba8-9f10-a8bf332075df"
+                },
+                "note": null
+            },
+            {
+                "at": "2026-12-09T15:51:42.328849",
+                "at_text": "09 Dec 2026, 3:51 pm",
+                "category": "money",
+                "action": "top_up",
+                "title": "Top-up",
+                "summary": "Top-up ₹1,00,000.00 — more units on Strategy 10% B2. Capital ₹5,00,000.00 → ₹6,00,000.00 · Number of units 5 → 6.",
+                "actor": {
+                    "id": "76966100-749f-4e8b-93cd-60b733f6162b",
+                    "name": "Maazid"
+                },
+                "by_system": false,
+                "changes": [
+                    {
+                        "field": "capital",
+                        "label": "Capital",
+                        "from": 500000,
+                        "to": 600000,
+                        "from_text": "₹5,00,000.00",
+                        "to_text": "₹6,00,000.00"
+                    },
+                    {
+                        "field": "no_of_units",
+                        "label": "Number of units",
+                        "from": 5,
+                        "to": 6,
+                        "from_text": "5",
+                        "to_text": "6"
+                    }
+                ],
+                "reason": null,
+                "subscription": {
+                    "id": "407122ea-7a23-4f01-999c-3a9d12149187",
+                    "label": "Strategy 10% B2",
+                    "display_name": "10% B2",
+                    "cycle_label": "B2",
+                    "application_level": "basket"
+                },
+                "amount": 100000,
+                "amount_text": "₹1,00,000.00",
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T15:50:43.517046",
+                "at_text": "09 Dec 2026, 3:50 pm",
+                "category": "subscription",
+                "action": "basket_target_resized",
+                "title": "Basket target re-sized",
+                "summary": "Basket target -0.06% → 0.06% · Set by a user No → Yes · Working — → {'goal': 99.13, 'made': -64.92, 'held_cost': 297676.98, 'still_to_make': 164.05} on Strategy 2.5% B2.",
+                "actor": null,
+                "by_system": true,
+                "changes": [
+                    {
+                        "field": "basket_target_pct",
+                        "label": "Basket target",
+                        "from": -0.06,
+                        "to": 0.06,
+                        "from_text": "-0.06%",
+                        "to_text": "0.06%"
+                    },
+                    {
+                        "field": "basket_target_by_user",
+                        "label": "Set by a user",
+                        "from": false,
+                        "to": true,
+                        "from_text": "No",
+                        "to_text": "Yes"
+                    },
+                    {
+                        "field": "working",
+                        "label": "Working",
+                        "from": null,
+                        "to": {
+                            "goal": 99.13,
+                            "made": -64.92,
+                            "held_cost": 297676.98,
+                            "still_to_make": 164.05
+                        },
+                        "from_text": "—",
+                        "to_text": "{'goal': 99.13, 'made': -64.92, 'held_cost': 297676.98, 'still_to_make': 164.05}"
+                    }
+                ],
+                "reason": "a stock was sold — −₹64.92 made so far, so ₹164.05 is still to make for the ₹99.13 goal",
+                "subscription": {
+                    "id": "868695b0-9c5e-49a0-a4b9-ae0535e9964a",
+                    "label": "Strategy 2.5% B2",
+                    "display_name": "2.5% B2",
+                    "cycle_label": "B2",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T15:48:08.759571",
+                "at_text": "09 Dec 2026, 3:48 pm",
+                "category": "subscription",
+                "action": "sizing_changed",
+                "title": "Unit size changed",
+                "summary": "Unit size ₹99,666.65 → ₹1,00,000.00 on Strategy 10% B2.",
+                "actor": null,
+                "by_system": true,
+                "changes": [
+                    {
+                        "field": "unit_size",
+                        "label": "Unit size",
+                        "from": 99666.65,
+                        "to": 100000,
+                        "from_text": "₹99,666.65",
+                        "to_text": "₹1,00,000.00"
+                    }
+                ],
+                "reason": "BSK-65 sold at a profit of ₹1,666.75 and won back the previous basket's loss — ₹5,00,000.00 now ÷ 5 units",
+                "subscription": {
+                    "id": "407122ea-7a23-4f01-999c-3a9d12149187",
+                    "label": "Strategy 10% B2",
+                    "display_name": "10% B2",
+                    "cycle_label": "B2",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T15:43:43.919666",
+                "at_text": "09 Dec 2026, 3:43 pm",
+                "category": "subscription",
+                "action": "basket_target_resized",
+                "title": "Basket target re-sized",
+                "summary": "Basket target 0.35% → 0.26% · Working — → {'goal': 1744.17, 'made': 443.23, 'held_cost': 492563.45, 'still_to_make': 1300.94} on Strategy 10% B2.",
+                "actor": null,
+                "by_system": true,
+                "changes": [
+                    {
+                        "field": "basket_target_pct",
+                        "label": "Basket target",
+                        "from": 0.35,
+                        "to": 0.26,
+                        "from_text": "0.35%",
+                        "to_text": "0.26%"
+                    },
+                    {
+                        "field": "basket_target_by_user",
+                        "label": "Set by a user",
+                        "from": false,
+                        "to": true,
+                        "from_text": "No",
+                        "to_text": "Yes"
+                    },
+                    {
+                        "field": "working",
+                        "label": "Working",
+                        "from": null,
+                        "to": {
+                            "goal": 1744.17,
+                            "made": 443.23,
+                            "held_cost": 492563.45,
+                            "still_to_make": 1300.94
+                        },
+                        "from_text": "—",
+                        "to_text": "{'goal': 1744.17, 'made': 443.23, 'held_cost': 492563.45, 'still_to_make': 1300.94}"
+                    }
+                ],
+                "reason": "the target was set to 0.35% of the ₹4,98,333.25 basket — ₹443.23 made so far, so ₹1,300.94 is still to make for the ₹1,744.17 goal",
+                "subscription": {
+                    "id": "407122ea-7a23-4f01-999c-3a9d12149187",
+                    "label": "Strategy 10% B2",
+                    "display_name": "10% B2",
+                    "cycle_label": "B2",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T15:43:43.919659",
+                "at_text": "09 Dec 2026, 3:43 pm",
+                "category": "subscription",
+                "action": "basket_target_set",
+                "title": "Basket target set",
+                "summary": "Basket target 10.27% → 0.35% · Set by a user No → Yes on Strategy 10% B2.",
+                "actor": {
+                    "id": "76966100-749f-4e8b-93cd-60b733f6162b",
+                    "name": "Maazid"
+                },
+                "by_system": false,
+                "changes": [
+                    {
+                        "field": "basket_target_pct",
+                        "label": "Basket target",
+                        "from": 10.27,
+                        "to": 0.35,
+                        "from_text": "10.27%",
+                        "to_text": "0.35%"
+                    },
+                    {
+                        "field": "basket_target_by_user",
+                        "label": "Set by a user",
+                        "from": false,
+                        "to": true,
+                        "from_text": "No",
+                        "to_text": "Yes"
+                    }
+                ],
+                "reason": "Target set to 0.35% (QA: close on target after replacement)",
+                "subscription": {
+                    "id": "407122ea-7a23-4f01-999c-3a9d12149187",
+                    "label": "Strategy 10% B2",
+                    "display_name": "10% B2",
+                    "cycle_label": "B2",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T15:41:38.582695",
+                "at_text": "09 Dec 2026, 3:41 pm",
+                "category": "subscription",
+                "action": "basket_target_resized",
+                "title": "Basket target re-sized",
+                "summary": "Basket target 0.02% → -0.06% · Set by a user No → Yes · Working — → {'goal': 99.13, 'made': 326.58, 'held_cost': 396429.48, 'still_to_make': -227.45} on Strategy 2.5% B2.",
+                "actor": null,
+                "by_system": true,
+                "changes": [
+                    {
+                        "field": "basket_target_pct",
+                        "label": "Basket target",
+                        "from": 0.02,
+                        "to": -0.06,
+                        "from_text": "0.02%",
+                        "to_text": "-0.06%"
+                    },
+                    {
+                        "field": "basket_target_by_user",
+                        "label": "Set by a user",
+                        "from": false,
+                        "to": true,
+                        "from_text": "No",
+                        "to_text": "Yes"
+                    },
+                    {
+                        "field": "working",
+                        "label": "Working",
+                        "from": null,
+                        "to": {
+                            "goal": 99.13,
+                            "made": 326.58,
+                            "held_cost": 396429.48,
+                            "still_to_make": -227.45
+                        },
+                        "from_text": "—",
+                        "to_text": "{'goal': 99.13, 'made': 326.58, 'held_cost': 396429.48, 'still_to_make': -227.45}"
+                    }
+                ],
+                "reason": "a stock was sold — ₹326.58 made so far, so −₹227.45 is still to make for the ₹99.13 goal",
+                "subscription": {
+                    "id": "868695b0-9c5e-49a0-a4b9-ae0535e9964a",
+                    "label": "Strategy 2.5% B2",
+                    "display_name": "2.5% B2",
+                    "cycle_label": "B2",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            },
+            {
+                "at": "2026-12-09T15:39:12.350334",
+                "at_text": "09 Dec 2026, 3:39 pm",
+                "category": "subscription",
+                "action": "basket_target_set",
+                "title": "Basket target set",
+                "summary": "Basket target 2.5% → 0.02% · Set by a user No → Yes on Strategy 2.5% B2.",
+                "actor": {
+                    "id": "76966100-749f-4e8b-93cd-60b733f6162b",
+                    "name": "Maazid"
+                },
+                "by_system": false,
+                "changes": [
+                    {
+                        "field": "basket_target_pct",
+                        "label": "Basket target",
+                        "from": 2.5,
+                        "to": 0.02,
+                        "from_text": "2.5%",
+                        "to_text": "0.02%"
+                    },
+                    {
+                        "field": "basket_target_by_user",
+                        "label": "Set by a user",
+                        "from": false,
+                        "to": true,
+                        "from_text": "No",
+                        "to_text": "Yes"
+                    }
+                ],
+                "reason": "QA hold plus target",
+                "subscription": {
+                    "id": "868695b0-9c5e-49a0-a4b9-ae0535e9964a",
+                    "label": "Strategy 2.5% B2",
+                    "display_name": "2.5% B2",
+                    "cycle_label": "B2",
+                    "application_level": "basket"
+                },
+                "amount": null,
+                "amount_text": null,
+                "link": null,
+                "note": null
+            }
+        ],
+        "category_counts": {
+            "profile": 1,
+            "subscription": 62,
+            "money": 3,
+            "payout": 0,
+            "trading": 21,
+            "control": 0,
+            "import": 0
+        },
+        "total": 87,
+        "page": 1,
+        "limit": 50,
+        "date_from": null,
+        "date_to": null,
+        "truncated": false,
+        "truncated_categories": [],
+        "note": "Field-level edit history starts from when this log was switched on; changes made before that were not recorded anywhere and cannot be recovered."
+    }
+}

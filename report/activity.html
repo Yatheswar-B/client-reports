@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300..800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <title>Client Activity</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --app-zoom: 0.95; --vh: calc(1vh / var(--app-zoom)); --rbh-btn: #564bf3; --rbh-border: #E2E8F0; }
+    html, body { overflow: hidden; }
+    body { display: block !important; height: auto !important; background: #F4F7FD; font-family: Roboto, ui-sans-serif, system-ui, sans-serif; }
+    #root { zoom: var(--app-zoom); width: calc(100vw / var(--app-zoom)); height: calc(100vh / var(--app-zoom)); display: flex; overflow: hidden; }
+    td.num, .sl-value, .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .ic { width: 20px; height: 20px; flex-shrink: 0; stroke-width: 2; }
+    /* sidebar: w-56, bg #1D2128 */
+    .app-nav { width: 224px; flex-shrink: 0; background: #1D2128; border-right: 1px solid #1e293b; display: flex; flex-direction: column; height: 100%; }
+    .app-logo { padding: 16px; display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+    .app-logo svg { width: 32px; height: 32px; }
+    .app-logo b { display: block; font-size: 18px; line-height: 28px; font-weight: 700; color: #fff; letter-spacing: .05em; }
+    .app-logo small { display: block; font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .2em; margin-top: -4px; }
+    .app-nav nav { flex: 1; overflow-y: auto; padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 4px; }
+    .app-nav nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); }
+    .app-nav nav a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px; font-size: 13.5px; font-weight: 500; color: #64748b; text-decoration: none; white-space: nowrap; cursor: default; }
+    .app-nav nav a .ic { opacity: .8; }
+    .app-nav nav a:hover { color: #fff; background: rgba(30,41,59,.5); }
+    .app-nav nav a.on { background: var(--rbh-btn); color: #fff; box-shadow: 0 10px 15px -3px rgba(30,27,75,.2); }
+    .app-nav nav a .chev { margin-left: auto; width: 16px; height: 16px; }
+    .app-user { padding: 16px; background: #1A1D26; border-top: 1px solid #1e293b; display: flex; align-items: center; gap: 12px; }
+    .app-user .av { position: relative; width: 32px; height: 32px; border-radius: 50%; background: #22c55e; color: #fff; font-weight: 700; font-size: 16px; display: grid; place-items: center; flex-shrink: 0; }
+    .app-user .av::after { content: ''; position: absolute; right: 0; bottom: 0; width: 7px; height: 7px; border-radius: 50%; background: #10b981; border: 2px solid #1A1D26; }
+    .app-user b { display: block; font-size: 12px; line-height: 20px; color: #fff; font-weight: 700; }
+    .app-user small { display: block; font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .05em; }
+    .app-user .ic { margin-left: auto; color: #64748b; }
+    /* header: h-60, white */
+    .app-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar { height: 60px; flex-shrink: 0; background: #fff; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; padding: 0 8px; position: relative; z-index: 5; }
+    .topbar .tg { width: 24px; height: 24px; color: #64748b; }
+    .topbar .sep { width: 1px; height: 20px; background: #e2e8f0; margin: 0 6px; }
+    .crumbs { display: flex; align-items: center; font-size: 14px; line-height: 22px; font-weight: 500; color: #64748b; }
+    .crumbs .ic { width: 20px; height: 20px; }
+    .crumbs .chev { width: 14px; height: 14px; margin: 0 4px; }
+    .crumbs b { color: #1e293b; font-weight: 500; }
+    .top-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    .live { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; border: 1px solid #bbf7d0; background: #f0fdf4; color: #15803d; font-size: 11px; font-weight: 700; }
+    .live i { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
+    .client-sw { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 10px; vertical-align: middle; }
+    .client-sw a { white-space: nowrap; padding: 3px 10px; border-radius: 999px; border: 1px solid #e2e8f0; background: #fff; color: #64748b; font-size: 11.5px; font-weight: 600; text-decoration: none; line-height: 1.4; }
+    .client-sw a:hover { border-color: #c7c2fb; color: #4f46e5; }
+    .client-sw a.on { background: #eef2ff; border-color: #c7d2fe; color: #4f46e5; }
+    .ltp-tag { display: block; font-size: 9.5px; font-weight: 600; letter-spacing: .03em; color: #6366f1; text-transform: uppercase; margin-top: 1px; }
+    .client-sw a.real::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #16a34a; margin-right: 5px; vertical-align: 1px; }
+    .live.demo { border-color: #fde68a; background: #fffbeb; color: #b45309; } .live.demo i { background: #f59e0b; }
+    .top-icon { position: relative; padding: 8px; color: #64748b; display: grid; place-items: center; }
+    .top-icon .badge-n { position: absolute; top: 2px; right: 0; background: #ef4444; color: #fff; font-size: 9px; font-weight: 700; border-radius: 999px; padding: 0 4px; line-height: 14px; }
+    /* page: p-4, space-y-4 */
+    .app-main { flex: 1; overflow-y: auto; padding: 16px; }
+    .page { max-width: 1820px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .rbh-card { background: #fff; border: 1px solid var(--rbh-border); border-radius: 12px; }
+    .client-card { padding: 16px; }
+    .client-card > div { padding: 6px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .cl-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .cl-av { width: 32px; height: 32px; border-radius: 50%; background: #4f46e5; color: #fff; font-weight: 700; font-size: 12px; letter-spacing: .025em; display: grid; place-items: center; flex-shrink: 0; }
+    .cl-name { font-size: 14px; font-weight: 700; color: #1e293b; letter-spacing: -.025em; }
+    .cl-code { font-size: 12px; font-weight: 600; color: #64748b; }
+    .cl-ok { padding: 2px 6px; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; background: #ecfdf5; color: #059669; border: 1px solid #d1fae5; border-radius: 999px; }
+    .cl-dot { color: #cbd5e1; font-size: 12px; }
+    .cl-meta { font-size: 12px; color: #64748b; }
+    .cl-btns { display: flex; gap: 8px; flex-shrink: 0; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; font: inherit; font-size: 12px; font-weight: 500; color: #475569; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; }
+    .btn .ic { width: 12px; height: 12px; }
+    .btn:hover { background: #f8fafc; }
+    .client-tabs { position: relative; display: flex; align-items: flex-end; gap: 24px; margin-bottom: 6px; overflow-x: auto; }
+    .client-tabs::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: #e2e8f0; }
+    .client-tabs a { position: relative; display: flex; align-items: center; gap: 4px; padding: 4px 4px 10px; font-size: 12px; line-height: 20px; font-weight: 600; color: #64748b; text-decoration: none; white-space: nowrap; cursor: default; }
+    .client-tabs a .ic { width: 16px; height: 16px; }
+    .client-tabs a.on { color: var(--rbh-btn); cursor: pointer; }
+    .client-tabs a.on::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--rbh-btn); border-radius: 999px; z-index: 1; }
+    .client-top > .ct-in { display: flex; flex-direction: column; gap: 16px; }
+    .client-tabs a[href] { cursor: pointer; }
+    .client-tabs a[href]:not(.on):hover { color: #334155; }
+
+    /* ================= Activity ================= */
+    :root {
+      --ink: #0f172a; --ink2: #334155; --mute: #64748b; --faint: #94a3b8; --line: #e8ebf2; --line2: #f1f3f8;
+      --brand: #564bf3; --brand-soft: #eef0ff;
+      --good: #0f9f5a; --bad: #dc2626; --warn: #d97706; --info: #2f80ed;
+      --mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .act { display: flex; flex-direction: column; gap: 16px; }
+
+    /* summary cards */
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .stat { background: #fff; border: 1px solid var(--rbh-border); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+    .stat .k { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); display: flex; align-items: center; gap: 6px; }
+    .stat .k .ic { width: 13px; height: 13px; color: var(--brand); }
+    .stat .v { margin-top: 6px; font-family: var(--mono); font-size: 20px; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; color: var(--ink); }
+    .stat .v.in { color: var(--good); } .stat .v.out { color: var(--bad); }
+    .stat .v small { font-size: 12px; color: var(--mute); font-weight: 500; }
+    .stat .s { margin-top: 3px; font-size: 11.5px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .split { display: flex; height: 6px; border-radius: 99px; overflow: hidden; background: #e8eaf6; margin-top: 9px; }
+    .split i { display: block; height: 100%; }
+    .split-l { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink2); margin-top: 5px; }
+
+
+    /* toolbar */
+    .bar { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; }
+    .cats { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cat { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px 0 10px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--ink2); cursor: pointer; transition: all .15s; }
+    .cat .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c, #94a3b8); }
+    .cat .n { font-family: var(--mono); font-size: 11px; color: var(--mute); }
+    .cat:hover { border-color: #c7cbf9; }
+    .cat[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .cat[aria-pressed="true"] .n { color: rgba(255,255,255,.65); }
+    .cat.zero { opacity: .45; }
+    .row2 { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .search { position: relative; flex: 1 1 240px; max-width: 360px; }
+    .search .ic { position: absolute; left: 10px; top: 9px; width: 15px; height: 15px; color: var(--faint); }
+    .search input { width: 100%; height: 34px; padding: 0 10px 0 32px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 12.5px; background: #fbfcfe; }
+    .search input:focus, select:focus { outline: 3px solid #e0e3ff; border-color: #a5abf9; background: #fff; }
+    select { height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 12.5px; color: var(--ink2); background: #fbfcfe; }
+    .seg { display: inline-flex; padding: 3px; background: #f1f3f8; border-radius: 10px; gap: 2px; }
+    .seg button { height: 28px; padding: 0 10px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 12px; font-weight: 600; color: var(--mute); cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+    .seg button .ic { width: 13px; height: 13px; }
+    .seg button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(15,23,42,.08); }
+    .range { position: relative; }
+    .range .ic { position: absolute; left: 10px; top: 9px; width: 15px; height: 15px; color: var(--faint); pointer-events: none; }
+    .range select { padding-left: 32px; }
+    .dates { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--mute); }
+    .dates[hidden] { display: none; }
+    .dates input { height: 34px; padding: 0 8px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 12.5px; color: var(--ink2); background: #fbfcfe; }
+    .dates input:focus { outline: 3px solid #e0e3ff; border-color: #a5abf9; }
+    .count { margin-left: auto; font-size: 12px; color: var(--mute); }
+    .linkish { border: 0; background: none; color: var(--brand); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+
+    /* journey */
+    .journey { padding: 14px 18px 16px; }
+    .journey[hidden] { display: none; }
+    .jh { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--ink); }
+    .jh .ic { width: 16px; height: 16px; color: var(--brand); }
+    .jh small { font-weight: 500; color: var(--mute); font-size: 12px; }
+    .jsteps { display: flex; margin-top: 14px; overflow-x: auto; padding-bottom: 4px; }
+    .js { position: relative; flex: 1 0 120px; min-width: 120px; padding-right: 10px; cursor: pointer; }
+    .js::before { content: ''; position: absolute; top: 11px; left: 24px; right: 0; height: 2px; background: #e4e7f2; }
+    .js:last-child::before { display: none; }
+    .js .jd { position: relative; z-index: 1; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 14%, #fff); color: var(--c); border: 2px solid #fff; box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 30%, #fff); }
+    .js .jd .ic { width: 12px; height: 12px; }
+    .js b { display: block; margin-top: 7px; font-size: 12px; color: var(--ink); font-weight: 600; }
+    .js span { display: block; font-size: 11px; color: var(--mute); }
+    .js:hover b { color: var(--brand); }
+
+    /* main split */
+    .split2 { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 16px; align-items: start; }
+    .feed { padding: 6px 18px 18px; min-width: 0; }
+    .day-h { position: sticky; top: -16px; z-index: 3; display: flex; align-items: center; gap: 10px; padding: 14px 0 10px; background: #fff; }
+    .day-h b { font-size: 12px; font-weight: 700; color: var(--ink); text-transform: uppercase; letter-spacing: .06em; }
+    .day-h span { font-size: 12px; color: var(--mute); }
+    .day-h::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+    .mo { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 0 12px; }
+    .mo-time { padding-top: 14px; text-align: right; font-family: var(--mono); font-size: 11.5px; color: var(--mute); white-space: nowrap; }
+    .mo-rail { position: relative; padding: 6px 0 6px 22px; }
+    .mo-rail::before { content: ''; position: absolute; left: 6px; top: 0; bottom: 0; width: 2px; background: var(--line2); }
+    .mo-rail::after { content: ''; position: absolute; left: 1px; top: 17px; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 3px solid var(--c, #c7cbf9); }
+    .mo.low .mo-rail::after { width: 8px; height: 8px; left: 3px; top: 19px; border-width: 2px; }
+    .mcard { border: 1px solid var(--line); border-radius: 14px; background: #fff; overflow: hidden; transition: box-shadow .15s, border-color .15s; }
+    .mcard:hover { border-color: #d7dbf6; box-shadow: 0 4px 16px rgba(40,40,120,.06); }
+    .mhead { display: flex; align-items: center; gap: 8px; padding: 10px 14px 8px; border-bottom: 1px solid var(--line2); background: linear-gradient(#fafbff, #fff); }
+    .mhead b { font-size: 13px; color: var(--ink); font-weight: 700; }
+    .mhead .steps { font-size: 11px; color: var(--mute); font-weight: 600; background: #f1f3f8; border-radius: 99px; padding: 1px 8px; }
+    .mo.low .mcard { border-style: dashed; background: #fcfcfe; }
+
+    .ev { width: 100%; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 11px 14px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; position: relative; }
+    .ev + .ev { border-top: 1px solid var(--line2); }
+    .ev:hover { background: #fafbff; }
+    .ev.sel { background: var(--brand-soft); }
+    .ev.sel::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--brand); }
+    .ev:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+    .eic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: var(--c); background: color-mix(in srgb, var(--c) 11%, #fff); flex-shrink: 0; }
+    .eic .ic { width: 16px; height: 16px; }
+    .et { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; font-weight: 600; color: var(--ink); }
+    .eh { margin-top: 2px; font-size: 12.5px; color: #475569; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+    .ev.sel .eh { -webkit-line-clamp: 3; }
+    .er { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .tag { display: inline-flex; align-items: center; gap: 4px; height: 19px; padding: 0 7px; border-radius: 6px; font-size: 10.5px; font-weight: 600; background: #f1f3f8; color: var(--ink2); white-space: nowrap; }
+    .tag.sub { background: #f5f3ff; color: #5b21b6; }
+    .tag.auto { background: #f1f5f9; color: #64748b; }
+    .tag .ic { width: 11px; height: 11px; }
+    .pill { font-family: var(--mono); font-size: 12.5px; font-weight: 600; white-space: nowrap; padding: 2px 8px; border-radius: 7px; }
+    .pill.in { color: var(--good); background: #ecfdf3; }
+    .pill.out { color: var(--bad); background: #fef2f2; }
+    .pill.internal_in, .pill.internal_out { color: #1d4ed8; background: #eff6ff; }
+    .pill.snapshot { color: var(--ink2); background: #f1f5f9; }
+    .av { width: 20px; height: 20px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 9.5px; font-weight: 700; color: #fff; background: linear-gradient(135deg, #7c6cf7, #4f46e5); flex-shrink: 0; }
+    .who { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--mute); white-space: nowrap; }
+
+    /* detail panel */
+    .detail { position: sticky; top: 0; max-height: calc(100vh / var(--app-zoom) - 110px); overflow-y: auto; }
+    .d-top { padding: 18px 20px 16px; border-bottom: 1px solid var(--line2); background: linear-gradient(180deg, color-mix(in srgb, var(--c) 8%, #fff), #fff); border-radius: 12px 12px 0 0; }
+    .d-cat { display: flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 600; color: var(--mute); }
+    .d-cat .eic { width: 28px; height: 28px; border-radius: 8px; }
+    .d-cat .eic .ic { width: 14px; height: 14px; }
+    .d-top h2 { margin-top: 10px; font-size: 17px; font-weight: 700; color: var(--ink); letter-spacing: -.01em; }
+    .d-top p { margin-top: 6px; font-size: 13.5px; line-height: 1.6; color: var(--ink2); }
+    .d-amt { margin-top: 12px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .d-amt .pill { font-size: 18px; padding: 4px 10px; border-radius: 9px; }
+    .d-amt small { font-size: 12px; color: var(--mute); }
+    .d-sec { padding: 14px 20px; border-bottom: 1px solid var(--line2); }
+    .d-sec:last-child { border-bottom: 0; }
+    .d-sec h4 { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: var(--mute); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 10px; }
+    .d-sec h4 .ic { width: 13px; height: 13px; }
+    .mean { display: flex; gap: 10px; padding: 12px; border-radius: 12px; background: #fffbeb; border: 1px solid #fdecb2; font-size: 12.5px; line-height: 1.55; color: #78350f; }
+    .mean .ic { width: 16px; height: 16px; color: #d97706; flex-shrink: 0; margin-top: 1px; }
+    .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .fact { padding: 10px 12px; border-radius: 10px; background: #f8f9fc; border: 1px solid var(--line2); min-width: 0; }
+    .fact span { display: block; font-size: 11px; color: var(--mute); font-weight: 500; }
+    .fact b { display: block; margin-top: 3px; font-family: var(--mono); font-size: 13.5px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+    .fact.text b { font-family: Roboto, sans-serif; font-size: 13px; }
+    .fact.good b, .fact.in b { color: var(--good); } .fact.bad b, .fact.out b { color: var(--bad); }
+    .chg { display: flex; flex-direction: column; gap: 8px; }
+    .chg-r { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line2); }
+    .chg-r .l { display: flex; justify-content: space-between; font-size: 12px; color: var(--mute); font-weight: 500; }
+    .chg-r .l em { font-style: normal; font-family: var(--mono); font-size: 11.5px; font-weight: 600; }
+    .chg-r .l em.up { color: var(--good); } .chg-r .l em.down { color: var(--bad); }
+    .chg-r .v { margin-top: 5px; display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 13px; }
+    .chg-r .v s { color: var(--faint); text-decoration-color: #cbd5e1; }
+    .chg-r .v b { color: var(--ink); font-weight: 600; }
+    .chg-r .v .ic { width: 14px; height: 14px; color: #a5abf9; }
+    .why { font-size: 13px; line-height: 1.55; color: var(--ink2); padding: 10px 12px; border-left: 3px solid #c7cbf9; background: #fafbff; border-radius: 0 10px 10px 0; }
+    .kv { display: grid; grid-template-columns: 96px 1fr; gap: 7px 10px; font-size: 12.5px; }
+    .kv dt { color: var(--mute); } .kv dd { color: var(--ink); min-width: 0; overflow-wrap: anywhere; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .kv dd .ic { width: 14px; height: 14px; color: var(--mute); }
+    .copy { border: 0; background: #f1f3f8; color: var(--brand); cursor: pointer; border-radius: 6px; height: 22px; padding: 0 7px; font: inherit; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+    .copy .ic { width: 12px; height: 12px; }
+    .sib { display: flex; flex-direction: column; gap: 4px; }
+    .sib button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 8px; border-radius: 8px; border: 0; background: none; font: inherit; font-size: 12.5px; color: var(--ink2); cursor: pointer; text-align: left; }
+    .sib button:hover { background: #f5f6fb; }
+    .sib button.cur { background: var(--brand-soft); color: var(--ink); font-weight: 600; }
+    .sib .n { width: 18px; height: 18px; border-radius: 50%; background: #eef0f6; display: grid; place-items: center; font-size: 10px; font-weight: 700; color: var(--mute); flex-shrink: 0; }
+    .sib button.cur .n { background: var(--brand); color: #fff; }
+    details.raw summary { cursor: pointer; font-size: 12px; color: var(--mute); font-weight: 600; }
+    details.raw p { margin-top: 8px; font-family: var(--mono); font-size: 11.5px; line-height: 1.6; color: var(--ink2); background: #f8f9fc; border-radius: 8px; padding: 10px; }
+    .d-empty { padding: 50px 24px; text-align: center; color: var(--mute); font-size: 13px; }
+    .d-empty .ic { width: 30px; height: 30px; color: #c7cbf9; }
+
+    .empty { padding: 50px 10px; text-align: center; color: var(--mute); font-size: 13px; }
+    .empty .ic { width: 30px; height: 30px; color: #cbd5e1; margin-bottom: 8px; }
+    .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: #f8f9fc; font-size: 12px; color: var(--mute); }
+    .foot .note { display: flex; gap: 8px; max-width: 640px; line-height: 1.5; }
+    .foot .note .ic { width: 14px; height: 14px; flex-shrink: 0; margin-top: 2px; }
+    .btn[disabled] { opacity: .5; cursor: not-allowed; }
+    .err { padding: 14px 16px; border: 1px solid #fecaca; background: #fef2f2; color: #991b1b; border-radius: 12px; font-size: 13px; }
+
+  
+    #tip { position: fixed; z-index: 60; max-width: 280px; padding: 7px 10px; border-radius: 8px; background: #111827; color: #f8fafc; font-size: 12px; line-height: 1.45; pointer-events: none; box-shadow: 0 8px 24px rgba(15,23,42,.25); }
+    #tip[hidden] { display: none; }
+    @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .mo { animation: rise .3s ease-out both; }
+  </style>
+</head>
+<body>
+<div id="root">
+  <div class="app-nav">
+    <div class="app-logo"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32030 16930" > <g fill="rgb(23,124,192)" > <g > <path d="M140 11673 c0 -3180 4 -4963 10 -5083 35 -632 149 -1208 357 -1795 161 -454 422 -971 701 -1387 742 -1107 1833 -1959 3088 -2411 495 -178 958 -282 1534 -344 156 -17 437 -18 5000 -18 5181 0 4890 -3 5246 50 1495 221 2831 1073 3669 2340 464 701 757 1506 849 2335 8 74 18 155 21 180 4 25 10 590 14 1255 7 1203 7 1211 29 1318 187 894 1057 1438 1937 1210 364 -95 685 -322 899 -636 61 -91 157 -288 191 -391 59 -184 67 -247 72 -583 l5 -313 1819 0 1819 0 0 203 c0 228 -13 480 -36 672 -137 1201 -674 2314 -1524 3165 -416 415 -858 731 -1385 990 -552 271 -1095 428 -1725 497 -229 25 -805 25 -1030 0 -870 -97 -1628 -368 -2336 -833 -398 -261 -820 -640 -1135 -1018 -4 -4 -34 12 -66 37 -152 117 -475 313 -708 429 -107 54 -392 181 -522 233 -51 20 -93 39 -93 41 0 2 635 1071 1410 2375 776 1305 1410 2374 1410 2376 0 1 -1470 2 -3267 1 l-3266 -3 -1212 -2165 -1212 -2165 -2212 -3 -2211 -2 0 2170 0 2170 -3070 0 -3070 0 0 -4897z m16649 -5749 c139 -32 281 -105 390 -202 320 -282 386 -777 151 -1135 -335 -510 -1073 -534 -1442 -48 -64 84 -121 203 -149 311 -31 118 -31 319 0 435 124 464 588 746 1050 639z" /> <path d="M31541 7881 c-22 -41 -166 -206 -259 -299 -629 -621 -1592 -1055 -2772 -1251 -276 -46 -430 -61 -690 -68 -421 -10 -799 29 -1245 129 -192 43 -478 124 -637 181 l-98 35 111 -117 c174 -186 449 -436 685 -623 945 -751 2106 -1250 3304 -1422 326 -47 502 -59 864 -60 l339 -1 34 85 c399 1017 541 2157 407 3270 -19 152 -25 175 -43 141z" /> </g> </g> <g fill="rgb(78,168,222)" > <g > <path d="M26123 5465 c178 -585 359 -1047 607 -1550 361 -730 828 -1429 1363 -2038 154 -176 534 -567 550 -567 15 0 294 202 446 324 698 558 1308 1283 1716 2038 l47 88 -101 0 c-56 0 -179 5 -274 10 -1357 82 -2641 516 -3775 1277 -116 78 -453 328 -546 405 -31 26 -37 28 -33 13z" /> </g> </g> <g fill="rgb(138,210,213)" > <g > <path d="M23551 3419 c-794 -1463 -1442 -2661 -1440 -2663 2 -3 75 -34 162 -70 579 -241 1153 -394 1767 -470 173 -22 330 -35 610 -50 l86 -5 -7 87 c-142 1788 -54 3861 241 5650 16 97 28 177 27 178 -1 2 -652 -1194 -1446 -2657z" /> </g> </g> <g fill="rgb(103,204,232)" > <g > <path d="M25497 5197 c-105 -798 -168 -1548 -197 -2342 -13 -348 -13 -1294 0 -1635 16 -421 54 -1027 65 -1038 11 -11 470 44 695 83 660 116 1381 360 1928 652 l104 55 -134 137 c-1077 1097 -1938 2554 -2391 4046 l-53 174 -17 -132z" /> </g> </g> </svg><div><b>RBH</b><small>Trading Platform</small></div></div>
+    <nav>
+        <a><i data-lucide="layout-dashboard" class="ic"></i>Dashboard</a>
+        <a class="on"><i data-lucide="users" class="ic"></i>Client Management</a>
+        <a><i data-lucide="layers" class="ic"></i>Subscriptions</a>
+        <a><i data-lucide="shopping-bag" class="ic"></i>Buy List<i data-lucide="chevron-down" class="ic chev"></i></a>
+        <a><i data-lucide="flame" class="ic"></i>Basket Heat Map</a>
+        <a><i data-lucide="clock" class="ic"></i>Today's Orders</a>
+        <a><i data-lucide="hourglass" class="ic"></i>Pending Orders</a>
+        <a><i data-lucide="book-open" class="ic"></i>Order Book</a>
+        <a><i data-lucide="activity" class="ic"></i>Account Health</a>
+        <a><i data-lucide="refresh-cw" class="ic"></i>Switch Trade</a>
+        <a><i data-lucide="layers" class="ic"></i>Force Exit</a>
+        <a><i data-lucide="wallet" class="ic"></i>Payouts</a>
+        <a><i data-lucide="list-ordered" class="ic"></i>My Stock Universe</a>
+        <a><i data-lucide="user-cog" class="ic"></i>User Management</a>
+        <a><i data-lucide="briefcase" class="ic"></i>Referral Agent</a>
+        <a><i data-lucide="settings" class="ic"></i>System Settings</a>
+    </nav>
+    <div class="app-user"><div class="av">Y</div><div><b>Yateshwar</b><small>Admin</small></div><i data-lucide="chevron-up" class="ic"></i></div>
+  </div>
+
+  <div class="app-col">
+    <header class="topbar">
+      <i data-lucide="panel-left-close" class="tg"></i><span class="sep"></span>
+      <div class="crumbs"><i data-lucide="home" class="ic"></i><i data-lucide="chevron-right" class="chev"></i>Client Management<i data-lucide="chevron-right" class="chev"></i>Client Details<i data-lucide="chevron-right" class="chev"></i><b>Activity</b></div>
+      <div class="top-right">
+        <span class="top-icon"><i data-lucide="shopping-bag" class="ic"></i></span>
+        <span class="top-icon"><i data-lucide="bell" class="ic"></i><span class="badge-n">729</span></span>
+      </div>
+    </header>
+
+    <div class="app-main" id="app-main">
+      <div class="page">
+        <div class="client-top"><div class="ct-in">
+        <section class="rbh-card client-card"><div>
+          <div class="cl-left"><div class="cl-av" id="who-av">C</div>
+            <span class="cl-name" id="who">Client</span><span class="cl-code" id="who-code"></span><span class="cl-ok">Active</span>
+            <span class="cl-dot">•</span><span class="cl-meta">Individual • Single Account • RA: -</span></div>
+          <div class="cl-btns"><button class="btn" type="button"><i data-lucide="download" class="ic"></i>Download Report</button><button class="btn" type="button"><i data-lucide="edit-2" class="ic"></i>Edit Profile</button></div>
+        </div></section>
+        <nav class="client-tabs" aria-label="Client sections"><a><i data-lucide="user" class="ic"></i>Profile</a><a><i data-lucide="layers" class="ic"></i>Subscriptions</a><a><i data-lucide="briefcase" class="ic"></i>Holdings</a><a><i data-lucide="history" class="ic"></i>Order History</a><a><i data-lucide="arrow-left-right" class="ic"></i>Capital Movements</a><a><i data-lucide="wallet" class="ic"></i>Payouts</a><a><i data-lucide="ban" class="ic"></i>Restrictions</a><a class="on" href="activity.html" id="tab-activity"><i data-lucide="activity" class="ic"></i>Activity</a><a href="index.html#overview" id="tab-report"><i data-lucide="file-text" class="ic"></i>Report</a></nav>
+        </div></div>
+
+        <div class="act" id="act">
+          <div class="stats" id="stats"></div>
+
+          <section class="rbh-card bar">
+            <div class="cats" id="cats"></div>
+            <div class="row2">
+              <label class="search"><i data-lucide="search" class="ic"></i><input type="search" id="q" placeholder="Search a stock, amount, reason…" aria-label="Search activity"></label>
+              <select id="sub" aria-label="Subscription"></select>
+              <label class="range" data-help="Show only activity between these dates"><i data-lucide="calendar" class="ic"></i><select id="range" aria-label="Dates">
+                <option value="all">All dates</option><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="custom">Custom range…</option></select></label>
+              <span class="dates" id="dates" hidden><input type="date" id="from" aria-label="From date"><span>to</span><input type="date" id="to" aria-label="To date"></span>
+              <div class="seg" role="group" aria-label="Done by">
+                <button type="button" data-by="all" aria-pressed="true">Everyone</button>
+                <button type="button" data-by="person" aria-pressed="false" data-help="Done by a person on the team"><i data-lucide="user-round" class="ic"></i>Team</button>
+                <button type="button" data-by="system" aria-pressed="false" data-help="Done by the system on its own"><i data-lucide="cpu" class="ic"></i>Automatic</button>
+              </div>
+              <span class="count" id="count"></span>
+            </div>
+          </section>
+
+          <section class="rbh-card journey" id="journey" hidden></section>
+
+          <div class="split2">
+            <section class="rbh-card feed"><div id="feed"></div><div id="foot"></div></section>
+            <aside class="rbh-card detail" id="detail" aria-live="polite"></aside>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="tip" hidden></div>
+
+<script>
+  const DATA_URL = 'json_activity.js';
+  const QS = new URLSearchParams(location.search);
+  const CLIENTS = { arvind: ['Arvind Madhusudan Kale', 'PRB4049'], milind: ['Milind Subhas Pendse', 'PRB9529'], '1': ['Client 1', ''], '2': ['Client 2', ''] };
+  const FLOW = { in: ['+', 'Added by the client'], out: ['−', 'Returned to the client'], internal_in: ['+', 'Moved in from another subscription'], internal_out: ['−', 'Moved out to another subscription'], snapshot: ['', 'Value at that moment — nothing moved'] };
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const icon = (n, cls = 'ic') => `<i data-lucide="${n}" class="${cls}"></i>`;
+  const inrShort = v => { const a = Math.abs(v); return '₹' + (a >= 1e7 ? (a / 1e7).toFixed(2) + ' Cr' : a >= 1e5 ? (a / 1e5).toFixed(2) + ' L' : a.toLocaleString('en-IN', { maximumFractionDigits: 0 })); };
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  const acts = n => `${n} ${n === 1 ? 'activity' : 'activities'}`;
+  function dayText(key) {
+    const d = new Date(key + 'T00:00:00'), t = new Date(); t.setHours(0, 0, 0, 0);
+    const diff = Math.round((t - d) / 864e5);
+    const full = d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    return [diff === 0 ? 'Today' : diff === 1 ? 'Yesterday' : d.toLocaleDateString('en-IN', { weekday: 'long' }), full];
+  }
+  const isoDay = d => d.toLocaleDateString('en-CA');
+  const shortDay = key => new Date(key + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  const inrFull = v => '₹' + v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const timeOf = iso => new Date(iso).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }).toLowerCase();
+
+  let D = null;
+  const EV = new Map(), SUB = new Map(), PPL = new Map(), CAT = new Map();
+  let ACT = {};
+  const F = { cat: 'all', sub: 'all', by: 'all', q: '', from: '', to: '' };
+  let SEL = null, VISIBLE = [];
+
+  const catOf = e => CAT.get(e.category) || { label: e.category, color: '#64748b', icon: 'circle' };
+  const actOf = e => ACT[e.action] || { label: e.title, icon: catOf(e).icon, meaning: '' };
+  const subOf = e => SUB.get(e.subscription_id || e.subscription_hint);
+  const whoHtml = e => e.by === 'system'
+    ? `<span class="tag auto" data-help="Done by the system on its own">${icon('cpu')}Automatic</span>`
+    : (p => `<span class="who" data-help="Done by ${esc(p.name)} (${esc(p.role)})"><span class="av">${esc(p.initials)}</span>${esc(p.name)}</span>`)(PPL.get(e.actor_id) || { name: 'Someone', initials: '?', role: '' });
+  const amtHtml = a => a ? `<span class="pill ${a.flow}" data-help="${esc(a.label)}">${FLOW[a.flow]?.[0] || ''}${esc(a.text)}</span>` : '';
+
+  // ---------- summary cards ----------
+  function renderStats() {
+    const list = D.events.filter(inRange), n = list.length;
+    const flow = f => list.filter(e => e.amount && e.amount.flow === f);
+    const total = a => Math.round(a.reduce((x, e) => x + e.amount.value, 0) * 100) / 100;
+    const added = flow('in'), back = flow('out');
+    const people = list.filter(e => e.by === 'person').length, auto = n - people;
+    const per = new Map(); list.forEach(e => e.subscription_id && per.set(e.subscription_id, (per.get(e.subscription_id) || 0) + 1));
+    const [busyId, busyN] = [...per].sort((a, b) => b[1] - a[1])[0] || [];
+    const busy = SUB.get(busyId), pct = n ? Math.round(people / n * 100) : 0;
+    const first = list[list.length - 1], last = list[0];
+    const when = !n ? 'No activity in these dates' : first.date === last.date
+      ? `${dayText(last.date)[0]}, ${timeOf(first.at)} – ${timeOf(last.at)}` : `${shortDay(first.date)} – ${shortDay(last.date)}`;
+    document.getElementById('stats').innerHTML = `
+      <div class="stat"><div class="k">${icon('list-checks')}Activities</div><div class="v">${n}</div>
+        <div class="s">${esc(when)}${n ? ` · ${plural(per.size, 'subscription')}` : ''}</div></div>
+      <div class="stat" data-help="New money the client put in (new subscriptions and top-ups)"><div class="k">${icon('arrow-down-left')}Client added</div><div class="v ${added.length ? 'in' : ''}">${added.length ? '+' + esc(inrShort(total(added))) : '₹0'}</div><div class="s">${added.length ? `${esc(inrFull(total(added)))} · ${plural(added.length, 'time')}` : 'Nothing added'}</div></div>
+      <div class="stat" data-help="Money sent back to the client when subscriptions closed"><div class="k">${icon('arrow-up-right')}Returned to client</div><div class="v ${back.length ? 'out' : ''}">${back.length ? '−' + esc(inrShort(total(back))) : '₹0'}</div><div class="s">${back.length ? `${esc(inrFull(total(back)))} · ${plural(back.length, 'subscription')} closed` : 'Nothing returned'}</div></div>
+      <div class="stat"><div class="k">${icon('users')}Who did it</div>
+        <div class="split"><i style="width:${pct}%;background:var(--brand)"></i><i style="width:${n ? 100 - pct : 0}%;background:#c7cbf9"></i></div>
+        <div class="split-l"><span>${D.people.map(p => esc(p.name)).join(', ') || 'Team'} · ${people}</span><span>Automatic · ${auto}</span></div>
+        <div class="s" style="margin-top:6px">${busy ? `Busiest: ${esc(busy.name)} (${acts(busyN)})` : '&nbsp;'}</div></div>`;
+  }
+
+
+  // ---------- filters ----------
+  const inRange = e => (!F.from || e.date >= F.from) && (!F.to || e.date <= F.to);
+  const matches = e => inRange(e) && (F.cat === 'all' || e.category === F.cat)
+    && (F.sub === 'all' || (F.sub === 'none' ? !(e.subscription_id || e.subscription_hint) : (e.subscription_id || e.subscription_hint) === F.sub))
+    && (F.by === 'all' || e.by === (F.by === 'system' ? 'system' : 'person'))
+    && (!F.q || [e.title, e.headline, e.reason, e.system_text, e.amount?.text, subOf(e)?.name, ...(e.facts || []).map(f => f.text), ...(e.changes || []).flatMap(c => [c.label, c.before_text, c.after_text])]
+      .some(v => v && String(v).toLowerCase().includes(F.q)));
+
+  function renderCats() {
+    const inDates = D.events.filter(inRange), count = {};
+    inDates.forEach(e => count[e.category] = (count[e.category] || 0) + 1);
+    document.getElementById('cats').innerHTML =
+      `<button class="cat" type="button" data-cat="all" aria-pressed="${F.cat === 'all'}">All <span class="n">${inDates.length}</span></button>` +
+      D.categories.map(c => { const n = count[c.key] || 0; return `<button class="cat ${n ? '' : 'zero'}" type="button" data-cat="${esc(c.key)}" aria-pressed="${F.cat === c.key}" style="--c:${c.color}" data-help="${esc(c.meaning)}${n ? '' : ' None in these dates.'}"><span class="dot"></span>${esc(c.label)} <span class="n">${n}</span></button>`; }).join('');
+  }
+  function renderSubSelect() {
+    const sel = document.getElementById('sub');
+    sel.innerHTML = '<option value="all">All subscriptions</option>' + D.subscriptions.map(s => `<option value="${esc(s.id)}">${esc(s.name)} · ${esc(s.state)} (${s.count})</option>`).join('')
+      + (D.events.some(e => !e.subscription_id && !e.subscription_hint) ? '<option value="none">Not tied to one subscription</option>' : '');
+    sel.value = F.sub;
+  }
+
+  // ---------- journey (one subscription picked) ----------
+  function renderJourney() {
+    const box = document.getElementById('journey');
+    const s = SUB.get(F.sub);
+    if (!s) { box.hidden = true; return; }
+    const evs = D.events.filter(e => (e.subscription_id || e.subscription_hint) === s.id && e.importance !== 'low').slice().reverse();
+    box.hidden = false;
+    box.innerHTML = `<div class="jh">${icon('route')}Journey of ${esc(s.name)} <small>${esc(s.full_name)} · ${esc(s.level || '')} · now ${esc(s.state)} · ${plural(evs.length, 'main step')}, oldest first</small></div>
+      <div class="jsteps">${evs.map(e => `<div class="js" data-pick="${e.id}" style="--c:${catOf(e).color}" data-help="${esc(e.headline)}"><span class="jd">${icon(actOf(e).icon)}</span><b>${esc(actOf(e).label)}</b><span>${esc(timeOf(e.at))}${e.amount ? ' · ' + esc(e.amount.text) : ''}</span></div>`).join('')}</div>`;
+    refreshIcons();
+  }
+
+  // ---------- feed ----------
+  function renderFeed() {
+    const days = new Map();
+    VISIBLE = [];
+    D.moments.forEach(m => {
+      const evs = m.event_ids.map(id => EV.get(id)).filter(matches);
+      if (!evs.length) return;
+      if (!days.has(m.date)) days.set(m.date, []);
+      days.get(m.date).push([m, evs]);
+      VISIBLE.push(...evs.map(e => e.id));
+    });
+    const filtered = F.cat !== 'all' || F.sub !== 'all' || F.by !== 'all' || F.q || F.from || F.to;
+    document.getElementById('count').innerHTML = filtered ? `${acts(VISIBLE.length)} shown · <button class="linkish" type="button" id="clear">Clear filters</button>` : acts(VISIBLE.length);
+
+    document.getElementById('feed').innerHTML = VISIBLE.length ? [...days].map(([day, list]) => {
+      const [rel, full] = dayText(day);
+      return `<div class="day-h"><b>${esc(rel)}</b><span>${esc(full)} · ${acts(list.reduce((a, [, e]) => a + e.length, 0))}</span></div>` +
+        list.map(([m, evs]) => `<div class="mo ${m.importance}" style="--c:${catOf(EV.get(m.lead_event_id)).color}">
+            <div class="mo-time">${esc(timeOf(m.at))}</div>
+            <div class="mo-rail"><div class="mcard">
+              ${evs.length > 1 ? `<div class="mhead"><b>${esc(m.title)}</b><span class="steps">${plural(evs.length, 'step')}</span></div>` : ''}
+              ${evs.map(evRow).join('')}
+            </div></div></div>`).join('');
+    }).join('') : `<div class="empty">${icon('search-x')}<div>Nothing matches these filters.</div><button class="linkish" type="button" id="clear">Clear filters</button></div>`;
+
+    document.getElementById('foot').innerHTML = D.notice ? `<div class="foot"><span class="note">${icon('info')}<span>${esc(D.notice)}</span></span></div>` : '';
+    if (!SEL || !VISIBLE.includes(SEL)) SEL = VISIBLE[0] || null;
+    markSel(); renderDetail();
+    refreshIcons();
+  }
+  function evRow(e) {
+    const c = catOf(e), a = actOf(e), s = subOf(e);
+    return `<button class="ev ${e.id === SEL ? 'sel' : ''}" type="button" data-ev="${e.id}" style="--c:${c.color}">
+      <span class="eic" data-help="${esc(c.label)}">${icon(a.icon)}</span>
+      <span style="min-width:0"><span class="et">${esc(e.title)}${s ? `<span class="tag sub">${esc(s.name)}</span>` : ''}</span><span class="eh">${esc(e.headline)}</span></span>
+      <span class="er">${amtHtml(e.amount)}${whoHtml(e)}</span></button>`;
+  }
+  function markSel() { document.querySelectorAll('.ev').forEach(b => b.classList.toggle('sel', b.dataset.ev === SEL)); }
+
+  // ---------- detail ----------
+  function renderDetail() {
+    const box = document.getElementById('detail');
+    const e = EV.get(SEL);
+    if (!e) { box.innerHTML = `<div class="d-empty">${icon('mouse-pointer-click')}<p>Pick an activity on the left to see it explained here.</p></div>`; refreshIcons(); return; }
+    const c = catOf(e), a = actOf(e), s = subOf(e), m = D.moments.find(x => x.id === e.moment_id), p = PPL.get(e.actor_id);
+    const facts = (e.facts || []).map(f => `<div class="fact ${f.tone || ''} ${typeof f.value === 'number' ? '' : 'text'}"><span>${esc(f.label)}</span><b>${esc(f.text)}</b></div>`).join('');
+    const changes = (e.changes || []).map(ch => `<div class="chg-r"><div class="l"><span>${esc(ch.label)}</span>${ch.difference_text ? `<em class="${ch.trend}">${ch.trend === 'up' ? '▲' : '▼'} ${esc(ch.difference_text)}</em>` : ''}</div>
+      <div class="v"><s>${esc(ch.before_text)}</s>${icon('arrow-right')}<b>${esc(ch.after_text)}</b></div></div>`).join('');
+    const sibs = m && m.event_ids.length > 1 ? m.event_ids.map((id, i) => { const x = EV.get(id), xs = subOf(x); return `<button type="button" data-pick="${id}" class="${id === e.id ? 'cur' : ''}"><span class="n">${i + 1}</span>${esc(x.title)}${xs ? ` <span class="tag sub">${esc(xs.name)}</span>` : ''}</button>`; }).join('') : '';
+    box.style.setProperty('--c', c.color);
+    box.innerHTML = `
+      <div class="d-top">
+        <div class="d-cat"><span class="eic" style="--c:${c.color}">${icon(a.icon)}</span>${esc(c.label)} · ${esc(timeOf(e.at))}</div>
+        <h2>${esc(e.title)}${s ? ` <span class="tag sub" style="vertical-align:3px">${esc(s.name)}</span>` : ''}</h2>
+        <p>${esc(e.headline)}</p>
+        ${e.amount ? `<div class="d-amt">${amtHtml(e.amount)}<small>${esc(e.amount.label)}${e.amount.flow === 'snapshot' ? ' — nothing moved' : ''}</small></div>` : ''}
+      </div>
+      ${a.meaning ? `<div class="d-sec"><div class="mean">${icon('lightbulb')}<div><b>What is “${esc(a.label)}”?</b><br>${esc(a.meaning)}</div></div></div>` : ''}
+      ${facts ? `<div class="d-sec"><h4>${icon('hash')}Key numbers</h4><div class="facts">${facts}</div></div>` : ''}
+      ${changes ? `<div class="d-sec"><h4>${icon('arrow-left-right')}What changed</h4><div class="chg">${changes}</div></div>` : ''}
+      ${e.reason ? `<div class="d-sec"><h4>${icon('message-square-quote')}Why</h4><div class="why">${esc(e.reason)}</div></div>` : ''}
+      ${sibs ? `<div class="d-sec"><h4>${icon('list-ordered')}Happened together · ${esc(m.title)}</h4><div class="sib">${sibs}</div></div>` : ''}
+      <div class="d-sec"><h4>${icon('info')}Details</h4><dl class="kv">
+        <dt>When</dt><dd>${esc(new Date(e.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit' }))}</dd>
+        <dt>Done by</dt><dd>${e.by === 'system' ? `${icon('cpu')}The system, automatically` : `<span class="av">${esc(p?.initials || '?')}</span>${esc(p?.name || 'Someone')} · ${esc(p?.role || '')}`}</dd>
+        ${s ? `<dt>Subscription</dt><dd>${esc(s.full_name)} · ${esc(s.state)}</dd>` : ''}
+        ${e.record ? `<dt>Record</dt><dd>${esc(e.record.label)} <span class="mono" style="font-size:11.5px;color:var(--mute)">${esc(e.record.id.slice(0, 8))}</span><button class="copy" type="button" data-copy="${esc(e.record.id)}">${icon('copy')}Copy ID</button></dd>` : ''}
+        ${e.note ? `<dt>Note</dt><dd>${esc(e.note)}</dd>` : ''}
+      </dl></div>
+      <div class="d-sec"><details class="raw"><summary>Original system message</summary><p>${esc(e.system_text)}</p></details></div>`;
+    refreshIcons();
+  }
+
+
+  function renderAll() { renderCats(); renderJourney(); renderFeed(); }
+  function refreshIcons() { if (window.lucide) lucide.createIcons(); }
+  function pick(id, scroll) {
+    SEL = id; markSel(); renderDetail();
+    if (scroll) document.querySelector(`.ev[data-ev="${id}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+
+  // ---------- events ----------
+  document.addEventListener('click', ev => {
+    const t = ev.target;
+    const cat = t.closest('[data-cat]'); if (cat) { F.cat = cat.dataset.cat; renderAll(); return; }
+    const by = t.closest('[data-by]'); if (by) { F.by = by.dataset.by; document.querySelectorAll('[data-by]').forEach(b => b.setAttribute('aria-pressed', b === by)); renderFeed(); return; }
+    if (t.closest('#clear')) {
+      Object.assign(F, { cat: 'all', sub: 'all', by: 'all', q: '' }); setRange('all'); renderStats();
+      document.getElementById('q').value = ''; document.getElementById('sub').value = 'all';
+      document.querySelectorAll('[data-by]').forEach(b => b.setAttribute('aria-pressed', b.dataset.by === 'all')); renderAll(); return;
+    }
+    const e = t.closest('[data-ev]'); if (e) { pick(e.dataset.ev); return; }
+    const pk = t.closest('[data-pick]'); if (pk) { if (!VISIBLE.includes(pk.dataset.pick)) { Object.assign(F, { cat: 'all', by: 'all', q: '' }); setRange('all'); renderStats(); document.getElementById('q').value = ''; document.querySelectorAll('[data-by]').forEach(b => b.setAttribute('aria-pressed', b.dataset.by === 'all')); renderAll(); } pick(pk.dataset.pick, true); return; }
+    const cp = t.closest('[data-copy]'); if (cp) { navigator.clipboard?.writeText(cp.dataset.copy); cp.innerHTML = icon('check') + 'Copied'; refreshIcons(); return; }
+  });
+  document.getElementById('q').addEventListener('input', e => { F.q = e.target.value.trim().toLowerCase(); renderFeed(); });
+  document.getElementById('sub').addEventListener('change', e => { F.sub = e.target.value; renderJourney(); renderFeed(); });
+  // Date range: presets, or Custom with from/to.
+  function setRange(v) {
+    const today = new Date(), back = n => { const d = new Date(today); d.setDate(d.getDate() - n); return isoDay(d); };
+    const box = document.getElementById('dates'), from = document.getElementById('from'), to = document.getElementById('to');
+    document.getElementById('range').value = v;
+    box.hidden = v !== 'custom';
+    if (v === 'custom') {
+      if (!from.value) from.value = D.range.from.slice(0, 10);
+      if (!to.value) to.value = D.range.to.slice(0, 10);
+      [F.from, F.to] = from.value <= to.value || !from.value || !to.value ? [from.value, to.value] : [to.value, from.value];
+    } else {
+      [F.from, F.to] = { all: ['', ''], today: [back(0), back(0)], yesterday: [back(1), back(1)], 7: [back(6), back(0)], 30: [back(29), back(0)] }[v];
+    }
+  }
+  const onRange = v => { setRange(v); renderStats(); renderCats(); renderFeed(); };
+  document.getElementById('range').addEventListener('change', e => onRange(e.target.value));
+  ['from', 'to'].forEach(id => document.getElementById(id).addEventListener('change', () => onRange('custom')));
+  document.getElementById('to').max = document.getElementById('from').max = isoDay(new Date());
+  document.addEventListener('keydown', e => {
+    if (!['ArrowDown', 'ArrowUp'].includes(e.key) || /INPUT|SELECT/.test(document.activeElement.tagName) || !VISIBLE.length) return;
+    e.preventDefault();
+    const i = Math.max(0, Math.min(VISIBLE.length - 1, VISIBLE.indexOf(SEL) + (e.key === 'ArrowDown' ? 1 : -1)));
+    pick(VISIBLE[i], true);
+  });
+
+  // Hover help on anything with data-help.
+  const tip = document.getElementById('tip');
+  document.addEventListener('mouseover', e => {
+    const el = e.target.closest('[data-help]');
+    if (!el || !el.dataset.help.trim()) { tip.hidden = true; return; }
+    tip.textContent = el.dataset.help; tip.hidden = false;
+    const z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--app-zoom')) || 1;
+    const r = el.getBoundingClientRect(), x = r.left * z, y = r.bottom * z + 6;
+    tip.style.left = Math.max(8, Math.min(x, innerWidth - tip.offsetWidth - 8)) + 'px';
+    tip.style.top = (y + tip.offsetHeight > innerHeight ? r.top * z - tip.offsetHeight - 6 : y) + 'px';
+  });
+  document.addEventListener('scroll', () => tip.hidden = true, true);
+
+  // ---------- start ----------
+  const ck = CLIENTS[QS.get('client')] || CLIENTS.arvind;
+  document.getElementById('who').textContent = ck[0];
+  document.getElementById('who-av').textContent = ck[0].split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  document.getElementById('who-code').textContent = ck[1];
+  document.getElementById('tab-activity').href = 'activity.html' + location.search;
+  document.getElementById('tab-report').href = 'index.html' + location.search + '#overview';
+
+  fetch(DATA_URL)
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(d => {
+      D = d;
+      d.events.forEach(e => EV.set(e.id, e));
+      d.subscriptions.forEach(s => SUB.set(s.id, s));
+      d.people.forEach(p => PPL.set(p.id, p));
+      d.categories.forEach(c => CAT.set(c.key, c));
+      ACT = d.actions || {};
+      renderStats(); renderSubSelect(); renderAll();
+    })
+    .catch(err => {
+      document.getElementById('act').innerHTML = `<div class="err"><b>Couldn’t load the activity.</b> ${esc(err.message)}<br>Open this page through VS Code Live Server or the GitHub Pages link — browsers block reading <code>${DATA_URL}</code> from a file opened straight from disk.</div>`;
+    });
+  refreshIcons();
+</script>
+</body>
+</html>

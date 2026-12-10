@@ -310,8 +310,8 @@
     .sp-all { margin: 0 0 2px; border-bottom: 1px solid #f1f2f6; border-radius: 6px 6px 0 0; }
     .sp-empty { padding: 12px; font-size: 12px; color: #6b7084; }
     @keyframes fadein { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
-    .report-card, .activity-card { animation: riseup .45s ease-out; }
-    .report-card[hidden], .activity-card[hidden] { display: none; }
+    .report-card { animation: riseup .45s ease-out; }
+    .report-card[hidden] { display: none; }
     @keyframes riseup { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
     /* Overview in focus mode: the report fills the screen exactly and only the table scrolls. */
     .ov-fit .app-main { display: flex; flex-direction: column; }
@@ -321,21 +321,7 @@
     .ov-fit .scroll-table { flex: 1; min-height: 150px; max-height: none; }
     .client-tabs a[href] { cursor: pointer; }
     .crumb-a { color: #64748b; text-decoration: none; } .crumb-a:hover { color: #4f46e5; text-decoration: underline; }
-    .act-list li { cursor: pointer; } .act-list li:hover { background: #f8fafc; }
     .client-tabs a[href]:not(.on):hover { color: #334155; }
-    .activity-card { padding: 16px 20px; }
-    .act-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid #e5e7ee; }
-    .act-head h2 { font-size: 16px; font-weight: 700; margin: 0; }
-    .act-head p { font-size: 12px; color: #6b7084; margin-top: 2px; }
-    .act-list { list-style: none; margin: 0; padding: 6px 0 0; }
-    .act-list li { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; padding: 10px 4px; border-bottom: 1px solid #f1f2f6; }
-    .act-ic { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #eef2ff; color: #4f46e5; }
-    .act-ic .ic { width: 15px; height: 15px; }
-    .act-ic.in { background: #ecfdf5; color: #059669; } .act-ic.out { background: #fff7ed; color: #c2410c; } .act-ic.grey { background: #f3f4f6; color: #4b5563; }
-    .act-t { font-size: 13px; font-weight: 600; color: #1e293b; } .act-s { font-size: 12px; color: #6b7084; margin-top: 1px; }
-    .act-r { text-align: right; font-size: 12px; color: #6b7084; white-space: nowrap; } .act-r b { display: block; font-size: 13px; color: #1e293b; font-family: 'JetBrains Mono', monospace; font-weight: 500; }
-    .act-hint { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 10px 12px; background: #eef2ff; border-radius: 8px; font-size: 12.5px; color: #3730a3; }
-    .act-hint a { color: #4f46e5; font-weight: 700; cursor: pointer; text-decoration: underline; }
     /* KPI cards become one strip with dividers (fewer boxes) */
     .cards.kpis { gap: 0 !important; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
     .cards.kpis .card { border: 0; border-radius: 0; border-left: 1px solid var(--border); }
@@ -742,14 +728,8 @@
           <div class="cl-btns"><button class="btn" type="button"><i data-lucide="download" class="ic"></i>Download Report</button><button class="btn" type="button"><i data-lucide="edit-2" class="ic"></i>Edit Profile</button></div>
         </div></section>
 
-        <nav class="client-tabs" aria-label="Client sections"><a><i data-lucide="user" class="ic"></i>Profile</a><a><i data-lucide="layers" class="ic"></i>Subscriptions</a><a><i data-lucide="briefcase" class="ic"></i>Holdings</a><a><i data-lucide="history" class="ic"></i>Order History</a><a><i data-lucide="arrow-left-right" class="ic"></i>Capital Movements</a><a><i data-lucide="wallet" class="ic"></i>Payouts</a><a><i data-lucide="ban" class="ic"></i>Restrictions</a><a href="#activity" data-ctab="activity"><i data-lucide="activity" class="ic"></i>Activity</a><a href="#overview" data-ctab="report"><i data-lucide="file-text" class="ic"></i>Report</a></nav>
+        <nav class="client-tabs" aria-label="Client sections"><a><i data-lucide="user" class="ic"></i>Profile</a><a><i data-lucide="layers" class="ic"></i>Subscriptions</a><a><i data-lucide="briefcase" class="ic"></i>Holdings</a><a><i data-lucide="history" class="ic"></i>Order History</a><a><i data-lucide="arrow-left-right" class="ic"></i>Capital Movements</a><a><i data-lucide="wallet" class="ic"></i>Payouts</a><a><i data-lucide="ban" class="ic"></i>Restrictions</a><a href="activity.html" data-ctab="activity" id="tab-activity"><i data-lucide="activity" class="ic"></i>Activity</a><a href="#overview" data-ctab="report"><i data-lucide="file-text" class="ic"></i>Report</a></nav>
         </div></div>
-
-        <section class="rbh-card activity-card" id="activity-card" hidden>
-          <div class="act-head"><div><h2>Activity</h2><p>Money in &amp; out, top-ups and subscription changes, newest first.</p></div></div>
-          <div class="act-hint"><i data-lucide="file-text" class="ic"></i>Want the full picture? Open the <a href="#overview">Report</a> tab.</div>
-          <ul class="act-list" id="act-list"></ul>
-        </section>
 
         <section class="rbh-card report-card" id="report-card" hidden>
           <div class="report-head">
@@ -824,8 +804,8 @@
       <div id="sr-step-preview" class="sr-prev" hidden>
         <iframe class="sr-frame" id="sr-frame" title="Report preview"></iframe>
         <div class="sr-foot"><button type="button" class="btn" data-sr="edit"><i data-lucide="arrow-left" class="ic"></i>Edit</button><div class="sr-info" id="sr-info"></div><span class="sp"></span>
-          <label class="sr-switch" title="Show the previous PDF layout (same look as the screen, A4 landscape)"><input type="checkbox" id="sr-old"><span class="tr"></span>Old format</label>
-          <button type="button" class="btn" data-sr="download"><i data-lucide="download" class="ic"></i>Download PDF</button>
+          <label class="sr-switch" title="Send and download the statement as an Excel file (.xlsx) instead of a PDF"><input type="checkbox" id="sr-xl"><span class="tr"></span>Excel</label>
+          <button type="button" class="btn" data-sr="download"><i data-lucide="download" class="ic"></i><span id="sr-dl-text">Download PDF</span></button>
           <button type="button" class="btn btn-primary" data-sr="send"><i data-lucide="send" class="ic"></i>Send to client</button></div>
       </div>
       <div id="sr-step-done" hidden><div class="sr-done"><div class="ok">✓</div><h4>Report sent</h4><p id="sr-done-text"></p></div>
@@ -2563,23 +2543,6 @@
       setTimeout(() => row.classList.remove('flash'), 2400);
     }
 
-    // ---------- Activity tab (dummy, built from the report data) ----------
-    function renderActivity() {
-      const ev = [];
-      const IC = { funding: ['wallet', 'in'], top_up: ['plus-circle', 'in'], move_in: ['log-in', 'in'], move_out: ['log-out', 'out'], closing_payout: ['banknote', 'out'] };
-      STRATEGIES.forEach(s => {
-        (s.capital_history || []).forEach(h => ev.push({ at: h.date, ic: IC[h.type] || ['circle', ''], t: `${h.label}`, sub: s.strategy, amt: h.amount }));
-        (s.top_ups || []).filter(t => t.state === 'scheduled').forEach(t => ev.push({ at: t.effective_from, ic: ['calendar-clock', ''], t: `Top-up scheduled · ${t.mode_label}`, sub: s.strategy, amt: t.amount }));
-        if (s.unsubscribed) ev.push({ at: s.unsubscribed.at, ic: ['circle-stop', 'grey'], t: s.unsubscribed.type === 'move' ? `Moving to ${s.unsubscribed.moved_to}` : `Unsubscribe started · ${UNSUB_NAME[s.unsubscribed.type] || s.unsubscribed.label}`, sub: s.strategy });
-      });
-      ev.sort((a, b) => new Date(b.at) - new Date(a.at));
-      document.getElementById('act-list').innerHTML = ev.map(e => `<li data-go="${esc(slug(e.sub))}">
-        <span class="act-ic ${e.ic[1]}"><i data-lucide="${e.ic[0]}" class="ic"></i></span>
-        <div><div class="act-t">${esc(e.t)}</div><div class="act-s">${esc(e.sub)}</div></div>
-        <div class="act-r">${e.amt != null ? `<b>${e.amt < 0 ? '−' : '+'}${rupees(Math.abs(e.amt))}</b>` : ''}${esc(day(e.at))}</div></li>`).join('');
-      if (window.lucide) lucide.createIcons();
-    }
-
     // ---------- subscription switcher: tree dropdown in the report header ----------
     // Individual / Basket → percentage group (10%, 3.5% …) → subscriptions.
     function pickerTree(current, q = '') {
@@ -2637,18 +2600,18 @@
       const hash = location.hash.slice(1) || 'activity';
       const s0 = STRATEGIES.find(x => slug(x.strategy) === hash);
       const inReport = hash === 'overview' || !!s0;
+      // The Activity tab (and any other hash) is its own page: activity.html.
+      if (!inReport) { location.replace('activity.html' + location.search); return; }
       document.getElementById('root').classList.toggle('report-focus', inReport);
       document.getElementById('root').classList.toggle('ov-fit', hash === 'overview');
       document.getElementById('root').classList.toggle('dt-fit', !!s0);
-      document.getElementById('activity-card').hidden = inReport;
       document.getElementById('report-card').hidden = !inReport;
       document.querySelectorAll('.client-tabs [data-ctab]').forEach(a => a.classList.toggle('on', a.dataset.ctab === (inReport ? 'report' : 'activity')));
       const back = document.getElementById('back-btn');
       back.dataset.help = s0 ? 'Back to all subscriptions' : 'Back to client details';
       document.getElementById('crumb-client').innerHTML = !inReport ? '<b>Client Details</b>'
-        : `<a href="#activity" class="crumb-a">Client Details</a><i data-lucide="chevron-right" class="chev"></i>${s0 ? `<a href="#overview" class="crumb-a">Report</a><i data-lucide="chevron-right" class="chev"></i><b>${esc(s0.strategy)}</b>` : '<b>Report</b>'}`;
+        : `<a href="activity.html${esc(location.search)}" class="crumb-a">Client Details</a><i data-lucide="chevron-right" class="chev"></i>${s0 ? `<a href="#overview" class="crumb-a">Report</a><i data-lucide="chevron-right" class="chev"></i><b>${esc(s0.strategy)}</b>` : '<b>Report</b>'}`;
       if (window.lucide) lucide.createIcons();
-      if (!inReport) { renderActivity(); return; }
       document.querySelectorAll('aside a:not([data-basket])').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + hash));
       const s = STRATEGIES.find(x => slug(x.strategy) === hash);
       if (!s) renderOverview();
@@ -2706,6 +2669,7 @@
       document.getElementById('who').textContent = nm;
       document.getElementById('who-av').textContent = nm.slice(0, 2).toUpperCase();
       document.getElementById('who-code').textContent = data.client?.client_code || '';
+      document.getElementById('tab-activity').href = 'activity.html' + location.search;
       const pre = document.getElementById('dr-preset'), cust = document.getElementById('dr-custom');
       const fromI = document.getElementById('dr-from'), toI = document.getElementById('dr-to');
       pre.onchange = () => { cust.hidden = pre.value !== 'custom'; if (pre.value !== 'custom') setRange(pre.value); else if (fromI.value || toI.value) setRange('custom', fromI.value, toI.value); };
@@ -3063,141 +3027,200 @@
         </style></he${""}ad><bo${""}dy><div class="doc">${body}</div></bo${""}dy></ht${""}ml>`;
     }
 
-    // ---------- Old PDF format (screen-style, A4 landscape): shown when "Old format" is switched on in the preview ----------
-    // One subscription as a PDF section: everything expanded (no tabs), all rotations listed.
-    function pdfSectionOld(s0) {
-      const s = rangeStrategy(s0), sub = SUBS.find(x => x.strategy === s.strategy) || {};
-      let body = '';
-      if (s.baskets) {
-        const rr = rotRows(s).reverse();
-        body += replWaitingBox(midSales(s));
-        body += `<h2>Rotations <span class="sub2">(${rr.length})</span></h2>`;
-        body += rr.length ? table([
-          ['Rotation', 'n', (v, r) => `<a href="#${esc(slug(s.strategy))}-r${r.i}"><b>Rotation ${plain(r.n)}</b></a> <span class="sub2">${esc(r.b.basket_id || '')}</span>`],
-          ['Status', 'b', (v, r) => badge(r.b.status_label || r.b.status)],
-          ['Bought', 'o', (v, r) => shortDate(r.o.buy_date)],
-          ['Sold', 'o', (v, r) => r.done ? shortDate(r.o.sell_date) : 'Running'],
-          ['Stocks', 'st', (v, r) => stocksText(r)],
-          ['Invested', 'o', (v, r) => rupees(r.o.invested || 0), true],
-          ['Sell amount', 'o', (v, r) => r.done ? rupees(r.o.sell_amt || 0) : '—', true],
-          ['Gross profit', 'o', (v, r) => dash(r.o.pandl) ? '—' : `<span class="${cls(r.o.pandl)}">${sgnR(r.o.pandl)}</span>`, true],
-          ['Charges', 'charges', v => rupees(v), true],
-          ['Net profit', 'net', v => v === null ? '<span class="sub2">after sale</span>' : `<span class="${cls(v)}">${sgnR(v)}</span>`, true],
-          ['Return', 'ret', v => pctText(v), true],
-        ], rr) : '<div class="empty">No baskets in this period.</div>';
-        rr.forEach(r => {
-          const cols = pickCols(basketCols(r.st), ['stock_name', 'replacement', 'buy_qty', 'buy_date', 'buy_price', 'buy_amt', 'buy_charges', 'sell_date', 'sell_qty', 'sell_price', 'sell_amt', 'sell_charges', 'pandl', 'net_profit', 'status']);
-          body += `<div class="pdf-rot" id="${esc(slug(s.strategy))}-r${r.i}"><h3>Rotation ${plain(r.n)} <span class="sub2">${esc(r.b.basket_id || '')}</span> ${badge(r.b.status_label || r.b.status)}</h3>
-            ${rotationStrip(r.o, r.b)}
-            ${table(cols, r.st, { footer: r.b.stock_totals, rowAttrs: x => `class="${tradeRowClass(x)}"` })}</div>`;
+    // ---------- Excel statement: shown when "Excel" is switched on in the preview ----------
+    // Same layout as the client Excel report (Summary sheet, then one sheet per subscription:
+    // individual = one line per trade, basket = one block per basket), for the period and subscriptions picked.
+    // The workbook is described once (xlBook) and drawn twice: as HTML for the preview, and with ExcelJS for the download.
+    // Row = { c: [{ v, f: 'txt' | 'num' | 'date', b: bold }], fill: hex, fillTo: last filled column (1-based) }.
+    const XL_ROW_FILL = { CLOSED: 'FFF2CC', PARTIAL: 'FCE4D6', INTRADAY: 'DDEBF7' };   // OPEN: no colour
+    const XL_BASKET_FILL = [['C6E0B4', 'E2EFDA'], ['CCC0DA', 'E4DFEC']];              // basket 1, 3, 5 … / 2, 4, 6 …: [basket line, its stocks]
+    const XL_PROFIT_MODE = { payout: 'Payout — profit paid out', compounding: 'Compounding — profit re-invested', no_payout: 'No payout — profit kept as cash',
+      payout_mutual_fund: 'Payout — profit paid as mutual fund', payout_other_stock: 'Payout — profit paid as stock' };
+    const xlDate = v => { if (dash(v)) return null; const d = new Date(v); return isNaN(d) ? null : new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); };
+    const xlNum = v => dash(v) || v === '' || !isFinite(+v) ? null : Math.round(+v * 100) / 100;
+    const xlV = v => v instanceof Date ? { v: xlDate(v), f: 'date' } : typeof v === 'number' ? { v: xlNum(v), f: 'num' } : { v: dash(v) ? null : String(v), f: 'txt' };
+    // A row from plain values; `bold` = true (every cell) or a list of 1-based columns.
+    const xlRow = (vals, bold, fill, fillTo) => ({ c: vals.map((v, i) => ({ ...xlV(v), b: bold === true || (Array.isArray(bold) && bold.includes(i + 1)) })), fill, fillTo: fillTo || vals.length });
+    const xlD = v => dash(v) ? null : new Date(v);   // a date value for xlRow
+    const xlFills = f => Array.isArray(f) ? (f.length ? f.map(x => typeof x === 'object' ? [x.qty ?? x.filled_qty, x.price].filter(y => !dash(y)).join(' @ ') : x).join(', ') : null) : f ?? null;
+    const xlSafeName = (s, used) => {   // Excel sheet names: max 31 characters, none of \ / ? * [ ] :
+      let n = String(s).replace(/[\\/?*[\]:]/g, '-').slice(0, 31) || 'Sheet', k = 2;
+      while (used.has(n.toLowerCase())) n = `${String(s).slice(0, 27)} (${k++})`;
+      used.add(n.toLowerCase()); return n;
+    };
+    const XL_W_SUMMARY = { A: 18, B: 45, C: 11, D: 15, E: 11, F: 18, G: 14, H: 17, I: 16, J: 10, K: 10, L: 18 };
+    const XL_W_IND = { A: 12, B: 21, C: 10, D: 20, E: 10, F: 21, G: 10, H: 12, I: 10, J: 12, K: 10, L: 14, M: 23, N: 22, O: 15, P: 12, Q: 15, R: 10, S: 12, T: 11, U: 10, V: 12, W: 10, X: 6, Y: 6, Z: 17, AA: 21 };
+    const XL_W_BASKET = { A: 45, B: 10, C: 18, D: 21, E: 11, F: 10, G: 13, H: 15, I: 21, J: 12, K: 14, L: 10, M: 12, N: 12, O: 10, P: 10 };
+
+    function xlBook({ R, names }) {
+      const c = DATA.client || {}, now = new Date();
+      const keepH = HOLDINGS;
+      HOLDINGS = TRADES.filter(x => x.open); HOLDINGS.forEach(applyPrice);
+      try {
+        return withRange(R, () => {
+          const all = subRows(), rows = names.size ? all.filter(r => names.has(r.name)) : all;
+          const used = new Set(), sheets = [];
+
+          // ---- Summary ----
+          const S = { name: xlSafeName('Summary', used), widths: XL_W_SUMMARY, rows: [] };
+          sheets.push(S);
+          const kv = (k, v) => S.rows.push(xlRow([k, v], [1]));
+          S.rows.push(xlRow(['Client Report'], true), xlRow([]));
+          kv('Name', c.name); kv('Mobile', c.mobile); kv('Email', c.email); kv('Account Status', c.account_status);
+          kv('Address', c.address);
+          S.rows.push(xlRow([]), xlRow(['Subscriptions'], true));
+          S.rows.push(xlRow(['Strategy', 'Type', 'Capital', 'Deployed Cash', 'Free Cash', 'Returned to Bank', 'Realized P&L', 'Profit Paid Out', 'Open Positions', 'Closed', 'Status', 'Basket Rotations'], true));
+          const tot = { capital: 0, dep: 0, free: 0, ret: 0, real: 0, paid: 0 };
+          rows.forEach(r => {
+            const sub = r.sub, s = rangeStrategy(r.s);
+            const closed = s.trades ? s.trades.filter(t => t.sell_date).length : (s.baskets || []).flatMap(b => b.stocks || []).filter(x => isSold(x)).length;
+            const open = s.trades ? s.trades.filter(t => !t.sell_date || String(t.status).toUpperCase() === 'PARTIAL').length : sub.open_positions;
+            const v = [r.name, r.type, sub.capital || 0, sub.deployed_cash || 0, sub.free_cash || 0, sub.returned_to_bank || 0, r.realized, sub.profit_paid_out || 0,
+              open, closed, sub.status || '', s.baskets ? Math.max(0, s.baskets.length - 1) : null];
+            tot.capital += v[2]; tot.dep += v[3]; tot.free += v[4]; tot.ret += v[5]; tot.real += v[6]; tot.paid += v[7];
+            S.rows.push(xlRow(v));
+          });
+          S.rows.push(xlRow(['TOTAL', null, tot.capital, tot.dep, tot.free, tot.ret, tot.real, tot.paid], [1, 3, 4, 5, 6, 7, 8]));
+          S.rows.push(xlRow([]), xlRow(['Row colours'], true));
+          const lg = DATA.legend?.row_colours || { CLOSED: 'Closed — sold (delivery)', PARTIAL: 'Partly exited — some shares still held', INTRADAY: 'Bought and sold the same day (intraday)', OPEN: 'Still held — no colour' };
+          Object.entries(lg).forEach(([k, t]) => S.rows.push(xlRow([k, t], null, XL_ROW_FILL[k], 2)));
+          S.rows.push(xlRow([]), xlRow(['Basket colours'], true));
+          ['Basket 1, 3, 5 …', 'Basket 2, 4, 6 …'].forEach((k, i) => {
+            const row = xlRow([k, "the basket's line, then its stocks — the Status column still says closed / partial / open"]);
+            row.cellFill = XL_BASKET_FILL[i]; S.rows.push(row);
+          });
+
+          // ---- One sheet per subscription ----
+          rows.forEach(r => {
+            const s = rangeStrategy(r.s), sub = r.sub;
+            if (s.trades || !s.baskets) {
+              const W = { name: xlSafeName(r.name, used), widths: XL_W_IND, rows: [] }; sheets.push(W);
+              const hasRot = (s.trades || []).some(t => t.rotation);
+              const top = Array(16).fill(null);
+              top[1] = s.target_pct ?? null; top[3] = 'Total Investment: '; top[4] = s.summary?.total_investment ?? r.capital; top[11] = 'Net Profit: '; top[15] = r.realized;
+              W.rows.push(xlRow(top, [4, 12]), xlRow([]));
+              W.rows.push(xlRow(['Stock Name', 'Buy Date', 'Buy Qty', 'Buy Price', 'Buy Amt', 'Sell Date', 'Sell Qty', 'Sell Price', 'Sell Amt', 'Exit Above', 'Net Qty', 'P&L',
+                'Brokerage (incl. GST)', 'Govt & Other Charges', 'Total Charges', 'Net profit', 'Residual Cash', 'Status', 'Buy Type', 'Sell Type', 'Buy Fills', 'Sell Fills',
+                hasRot ? 'Rotation' : null, null, null, 'Invested Amount', 'Invested Date'], true));
+              // Invested Amount / Date: the total investment and the day the first money came in, on the first line (as in the report).
+              const first = [...(r.s.capital_history || [])].filter(h => h.amount > 0).sort((a, b) => new Date(a.date) - new Date(b.date))[0];
+              const n = (s.trades || []).length;
+              for (let i = 0; i < n; i++) {
+                const t = s.trades[i], m = i === 0 ? { amount: s.summary?.total_investment ?? r.capital, date: first?.date } : null;
+                const v = t ? [t.stock_name, xlD(t.buy_date), t.buy_qty, t.buy_price, t.buy_amt, xlD(t.sell_date), t.sell_qty, t.sell_price, t.sell_amt, t.exit_above, t.net_qty,
+                  t.pandl, t.brokerage_incl_gst, t.govt_and_other_charges, t.total_charges, t.net_profit, t.residual_cash, t.status, t.buy_type, t.sell_type,
+                  xlFills(t.buy_fills), xlFills(t.sell_fills)] : Array(22).fill(null);
+                v.push(t?.rotation ?? null, null, null, m ? m.amount : null, m ? xlD(m.date) : null);
+                W.rows.push(xlRow(v, null, t ? XL_ROW_FILL[String(t.status).toUpperCase()] : null, 22));
+              }
+              if (!n) W.rows.push(xlRow(['No trades in this period.']));
+            } else {
+              const W = { name: xlSafeName(r.name, used), widths: XL_W_BASKET, rows: [] }; sheets.push(W);
+              const bs = s.baskets, sold = bs.filter(b => isSold(b)).length;
+              W.rows.push(xlRow([r.name, null, 'Total Investment', s.summary?.total_investment ?? r.capital, 'Free Cash', sub.free_cash || 0, 'Net Profit', r.realized, 'Profit Paid Out', sub.profit_paid_out || 0], [1, 3, 5, 7, 9]));
+              W.rows.push(xlRow([`${bs.length} basket(s) bought · ${sold} sold · ${Math.max(0, bs.length - 1)} rotation(s) · profit: ${XL_PROFIT_MODE[s.payout_type] || s.payout_type_label || '—'}`]));
+              if (!bs.length) W.rows.push(xlRow([]), xlRow(['No baskets in this period.']));
+              bs.forEach(b => {
+                const no = Math.max(0, (r.s.baskets || []).indexOf(b)), [hd, st] = XL_BASKET_FILL[no % 2], o = b.overview || {};
+                W.rows.push(xlRow([]));
+                W.rows.push(xlRow([`${b.basket || `Basket ${no + 1}`} · ${b.basket_id || ''} · ${b.status_label || ''}${no ? ` · rotation ${no}` : ''}`], true, hd, 16));
+                W.rows.push(xlRow(['Buy Date', 'Sell Date', 'Stocks', 'Units', 'Invested', 'Budget', 'Buy Amt', 'Buy Charges', 'Residual Cash', 'Sell Amt', 'Sell Charges', 'P&L', 'Net profit', 'Return %', 'Target'], true));
+                W.rows.push(xlRow([xlD(o.buy_date), xlD(o.sell_date), o.stocks, o.units, o.invested, o.budget, o.buy_amt, o.buy_charges, o.residual_cash, o.sell_amt, o.sell_charges,
+                  o.pandl, o.net_profit, o.return_pct, dash(o.target) ? null : Math.round(o.target * 100) / 100]));
+                W.rows.push(xlRow([]));
+                W.rows.push(xlRow(['Profit', b.payout?.note || (isSold(b) ? '—' : 'Paid out once every stock in the basket has sold')], [1]));
+                W.rows.push(xlRow([]));
+                W.rows.push(xlRow(['Stock Name', 'Buy Qty', 'Budget', 'Buy Date', 'Buy Price', 'Buy Amt', 'Buy Charges', 'Residual Cash', 'Sell Date', 'Sell Price', 'Sell Amt', 'Sell Charges', 'P&L', 'Net profit', 'Status', 'Role'], true));
+                (b.stocks || []).forEach(x => W.rows.push(xlRow([x.stock_name, x.buy_qty, x.budget, xlD(x.buy_date), x.buy_price, x.buy_amt, x.buy_charges, x.residual_cash,
+                  xlD(x.sell_date), x.sell_price, x.sell_amt, x.sell_charges, x.pandl, x.net_profit, x.status_label || x.status, x.role], null, st, 16)));
+                const t = b.stock_totals || {};
+                W.rows.push(xlRow(['Total', null, null, null, null, t.buy_amt, t.buy_charges, null, null, null, t.sell_amt, t.sell_charges, t.pandl, t.net_profit], [1, 6, 7, 11, 12, 13, 14]));
+              });
+            }
+          });
+          const file = `${(c.name || 'Client').replace(/[^\w]+/g, '_')}_report_${dpISO(R.from || new Date(DATA.as_of))}_to_${dpISO(R.to || new Date(DATA.as_of))}.xlsx`;
+          return { file, sheets };
         });
-      } else {
-        const trades = s.trades || [];
-        const keys = ['stock_name', 'status', 'replacement', 'units', 'buy_date', 'buy_qty', 'buy_price', 'buy_amt', 'sell_date', 'sell_qty', 'sell_price', 'sell_amt', 'pandl', 'total_charges', 'net_profit']
-          .filter(k => k !== 'replacement' || trades.some(t => t.replaces || (t.replacement && t.replacement.status !== 'not_applicable')));
-        body += replWaitingBox(trades);
-        body += `<h2>Trades <span class="sub2">(${trades.length})</span></h2>`;
-        body += trades.length ? table(pickCols(tradeCols, keys), trades, { rowAttrs: r => `class="${tradeRowClass(r)}"` }) : '<div class="empty">No trades in this period.</div>';
-      }
-      if (body.includes('row-')) body += TRADE_LEGEND;
-      if ((s.top_ups || []).length) body += `<h2>Top-ups</h2>${topUpsTable(s)}`;
-      if ((s.capital_history || []).length) body += `<h2>Money in &amp; out</h2>${moneyTable(s)}`;
-      const cards = s.trades ? individualCards(s, sub) : s.baskets ? basketCards(s, sub) : '';
-      return `<div class="pdf-sec-head"><h1>${esc(s.strategy)} ${bookBadge(s.status_label ? s : sub)}</h1><a class="pdf-top" href="#contents">↑ Contents</a></div>
-        <div class="sub">${sublineOf(s)}</div>
-        ${statusBanner(s)}${cards}${body}`;
+      } finally { HOLDINGS = keepH; }
     }
 
-    function pdfHtmlOld({ R, names, note, to }) {
-      const c = DATA.client || {};
-      const logo = document.querySelector('.app-logo svg')?.outerHTML || '';
-      const now = new Date();
-      const content = withRange(R, () => {
-        const all = subRows();
-        const rows = names.size ? all.filter(r => names.has(r.name)) : all;
-        const sum = k => rows.reduce((a, r) => a + (r[k] || 0), 0);
-        const brk = brokerageByStrategy(rows.map(r => r.s));
-        const brokerage = brk.reduce((a, b) => a + b.brokerage, 0), govt = brk.reduce((a, b) => a + b.govt, 0);
-        const realized = sum('realized'), unr = sum('unr'), gross = sum('gross');
-        const head = `<div class="pdf-mini">${logo}<b>RBH</b> · Portfolio statement · ${esc(c.name || '')} (${esc(codeOf(c))}) · ${esc(R.label)}</div>`;
-        const summary = `<div class="cards kpis">
-          ${kpi('Total capital', money(sum('capital')), miniSplit([{ value: sum('deployed'), color: 'var(--blue)', label: 'Deployed', text: shortInr(sum('deployed')) }, { value: sum('free'), color: '#cbd5e1', label: 'Free', text: shortInr(sum('free')) }]), `Money in ${rows.length} subscription${rows.length === 1 ? '' : 's'}`)}
-          ${kpi('Current value', money(sum('current')), '', `Stocks at ${esc(shortDate(DATA.as_of))} prices + free cash`)}
-          ${kpi('Total P&amp;L', signed(realized + unr), miniSplit([{ value: Math.abs(realized), color: realized < 0 ? 'var(--loss)' : 'var(--gain)', label: 'Realized', text: sgnR(realized) }, { value: Math.abs(unr), color: '#cbd5e1', label: 'Unrealized', text: sgnR(unr) }]), `Realized gross ${sgnR(gross)} − charges`)}
-          ${kpi('Profit paid out', money(sum('paid')), '', 'As per each payout type')}
-          ${kpi('Brokerage (incl. GST)', money(brokerage), '', `Govt & other charges ${rupees(govt)}`)}
-        </div>`;
-        const list = table([
-          ['Subscription', 'name', (v, r) => `<a href="#${esc(slug(v))}"><b>${esc(v)}</b></a><div class="sub2">${typeName(r.type)}${r.s.payout_type_label ? ' · ' + esc(r.s.payout_type_label) : ''}</div>`],
-          ['Status', 's', (v, r) => bookBadge(r.s.status_label ? r.s : r.sub)],
-          ['Capital', 'capital', v => rupees(v), true],
-          ['Current value', 'current', v => v ? rupees(v) : '—', true],
-          ['Realized P&amp;L', 'realized', (v, r) => `<span class="${cls(v)}">${sgnR(v)}</span>${r.gross ? `<div class="sub2">gross ${sgnR(r.gross)}</div>` : ''}`, true],
-          ['Unrealized', 'unr', v => `<span class="${cls(v)}">${sgnR(v)}</span>`, true],
-          ['Profit paid out', 'paid', v => v ? rupees(v) : '—', true],
-          ['Open positions', 'open', v => plain(v || 0), true],
-          ['', 'name', v => `<a class="pdf-go" href="#${esc(slug(v))}">View →</a>`],
-        ], rows, { footer: { __label: `Total · ${rows.length}`, capital: sum('capital'), current: sum('current'), realized, unr, paid: sum('paid'), open: sum('open'), gross } });
-        const first = `<section class="sheet">
-            <header class="lh"><div class="lh-brand">${logo}<div><b>RBH</b><small>Trading Platform</small></div></div>
-              <div class="lh-co"><b>${esc(COMPANY.name)}</b><br>${esc(COMPANY.address)}<br>${esc(COMPANY.contact)}<br><span>${esc(COMPANY.reg)}</span></div></header>
-            <div class="lh-bar"></div>
-            <div class="lh-title"><div><h1>Portfolio statement</h1><div class="sub2">Period: <b>${esc(R.label)}</b> · Figures as of ${esc(date(DATA.as_of))}</div></div>
-              <div class="lh-meta">Statement no. <b>${esc(codeOf(c))}-${now.toISOString().slice(0, 10).replace(/-/g, '')}</b><br>Generated on ${esc(date(now))}</div></div>
-            <h2>Summary</h2>${summary}
-            <h2 id="contents">Subscriptions <span class="sub2">· click a name to jump to its page</span></h2>${list}
-          </section>`;
-        const secs = rows.map((r, i) => `<section class="sheet" id="${esc(slug(r.name))}">${head}${pdfSectionOld(r.s)}${i === rows.length - 1 ? pdfEndOld() : ''}</section>`).join('');
-        return first + secs;
-      });
-      // Icons are drawn here, then the finished markup goes into the PDF document.
-      const tmp = document.createElement('div'); tmp.hidden = true; tmp.innerHTML = content; document.body.appendChild(tmp);
-      if (window.lucide) lucide.createIcons();
-      tmp.querySelectorAll('.banner').forEach(b => b.classList.add('open'));
-      tmp.querySelectorAll('[data-help]').forEach(e => e.removeAttribute('data-help'));
-      const out = tmp.innerHTML; tmp.remove();
-      const css = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n');
-      const foot = `${COMPANY.name} · Portfolio statement · ${c.name || ''} (${codeOf(c)}) · ${R.label}`.replace(/"/g, '');
-      return `<!DOCTYPE html><ht${""}ml><he${""}ad><meta charset="utf-8"><title>Portfolio statement - ${esc(codeOf(c))} - ${esc(R.label)}</title>
-        <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Roboto:wght@300..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-        <style>${css}
-        @page { size: A4 landscape; margin: 12mm 12mm 14mm;
-          @bottom-left { content: "${foot}"; font: 7.5pt Roboto, sans-serif; color: #94a3b8; }
-          @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7.5pt Roboto, sans-serif; color: #94a3b8; } }
-        html, body { overflow: auto !important; height: auto !important; background: #e5e7eb !important; }
-        body { margin: 0; padding: 16px 0; font-family: Roboto, system-ui, sans-serif; color: #111827; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        @media screen { body { zoom: var(--z, 1); } }
-        .sheet { width: 297mm; min-height: 210mm; box-sizing: border-box; padding: 12mm; margin: 0 auto 16px; background: #fff; box-shadow: 0 2px 12px rgba(15,23,42,.15); font-size: 11px; }
-        @media print { html, body { background: #fff !important; padding: 0; } .sheet { width: auto; min-height: 0; padding: 0; margin: 0; box-shadow: none; break-after: page; } .sheet:last-child { break-after: auto; } }
-        a { color: #4f46e5; text-decoration: none; }
-        h1 { font-size: 18px; margin: 0; display: flex; align-items: center; gap: 8px; } h2 { font-size: 13px; margin: 16px 0 8px; } h3 { font-size: 12.5px; margin: 14px 0 6px; display: flex; gap: 8px; align-items: center; }
-        .sub { color: #64748b; font-size: 11.5px; margin: 2px 0 10px; }
-        .lh { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
-        .lh-brand { display: flex; align-items: center; gap: 10px; } .lh-brand svg { width: 64px; height: 34px; }
-        .lh-brand b { display: block; font: 700 22px Archivo, sans-serif; color: #0f172a; letter-spacing: .02em; } .lh-brand small { display: block; font-size: 9px; letter-spacing: .18em; text-transform: uppercase; color: #64748b; }
-        .lh-co { text-align: right; font-size: 10px; line-height: 1.55; color: #475569; } .lh-co b { color: #0f172a; font-size: 11.5px; } .lh-co span { color: #94a3b8; }
-        .lh-bar { height: 4px; border-radius: 2px; margin: 10px 0 14px; background: linear-gradient(90deg, rgb(23,124,192), rgb(78,168,222), rgb(138,210,213)); }
-        .lh-title { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 12px; } .lh-title h1 { font: 700 22px Archivo, sans-serif; }
-        .lh-meta { text-align: right; font-size: 10.5px; color: #64748b; line-height: 1.6; }
-        .pdf-mini { display: flex; align-items: center; gap: 6px; font-size: 10px; color: #64748b; padding-bottom: 8px; margin-bottom: 12px; border-bottom: 2px solid #e0e7ff; } .pdf-mini svg { width: 30px; height: 16px; } .pdf-mini b { color: #0f172a; }
-        .pdf-sec-head { display: flex; justify-content: space-between; align-items: center; } .pdf-top { font-size: 10.5px; }
-        .pdf-rot { break-inside: avoid; } .pdf-go { font-size: 10.5px; font-weight: 600; white-space: nowrap; }
-        .pdf-end { margin-top: 18px; padding-top: 10px; border-top: 1px solid #e2e8f0; font-size: 9.5px; color: #64748b; line-height: 1.6; }
-        #dbody { overflow: visible; padding: 0; }
-        .table-wrap { overflow: visible !important; max-height: none !important; } table { font-size: 9px; width: 100% !important; min-width: 0 !important; table-layout: auto; } th { font-size: 8px; white-space: normal !important; } td, th { padding: 4px 4px !important; }
-        td { white-space: nowrap; } td .repl { white-space: normal; } td.num { font-size: 8.5px; }
-        .help, .bn-toggle { display: none !important; }
-        .card-note.clamp { display: block !important; -webkit-line-clamp: unset !important; overflow: visible !important; }
-        tr { break-inside: avoid; } thead { display: table-header-group; }
-        .cards.kpis { break-inside: avoid; } .banner { break-inside: avoid; }
-        </style></he${""}ad><bo${""}dy><div id="dbody">${out}</div></bo${""}dy></ht${""}ml>`;
+    const xlCol = i => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+    // How Excel shows a value in a General cell (dates as dd.mm.yyyy, like the report).
+    const xlShow = x => x.v === null ? '' : x.f === 'date' ? `${String(x.v.getUTCDate()).padStart(2, '0')}.${String(x.v.getUTCMonth() + 1).padStart(2, '0')}.${x.v.getUTCFullYear()}` : String(x.v);
+    // Preview: the workbook drawn as HTML, one sheet at a time, with sheet tabs like Excel.
+    function xlPreviewHtml(book) {
+      const sheet = (sh, si) => {
+        const n = Math.max(Object.keys(sh.widths).length, ...sh.rows.map(r => r.c.length));
+        const px = Array.from({ length: n }, (_, i) => Math.round((sh.widths[xlCol(i)] || 9) * 7.5));
+        const cols = px.map(w => `<col style="width:${w}px">`).join('');
+        const body = sh.rows.map((r, ri) => {
+          const cells = Array.from({ length: n }, (_, i) => {
+            const x = r.c[i] || { v: null, f: 'txt' }, bg = r.cellFill ? r.cellFill[i] : r.fill && i < r.fillTo ? r.fill : null;
+            return `<td class="${x.f === 'txt' ? '' : 'n'}${x.b ? ' b' : ''}"${bg ? ` style="background:#${bg}"` : ''}>${esc(xlShow(x))}</td>`;
+          }).join('');
+          return `<tr><th class="rn">${ri + 1}</th>${cells}</tr>`;
+        }).join('');
+        return `<div class="ws" data-ws="${si}"${si ? ' hidden' : ''}><table style="width:${38 + px.reduce((a, w) => a + w, 0)}px"><colgroup><col style="width:38px">${cols}</colgroup>
+          <thead><tr><th class="corner"></th>${Array.from({ length: n }, (_, i) => `<th>${xlCol(i)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
+      };
+      return `<!DOCTYPE html><ht${""}ml><he${""}ad><meta charset="utf-8"><title>${esc(book.file)}</title><style>
+        * { box-sizing: border-box; } html, body { margin: 0; height: 100%; }
+        body { display: flex; flex-direction: column; font: 13px/1.3 Calibri, Carlito, 'Segoe UI', Arial, sans-serif; color: #000; background: #fff; }
+        .bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #107c41; color: #fff; font-weight: 600; }
+        .bar small { font-weight: 400; opacity: .85; }
+        .grid { flex: 1; overflow: auto; }
+        table { border-collapse: collapse; table-layout: fixed; }
+        th, td { border: 1px solid #e1e1e1; padding: 1px 4px; height: 20px; white-space: nowrap; overflow: visible; }
+        td.n { text-align: right; } td.b { font-weight: 700; }
+        thead th { position: sticky; top: 0; background: #f3f3f3; color: #555; font-weight: 400; font-size: 11.5px; text-align: center; z-index: 1; }
+        th.rn { background: #f3f3f3; color: #555; font-weight: 400; font-size: 11.5px; text-align: center; position: sticky; left: 0; z-index: 1; }
+        th.corner { position: sticky; left: 0; z-index: 2; }
+        .tabs { display: flex; gap: 2px; padding: 0 8px; background: #f3f3f3; border-top: 1px solid #ccc; overflow-x: auto; flex: none; }
+        .tabs button { border: 0; background: none; padding: 7px 14px; font: inherit; font-size: 12.5px; color: #444; cursor: pointer; white-space: nowrap; border-bottom: 3px solid transparent; }
+        .tabs button.on { background: #fff; color: #107c41; font-weight: 700; border-bottom-color: #107c41; }
+        </style></he${""}ad><bo${""}dy>
+        <div class="bar">${esc(book.file)} <small>· ${book.sheets.length} sheets · preview of the Excel file</small></div>
+        <div class="grid">${book.sheets.map(sheet).join('')}</div>
+        <div class="tabs">${book.sheets.map((s, i) => `<button type="button" data-tab="${i}" class="${i ? '' : 'on'}">${esc(s.name)}</button>`).join('')}</div>
+        <scr${""}ipt>document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return;
+          document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+          document.querySelectorAll('.ws').forEach(x => { x.hidden = x.dataset.ws !== b.dataset.tab; }); document.querySelector('.grid').scrollTo(0, 0); });</scr${""}ipt>
+        </bo${""}dy></ht${""}ml>`;
     }
-    function pdfEndOld() {
-      return `<div class="pdf-end"><b>Notes</b><br>
-        • Current value and unrealized P&amp;L use prices at ${esc(date(DATA.as_of))}. Realized P&amp;L is after brokerage and government charges; gross is before charges.<br>
-        • Profit paid out follows the payout type of each subscription (bank, mutual fund or stock). Closing payouts follow the same payout type.<br>
-        • This is a computer-generated statement and does not need a signature. Please write to us within 30 days if anything looks wrong.<br>
-        ${esc(COMPANY.name)} · ${esc(COMPANY.contact)}</div>`;
+
+    // Download: the same workbook written as a real .xlsx with ExcelJS (loaded the first time it is needed).
+    let XL_LIB = null;
+    const xlLib = () => XL_LIB || (XL_LIB = new Promise((ok, fail) => {
+      if (window.ExcelJS) return ok(window.ExcelJS);
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+      s.onload = () => ok(window.ExcelJS); s.onerror = () => { XL_LIB = null; fail(new Error('Could not load the Excel library')); };
+      document.head.appendChild(s);
+    }));
+    async function xlDownload(book) {
+      const ExcelJS = await xlLib();
+      const wb = new ExcelJS.Workbook();
+      wb.creator = COMPANY.name; wb.created = new Date();
+      const fill = hex => ({ type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF' + hex } });
+      book.sheets.forEach(sh => {
+        const ws = wb.addWorksheet(sh.name);
+        Object.entries(sh.widths).forEach(([k, w]) => { ws.getColumn(k).width = w; });
+        sh.rows.forEach(r => {
+          const row = ws.addRow(r.c.map(x => x.v));
+          r.c.forEach((x, i) => {
+            const cl = row.getCell(i + 1);
+            if (x.b) cl.font = { bold: true };
+            if (x.f === 'date' && x.v) cl.numFmt = 'dd\\.mm\\.yyyy';
+          });
+          const to = r.cellFill ? r.cellFill.length : r.fill ? r.fillTo : 0;
+          for (let i = 0; i < to; i++) { const bg = r.cellFill ? r.cellFill[i] : r.fill; if (bg) row.getCell(i + 1).fill = fill(bg); }
+        });
+      });
+      const buf = await wb.xlsx.writeBuffer();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      a.download = book.file; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     }
 
     // ----- modal -----
@@ -3246,45 +3269,49 @@
       SRM.querySelector('.sr-modal').classList.add('wide'); srStep('preview');
       srRender();
     }
-    // Builds the PDF in the format chosen by the "Old format" switch and shows it in the preview.
+    // Builds the statement in the format chosen by the "Excel" switch (PDF when off) and shows it in the preview.
     function srRender() {
-      const old = document.getElementById('sr-old').checked;
-      if (old) {   // the old builder reads HOLDINGS, so give it today's holdings for every subscription
-        const keep = HOLDINGS; HOLDINGS = TRADES.filter(x => x.open); HOLDINGS.forEach(applyPrice);
-        try { SR.html = pdfHtmlOld({ R: SR.R, names: SR.names }); } finally { HOLDINGS = keep; }
-      } else SR.html = pdfHtml({ R: SR.R, names: SR.names });
+      const xl = document.getElementById('sr-xl').checked;
+      SR.format = xl ? 'excel' : 'pdf';
+      document.getElementById('sr-dl-text').textContent = xl ? 'Download Excel' : 'Download PDF';
+      SR.book = xl ? xlBook({ R: SR.R, names: SR.names }) : null;
+      SR.html = xl ? xlPreviewHtml(SR.book) : pdfHtml({ R: SR.R, names: SR.names });
       const f = document.getElementById('sr-frame');
       f.onload = () => {
-        const d = f.contentDocument, mm = 96 / 25.4;
-        if (old) {
-          const pageH = (210 - 26) * mm;
-          SR.pages = [...d.querySelectorAll('.sheet')].reduce((a, sh) => a + Math.max(1, Math.ceil((sh.scrollHeight - 24 * mm) / pageH)), 0);
-          d.documentElement.style.setProperty('--z', String(Math.min(1, (f.clientWidth - 40) / (297 * mm))));
-        } else {
+        const d = f.contentDocument, mm = 96 / 25.4, n = SR.names.size || SUBS.length;
+        let what;
+        if (xl) what = `<span>Excel · <b>${SR.book.sheets.length}</b> sheets</span>`;
+        else {
           const pageH = (297 - 30) * mm;
           const parts = [...d.querySelectorAll('.sub-sec, .notes')], first = parts[0] ? parts[0].offsetTop - d.querySelector('.doc').offsetTop : d.body.scrollHeight;
           SR.pages = Math.max(1, Math.ceil(first / pageH)) + parts.reduce((a, x) => a + Math.max(1, Math.ceil((x.scrollHeight - 18 * mm) / pageH)), 0);
           d.documentElement.style.setProperty('--z', String(Math.min(1, (f.clientWidth - 40) / (210 * mm))));
+          what = `<span>A4 · about <b>${SR.pages}</b> pages</span>`;
         }
-        const n = SR.names.size || SUBS.length;
-        document.getElementById('sr-info').innerHTML = `<span>A4 · about <b>${SR.pages}</b> pages</span><span>Period <b>${esc(SR.R.label)}</b></span><span><b>${n}</b> subscription${n === 1 ? '' : 's'}</span><span>To <b>${esc(SR.to)}</b></span>`;
+        document.getElementById('sr-info').innerHTML = `${what}<span>Period <b>${esc(SR.R.label)}</b></span><span><b>${n}</b> subscription${n === 1 ? '' : 's'}</span><span>To <b>${esc(SR.to)}</b></span>`;
       };
       f.srcdoc = SR.html;
     }
-    document.getElementById('sr-old').addEventListener('change', () => { if (SR.R) srRender(); });
+    document.getElementById('sr-xl').addEventListener('change', () => { if (SR.R) srRender(); });
     SRM.addEventListener('click', e => {
       if (e.target === SRM) { SRM.hidden = true; return; }
       const a = e.target.closest('[data-sr]')?.dataset.sr;
       if (a === 'close') SRM.hidden = true;
       else if (a === 'preview') srPreview();
       else if (a === 'edit') { SRM.querySelector('.sr-modal').classList.remove('wide'); srStep('form'); }
-      else if (a === 'download') { const w = document.getElementById('sr-frame').contentWindow; w.focus(); w.print(); }
+      else if (a === 'download') {
+        if (SR.format === 'excel') {
+          const b = e.target.closest('[data-sr]'), t = document.getElementById('sr-dl-text'); b.disabled = true; t.textContent = 'Preparing…';
+          xlDownload(SR.book).catch(err => alert(err.message)).finally(() => { b.disabled = false; t.textContent = 'Download Excel'; });
+        } else { const w = document.getElementById('sr-frame').contentWindow; w.focus(); w.print(); }
+      }
       else if (a === 'send') {
         const b = e.target.closest('[data-sr]'); b.disabled = true; b.lastChild.textContent = 'Sending…';
         setTimeout(() => {   // demo: the real app sends the PDF from the backend
           b.disabled = false; b.lastChild.textContent = 'Send to client';
           const n = SR.names.size || SUBS.length, copy = document.getElementById('sr-copy').checked;
-          document.getElementById('sr-done-text').innerHTML = `Portfolio statement (${esc(SR.R.label)}, ${n} subscription${n === 1 ? '' : 's'}, about ${SR.pages} pages) sent to <b>${esc(SR.to)}</b>${copy ? ', with a copy to you' : ''}.`;
+          const what = SR.format === 'excel' ? `Excel file ${esc(SR.book.file)}, ${SR.book.sheets.length} sheets` : `PDF, about ${SR.pages} pages`;
+          document.getElementById('sr-done-text').innerHTML = `Portfolio statement (${esc(SR.R.label)}, ${n} subscription${n === 1 ? '' : 's'}, ${what}) sent to <b>${esc(SR.to)}</b>${copy ? ', with a copy to you' : ''}.`;
           SRM.querySelector('.sr-modal').classList.remove('wide'); srStep('done');
         }, 900);
       }
@@ -3323,7 +3350,6 @@
     document.getElementById('sp-search').addEventListener('keydown', e => { if (e.key === 'Enter') document.querySelector('#sp-tree .sp-item')?.click(); if (e.key === 'ArrowDown') { e.preventDefault(); document.querySelector('#sp-tree .sp-item')?.focus(); } });
     document.getElementById('sp-tree').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { closePicker(); location.hash = b.dataset.go; } });
     document.addEventListener('click', e => { if (pickerOpen() && !e.target.closest('#sub-picker')) closePicker(); });
-    document.getElementById('act-list').addEventListener('click', e => { const li = e.target.closest('[data-go]'); if (li) location.hash = li.dataset.go; });
     document.addEventListener('keydown', e => {
       if (e.key !== 'Escape') return;
       if (pickerOpen()) { closePicker(); document.getElementById('sp-btn').focus(); return; }
