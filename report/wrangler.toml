@@ -1,6 +1,0 @@
-# Cloudflare Worker that gives the report its live prices (Google Finance).
-# Deploy from this folder:  npx wrangler login   then   npx wrangler deploy
-name = "rbh-ltp"
-main = "ltp-worker.js"
-compatibility_date = "2026-12-01"
-workers_dev = true

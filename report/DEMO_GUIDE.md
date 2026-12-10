@@ -51,7 +51,7 @@ How it can be stopped:
 ---
 
 ## 3b. Client 2: simple data (easier to learn from)
-Click the **Client 2** badge next to the *Report* title (or open `index.html?client=2`). **Client 1** (the default) has every case. Made by `node make_simple.js` → `json_simple.js`.
+Click the **Client 2** badge next to the *Report* title (or open `index.html?client=2`). **Client 1** has every case. Data: `json_simple.js`.
 
 Total capital **₹30,000**.
 
