@@ -68,6 +68,7 @@ Total capital **₹30,000**.
 The badges with a green dot, **Arvind Kale** and **Milind Pendse**, show real client data (`json_arvind.js`, `json_milind.js`; `?client=arvind`, `?client=milind`).
 - Prices (LTP) are live from Google Finance (NSE) via the Cloudflare Worker, refreshed every 15 seconds; the pill at the top shows the time of the last update. Google Finance can be up to 15 minutes delayed.
 - Basket stocks have only total charges (brokerage and govt together), so basket brokerage shows "not in data".
+- Data comes from the client sheets PRB4049 (Arvind) and PRB9529 (Milind). Regenerate from `report/` with `python3 make_real.py PRB4049.xlsx PRB9529.xlsx`: it reads `export_<client>.json` (the backend export) and writes `json_<client>.js` with the same fields.
 
 ## 4. Demo click-path (about 5 min)
 
