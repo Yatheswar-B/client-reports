@@ -317,6 +317,7 @@
             <div class="row2">
               <label class="search"><i data-lucide="search" class="ic"></i><input type="search" id="q" placeholder="Search a stock, amount, reason…" aria-label="Search activity"></label>
               <select id="sub" aria-label="Subscription"></select>
+              <select id="atype" aria-label="Activity type" data-help="Show only one type of activity, for example every unsubscription"></select>
               <label class="range" data-help="Show only activity between these dates"><i data-lucide="calendar" class="ic"></i><select id="range" aria-label="Dates">
                 <option value="all">All dates</option><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="custom">Custom range…</option></select></label>
               <span class="dates" id="dates" hidden><input type="date" id="from" aria-label="From date"><span>to</span><input type="date" id="to" aria-label="To date"></span>
@@ -351,7 +352,7 @@
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const icon = (n, cls = 'ic') => `<i data-lucide="${n}" class="${cls}"></i>`;
-  const inrShort = v => { const a = Math.abs(v); return '₹' + (a >= 1e7 ? (a / 1e7).toFixed(2) + ' Cr' : a >= 1e5 ? (a / 1e5).toFixed(2) + ' L' : a.toLocaleString('en-IN', { maximumFractionDigits: 0 })); };
+  const inrShort = v => '₹' + Math.abs(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });   // exact to the paisa, no L / Cr shortening
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const acts = n => `${n} ${n === 1 ? 'activity' : 'activities'}`;
   function dayText(key) {
@@ -368,7 +369,7 @@
   let D = null;
   const EV = new Map(), SUB = new Map(), PPL = new Map(), CAT = new Map();
   let ACT = {};
-  const F = { cat: 'all', sub: 'all', by: 'all', q: '', from: '', to: '' };
+  const F = { cat: 'all', act: 'all', sub: 'all', by: 'all', q: '', from: '', to: '' };
   let SEL = null, VISIBLE = [];
 
   const catOf = e => CAT.get(e.category) || { label: e.category, color: '#64748b', icon: 'circle' };
@@ -406,7 +407,7 @@
 
   // ---------- filters ----------
   const inRange = e => (!F.from || e.date >= F.from) && (!F.to || e.date <= F.to);
-  const matches = e => inRange(e) && (F.cat === 'all' || e.category === F.cat)
+  const matches = e => inRange(e) && (F.cat === 'all' || e.category === F.cat) && (F.act === 'all' || e.action === F.act)
     && (F.sub === 'all' || (F.sub === 'none' ? !(e.subscription_id || e.subscription_hint) : (e.subscription_id || e.subscription_hint) === F.sub))
     && (F.by === 'all' || e.by === (F.by === 'system' ? 'system' : 'person'))
     && (!F.q || [e.title, e.headline, e.reason, e.system_text, e.amount?.text, subOf(e)?.name, ...(e.facts || []).map(f => f.text), ...(e.changes || []).flatMap(c => [c.label, c.before_text, c.after_text])]
@@ -418,6 +419,19 @@
     document.getElementById('cats').innerHTML =
       `<button class="cat" type="button" data-cat="all" aria-pressed="${F.cat === 'all'}">All <span class="n">${inDates.length}</span></button>` +
       D.categories.map(c => { const n = count[c.key] || 0; return `<button class="cat ${n ? '' : 'zero'}" type="button" data-cat="${esc(c.key)}" aria-pressed="${F.cat === c.key}" style="--c:${c.color}" data-help="${esc(c.meaning)}${n ? '' : ' None in these dates.'}"><span class="dot"></span>${esc(c.label)} <span class="n">${n}</span></button>`; }).join('');
+  }
+  // Activity type dropdown: every type in the data (within the dates and the category picked), grouped by category, with counts.
+  function renderActSelect() {
+    const sel = document.getElementById('atype'), count = {};
+    D.events.filter(e => inRange(e) && (F.cat === 'all' || e.category === F.cat)).forEach(e => count[e.action] = (count[e.action] || 0) + 1);
+    const types = [...new Set(D.events.map(e => e.action))];
+    if (F.act !== 'all' && !types.some(a => a === F.act && (F.cat === 'all' || D.events.some(e => e.action === a && e.category === F.cat)))) F.act = 'all';
+    sel.innerHTML = '<option value="all">All activity types</option>' + D.categories.filter(c => F.cat === 'all' || c.key === F.cat).map(c => {
+      const list = types.filter(a => D.events.some(e => e.action === a && e.category === c.key))
+        .sort((a, b) => (D.actions[a]?.label || a).localeCompare(D.actions[b]?.label || b));
+      return list.length ? `<optgroup label="${esc(c.label)}">${list.map(a => `<option value="${esc(a)}">${esc(D.actions[a]?.label || a)} (${count[a] || 0})</option>`).join('')}</optgroup>` : '';
+    }).join('');
+    sel.value = F.act;
   }
   function renderSubSelect() {
     const sel = document.getElementById('sub');
@@ -449,7 +463,7 @@
       days.get(m.date).push([m, evs]);
       VISIBLE.push(...evs.map(e => e.id));
     });
-    const filtered = F.cat !== 'all' || F.sub !== 'all' || F.by !== 'all' || F.q || F.from || F.to;
+    const filtered = F.cat !== 'all' || F.act !== 'all' || F.sub !== 'all' || F.by !== 'all' || F.q || F.from || F.to;
     document.getElementById('count').innerHTML = filtered ? `${acts(VISIBLE.length)} shown · <button class="linkish" type="button" id="clear">Clear filters</button>` : acts(VISIBLE.length);
 
     document.getElementById('feed').innerHTML = VISIBLE.length ? [...days].map(([day, list]) => {
@@ -512,7 +526,7 @@
   }
 
 
-  function renderAll() { renderCats(); renderJourney(); renderFeed(); }
+  function renderAll() { renderCats(); renderActSelect(); renderJourney(); renderFeed(); }
   function refreshIcons() { if (window.lucide) lucide.createIcons(); }
   function pick(id, scroll) {
     SEL = id; markSel(); renderDetail();
@@ -525,16 +539,17 @@
     const cat = t.closest('[data-cat]'); if (cat) { F.cat = cat.dataset.cat; renderAll(); return; }
     const by = t.closest('[data-by]'); if (by) { F.by = by.dataset.by; document.querySelectorAll('[data-by]').forEach(b => b.setAttribute('aria-pressed', b === by)); renderFeed(); return; }
     if (t.closest('#clear')) {
-      Object.assign(F, { cat: 'all', sub: 'all', by: 'all', q: '' }); setRange('all'); renderStats();
+      Object.assign(F, { cat: 'all', act: 'all', sub: 'all', by: 'all', q: '' }); setRange('all'); renderStats();
       document.getElementById('q').value = ''; document.getElementById('sub').value = 'all';
       document.querySelectorAll('[data-by]').forEach(b => b.setAttribute('aria-pressed', b.dataset.by === 'all')); renderAll(); return;
     }
     const e = t.closest('[data-ev]'); if (e) { pick(e.dataset.ev); return; }
-    const pk = t.closest('[data-pick]'); if (pk) { if (!VISIBLE.includes(pk.dataset.pick)) { Object.assign(F, { cat: 'all', by: 'all', q: '' }); setRange('all'); renderStats(); document.getElementById('q').value = ''; document.querySelectorAll('[data-by]').forEach(b => b.setAttribute('aria-pressed', b.dataset.by === 'all')); renderAll(); } pick(pk.dataset.pick, true); return; }
+    const pk = t.closest('[data-pick]'); if (pk) { if (!VISIBLE.includes(pk.dataset.pick)) { Object.assign(F, { cat: 'all', act: 'all', by: 'all', q: '' }); setRange('all'); renderStats(); document.getElementById('q').value = ''; document.querySelectorAll('[data-by]').forEach(b => b.setAttribute('aria-pressed', b.dataset.by === 'all')); renderAll(); } pick(pk.dataset.pick, true); return; }
     const cp = t.closest('[data-copy]'); if (cp) { navigator.clipboard?.writeText(cp.dataset.copy); cp.innerHTML = icon('check') + 'Copied'; refreshIcons(); return; }
   });
   document.getElementById('q').addEventListener('input', e => { F.q = e.target.value.trim().toLowerCase(); renderFeed(); });
   document.getElementById('sub').addEventListener('change', e => { F.sub = e.target.value; renderJourney(); renderFeed(); });
+  document.getElementById('atype').addEventListener('change', e => { F.act = e.target.value; renderFeed(); });
   // Date range: presets, or Custom with from/to.
   function setRange(v) {
     const today = new Date(), back = n => { const d = new Date(today); d.setDate(d.getDate() - n); return isoDay(d); };
@@ -549,7 +564,7 @@
       [F.from, F.to] = { all: ['', ''], today: [back(0), back(0)], yesterday: [back(1), back(1)], 7: [back(6), back(0)], 30: [back(29), back(0)] }[v];
     }
   }
-  const onRange = v => { setRange(v); renderStats(); renderCats(); renderFeed(); };
+  const onRange = v => { setRange(v); renderStats(); renderCats(); renderActSelect(); renderFeed(); };
   document.getElementById('range').addEventListener('change', e => onRange(e.target.value));
   ['from', 'to'].forEach(id => document.getElementById(id).addEventListener('change', () => onRange('custom')));
   document.getElementById('to').max = document.getElementById('from').max = isoDay(new Date());

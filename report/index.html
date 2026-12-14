@@ -151,7 +151,7 @@
     .sl-value { font-size: 21px; font-weight: 700; margin: 3px 0 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .sl-sub { font-size: 12px; color: var(--muted); line-height: 1.35; }
     /* ---- Overview: summary cards with a small graph ---- */
-    .sum-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .sum-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
     .sum-card { border: 1px solid #e6e8ef; border-radius: 12px; padding: 12px 14px 10px; background: #fff; min-width: 0; display: flex; flex-direction: column; transition: box-shadow .15s, border-color .15s; }
     .sum-card:hover { border-color: #c7c2fb; box-shadow: 0 2px 10px rgba(79,70,229,.08); }
     .sum-card .sl-value { margin: 4px 0 0; }
@@ -832,16 +832,15 @@
 
     // ---------- formatting ----------
     const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 });
-    const inrCompact = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', notation: 'compact', maximumFractionDigits: 1 });
     const num = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 });
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const dash = v => v === null || v === undefined || v === '';
     const money = v => dash(v) ? '—' : inr.format(v);
-    const rupees = v => dash(v) ? '—' : inr.format(Math.round(v)).replace(/\.00$/, '');   // whole rupees, e.g. ₹16,13,703
+    const rupees = v => dash(v) ? '—' : inr.format(v);   // exact to the paisa, e.g. ₹16,13,703.42 (no rounding: every paisa matters)
     const plain = v => dash(v) ? '—' : num.format(v);
     const sign = v => v > 0 ? '+' : v < 0 ? '−' : '';
     const signedMoney = v => dash(v) ? '—' : sign(v) + inr.format(Math.abs(v));
-    const short = v => sign(v) + inrCompact.format(Math.abs(v));
+    const short = v => sign(v) + inr.format(Math.abs(v));
     const cls = v => v > 0 ? 'pos' : v < 0 ? 'neg' : '';
     const signed = v => dash(v) ? '—' : `<span class="${cls(v)}">${signedMoney(v)}</span>`;
     const pct = v => dash(v) ? '—' : `<span class="${cls(v)}">${sign(v)}${num.format(Math.abs(v))}%</span>`;
@@ -926,7 +925,7 @@
     // KPI card: label, big value, a small graph, then a short note.
     const plainText = h => String(h || '').replace(/<br\s*\/?>/g, ' · ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
     const kpi = (label, value, graph, note, id = '', explain = '') => `<div class="card kpi ${explain ? 'has-explain' : ''}" ${id ? `id="${id}"` : ''} ${explain ? `data-help="${esc(explain)}"` : ''}>
-      <div class="label">${label}</div><div class="value">${String(value).replace(/₹([\d,]+)\.(\d{2})/g, (m, a, b) => rupees(Math.round(+a.replace(/,/g, '') + b / 100)))}</div>
+      <div class="label">${label}</div><div class="value">${String(value)}</div>
       ${(() => {
         const parts = note ? String(note).replace(/<br\s*\/?>/g, ' · ').split(' · ').filter(x => plainText(x)) : [];
         const more = parts.length > 1 || plainText(note).length > 42;
@@ -1739,7 +1738,7 @@
 
     const inflows = s => (s.capital_history || []).filter(h => h.amount > 0).reduce((a, h) => a + h.amount, 0);
     const sgnShort = v => `<span class="${cls(v)}">${sign(v)}${shortInr(v)}</span>`;
-    const shortInr = v => '₹' + (Math.abs(v) >= 1e5 ? num.format(Math.round(Math.abs(v) / 1e3) / 100) + 'L' : Math.abs(v) >= 1e3 ? num.format(Math.round(Math.abs(v) / 100) / 10) + 'k' : num.format(Math.abs(v)));
+    const shortInr = v => inr.format(Math.abs(v));   // exact amount, no lakh / k shortening
 
     // What happens next for a subscription, in a few words (empty when nothing is pending).
     function nextNote(s, sub) {
@@ -1809,7 +1808,7 @@
       return rows;
     }
 
-    const pnlCell = (r, maxAbs) => `<span class="${cls(r.pnl)}">${signedMoney(Math.round(r.pnl)).replace(/\.00$/, '')}</span>
+    const pnlCell = (r, maxAbs) => `<span class="${cls(r.pnl)}">${signedMoney(r.pnl)}</span>
       <div class="sub2"><span class="${cls(r.ret)}">${sign(r.ret)}${num.format(Math.abs(Math.round(r.ret * 100) / 100))}%</span>
       <span class="pbar ${r.pnl < 0 ? 'neg' : ''}"><i style="width:${Math.abs(r.pnl) / maxAbs * 100}%"></i></span></div>`;
     const SUB_COLS = [
@@ -1835,7 +1834,7 @@
           <td class="num">${r.deployed ? rupees(r.deployed) : '<span class="sub2">—</span>'}</td>
           <td class="num">${r.free ? rupees(r.free) : '<span class="sub2">—</span>'}</td>
           <td class="num" data-live="current">${r.current ? rupees(r.current) : '—'}</td>
-          <td class="num"><span class="${cls(r.realized)}">${r.realized ? signedMoney(Math.round(r.realized)).replace(/\.00$/, '') : '₹0'}</span>${r.gross ? `<div class="sub2" data-help="Gross profit: sell value − buy value, before charges. Realized P&amp;L above is after charges.">gross <span class="${cls(r.gross)}">${sgnR(r.gross)}</span></div>` : ''}</td>
+          <td class="num"><span class="${cls(r.realized)}">${r.realized ? signedMoney(r.realized) : '₹0'}</span>${r.gross ? `<div class="sub2" data-help="Gross profit: sell value − buy value, before charges. Realized P&amp;L above is after charges.">gross <span class="${cls(r.gross)}">${sgnR(r.gross)}</span></div>` : ''}</td>
           <td class="num" data-live="pnl">${pnlCell(r, maxAbs)}</td>
           <td class="num">${r.paid ? rupees(r.paid) : '<span class="sub2">—</span>'}</td>
           <td class="num">${r.open || '<span class="sub2">0</span>'}${u ? `<div class="sub2" data-help="${plain(u.held)} of ${plain(u.total)} units hold a stock">${plain(u.held)}/${plain(u.total)} units</div>` : ''}</td>
@@ -1843,23 +1842,18 @@
       }).join('');
       const K = ['capital', 'deployed', 'free', 'current', 'realized', 'gross', 'pnl', 'paid', 'open'];
       const tot = Object.fromEntries(K.map(k => [k, rows.reduce((a, r) => a + (r[k] || 0), 0)]));
-      const sgn = v => `<span class="${cls(v)}">${signedMoney(Math.round(v)).replace(/\.00$/, '')}</span>`;
+      const sgn = v => `<span class="${cls(v)}">${signedMoney(v)}</span>`;
       return `<table id="subs-table"><thead><tr>${th}</tr></thead><tbody>${body || `<tr><td colspan="10" class="empty">No subscriptions match.</td></tr>`}</tbody>
         <tfoot><tr><td>Total · ${rows.length}</td><td></td><td class="num">${rupees(tot.capital)}</td><td class="num">${rupees(tot.deployed)}</td><td class="num">${rupees(tot.free)}</td>
         <td class="num" data-live="cur-tot">${rupees(tot.current)}</td><td class="num">${sgn(tot.realized)}<div class="sub2">gross ${sgnR(tot.gross)}</div></td>
         <td class="num" data-live="pnl-tot">${sgn(tot.pnl)}</td><td class="num">${rupees(tot.paid)}</td><td class="num">${tot.open}</td></tr></tfoot></table>`;
     }
 
-    // Top line: the five numbers a client asks for first, each a card with a small graph.
+    // Top line: the four numbers a client asks for first, each a card with a small graph.
     function summaryLine() {
       const o = DATA.totals?.overall || DATA.totals || {};
       const rows = subRows();
       const unr = rows.reduce((a, r) => a + r.unr, 0), realized = rows.reduce((a, r) => a + r.realized, 0);
-      const pnl = realized + unr;
-      const brk = brokerageByStrategy(STRATEGIES);
-      const brkOf = k => brk.filter(b => b.type === k).reduce((a, b) => a + b.brokerage, 0);
-      const brkTot = brkOf('individual') + brkOf('basket');
-      const brkMissing = brk.filter(b => b.rows && !b.available).map(b => b.strategy);
       const curOf = k => rows.filter(r => r.type === k).reduce((a, r) => a + r.current, 0);
       const series = profitSeries(TRADES.filter(t => !rangeOn() || inRange(t.sell_date)));
       const pts = [{ v: 0 }, ...series.map(p => ({ v: p.pnl }))];
@@ -1874,15 +1868,12 @@
           miniSplit([{ value: o.deployed_cash || 0, color: '#4f46e5', label: 'Deployed', text: shortInr(o.deployed_cash || 0) },
                      { value: o.free_cash || 0, color: '#cbd5e1', label: 'Free', text: shortInr(o.free_cash || 0) }]))}
         ${item(`Current value${help(HELP.current)}`, rupees(cur), `${plain(HOLDINGS.length)} open positions · live`, valueSpark(VALUE_HIST), 'sl-cur')}
-        ${item(`Total P&amp;L${help('Realized (sold) + unrealized (still held, at today’s price). The line shows realized P&L adding up over time — hover it.')}`,
-          `<span class="${cls(pnl)}">${signedMoney(Math.round(pnl)).replace(/\.00$/, '')}</span>`,
-          `Realized ${sgnShort(realized)} · Unrealized ${sgnShort(unr)}`, pnlSpark(pts, 'sum-pnl'), 'sl-pnl')}
+        ${item(`Booked P&amp;L${help('Profit or loss on stocks already sold, after brokerage and government charges. Stocks still held are not counted. The line shows it adding up over time — hover it.')}`,
+          `<span class="${cls(realized)}">${signedMoney(realized)}</span>`,
+          'On stocks already sold', pnlSpark(pts, 'sum-pnl'), 'sl-pnl')}
         ${item(`Profit paid out${help(HELP.payout)}`, rupees(paid), due ? `${shortInr(due)} closing payout to pay` : 'Nothing pending',
           miniSplit([{ value: paid, color: 'var(--gain)', label: 'Paid', text: shortInr(paid) },
                      { value: due, color: '#f59e0b', label: 'To pay', text: shortInr(due) }]))}
-        ${item(`Brokerage earned${help('Brokerage incl. GST on every buy and sell. Hover the bar to see it per subscription.' + (brkMissing.length ? ` Not in the data for: ${brkMissing.join(', ')} (only total charges, brokerage + govt together).` : ''))}`, rupees(brkTot), brkMissing.length ? `Incl. GST · ${brkMissing.length === brk.filter(b => b.rows).length ? 'not in data (charges only)' : 'baskets not in data'}` : 'Incl. GST · all subscriptions',
-          miniSplit([{ value: brkOf('individual'), color: 'var(--ind)', label: 'Individual', text: shortInr(brkOf('individual')) },
-                     { value: brkOf('basket'), color: 'var(--bsk)', label: 'Basket', text: brk.some(b => b.type === 'basket' && b.rows && !b.available) ? '—' : shortInr(brkOf('basket')) }]), 'sl-brk')}
       </div>`;
     }
     // Hover lists for the summary graphs.
@@ -1891,9 +1882,6 @@
       const series = profitSeries(TRADES.filter(t => !rangeOn() || inRange(t.sell_date)));
       if (g && series.length) { g.tabIndex = 0; bindTip(g, () => `<div class="t-lbl">Realized P&amp;L adding up</div>` +
         series.slice(-12).map(p => tipRow(day(p.time), `<span class="${tipCls(p.pnl)}">${signedMoney(p.pnl)}</span> <small class="${tipCls(p.realized)}">(${signedMoney(p.realized)} that day)</small>`)).join('')); }
-      const b = document.getElementById('sl-brk-graph');
-      if (b) { b.tabIndex = 0; bindTip(b, () => `<div class="t-lbl">Brokerage by subscription (incl. GST)</div>` +
-        brokerageByStrategy(STRATEGIES).filter(x => x.brokerage).sort((a, c) => c.brokerage - a.brokerage).map(x => tipRow(esc(x.strategy), rupees(x.brokerage))).join('')); }
       const c = document.getElementById('sl-cur-graph');
       if (c) { c.tabIndex = 0; bindTip(c, () => `<div class="t-lbl">Current value · live this session</div>` +
         tipRow('Now', rupees(VALUE_HIST.at(-1))) + tipRow('Low', rupees(Math.min(...VALUE_HIST))) + tipRow('High', rupees(Math.max(...VALUE_HIST)))); }
@@ -1955,19 +1943,14 @@
       cur.textContent = rupees(cv);
       VALUE_HIST.push(cv); if (VALUE_HIST.length > 60) VALUE_HIST.shift();
       const cg = document.getElementById('sl-cur-graph'); if (cg) cg.innerHTML = valueSpark(VALUE_HIST);
-      const rows = subRows();
-      const unr = rows.reduce((a, r) => a + r.unr, 0), realized = rows.reduce((a, r) => a + r.realized, 0);
-      const pnl = document.getElementById('sl-pnl');
-      if (pnl) pnl.innerHTML = `<span class="${cls(realized + unr)}">${signedMoney(Math.round(realized + unr)).replace(/\.00$/, '')}</span>`;
-      const pnlSub = document.getElementById('sl-pnl-sub');
-      if (pnlSub) pnlSub.innerHTML = `Realized ${sgnShort(realized)} · Unrealized ${sgnShort(unr)}`;
+      const rows = subRows();   // the Booked P&L card does not move with prices
       const tbl = document.getElementById('subs-table');
       if (tbl) {
         const byName = new Map(rows.map(r => [slug(r.name), r]));
         const maxAbs = Math.max(1, ...rows.map(r => Math.abs(r.pnl)));
         const shown = rows.filter(r => OV_ORDER.includes(r.name));
         const ct = tbl.querySelector('[data-live="cur-tot"]'); if (ct) ct.textContent = rupees(shown.reduce((a, r) => a + r.current, 0));
-        const pt = tbl.querySelector('[data-live="pnl-tot"]'); if (pt) { const v = shown.reduce((a, r) => a + r.pnl, 0); pt.innerHTML = `<span class="${cls(v)}">${signedMoney(Math.round(v)).replace(/\.00$/, '')}</span>`; }
+        const pt = tbl.querySelector('[data-live="pnl-tot"]'); if (pt) { const v = shown.reduce((a, r) => a + r.pnl, 0); pt.innerHTML = `<span class="${cls(v)}">${signedMoney(v)}</span>`; }
         tbl.querySelectorAll('tbody tr[data-go]').forEach(tr => {
           const r = byName.get(tr.dataset.go); if (!r) return;
           const c = tr.querySelector('[data-live="current"]'); if (c) c.textContent = r.current ? rupees(r.current) : '—';
@@ -2551,7 +2534,7 @@
       const match = r => !q || r.name.toLowerCase().includes(q.toLowerCase());
       const pct = n => { const m = /^(\d+(?:\.\d+)?)%/.exec(n); return m ? m[1] + '%' : n; };
       const item = r => `<button type="button" role="option" class="sp-item ${r.name === current ? 'on' : ''}" data-go="${esc(slug(r.name))}" aria-selected="${r.name === current}">
-          <span>${esc(r.name)}${r.rot && r.rot.n ? ` <span class="sp-meta">· Rotation ${r.rot.n}</span>` : ''}<div class="sp-meta">${r.capital ? rupees(r.capital) : '₹0'} · <span class="${cls(r.pnl)}">${signedMoney(Math.round(r.pnl)).replace(/\.00$/, '')}</span></div></span>
+          <span>${esc(r.name)}${r.rot && r.rot.n ? ` <span class="sp-meta">· Rotation ${r.rot.n}</span>` : ''}<div class="sp-meta">${r.capital ? rupees(r.capital) : '₹0'} · <span class="${cls(r.pnl)}">${signedMoney(r.pnl)}</span></div></span>
           ${bookBadge(r.s.status_label ? r.s : r.sub)}</button>`;
       const html = ['individual', 'basket'].map(type => {
         const list = rows.filter(r => r.type === type && match(r));
