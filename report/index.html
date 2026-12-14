@@ -158,6 +158,11 @@
     .sum-card .sl-sub { margin-top: 2px; }
     .sum-graph { margin-top: auto; padding-top: 8px; min-height: 34px; outline: none; }
     .sum-graph .spark { height: 34px; }
+    .cvn { display: grid; gap: 4px; font-size: 11px; color: var(--muted, #64748b); }
+    .cvn-row { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 8px; }
+    .cvn-row b { color: #111827; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .cvn-bar { height: 6px; border-radius: 3px; background: #f1f5f9; overflow: hidden; } .cvn-bar i { display: block; height: 100%; border-radius: 3px; }
+    .cvn-diff { font-weight: 600; }
     .sum-graph .mini-split { margin-top: 0; height: 7px; }
     .sum-graph .mini-key { font-size: 11px; margin-top: 6px; gap: 2px 10px; }
     /* ---- toolbar: view switch, filters, search ---- */
@@ -964,17 +969,18 @@
     }
 
     // Plain trend line (indigo) for a value that is always positive, e.g. current value.
-    function valueSpark(vals) {
-      if (vals.length < 2) return '<svg class="spark" viewBox="0 0 200 34"><line x1="0" x2="200" y1="17" y2="17" stroke="#c7c2fb" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>';
-      const W = 200, H = 34, P = 3, lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1;
-      const x = i => P + i * (W - 2 * P) / (vals.length - 1), y = v => P + (hi - v) / span * (H - 2 * P);
-      const line = vals.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
-      return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Current value trend">
-        <path d="${line}L${x(vals.length - 1)},${H}L${x(0)},${H}Z" fill="#4f46e5" opacity=".08"/>
-        <path d="${line}" fill="none" stroke="#4f46e5" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+    // Open positions: what they cost (held qty × buy price) against what they are worth at the live price (LTP).
+    // There is no price history, so this compares two numbers instead of drawing a line over time.
+    function costVsNow() {
+      const cost = HOLDINGS.reduce((a, h) => a + (h.invested || 0), 0), now = stocksValue(), diff = now - cost;
+      const top = Math.max(cost, now) || 1, w = v => (v / top * 100).toFixed(2);
+      const pct = cost ? diff / cost * 100 : 0;
+      return `<div class="cvn">
+        <div class="cvn-row"><span>Cost</span><div class="cvn-bar"><i style="width:${w(cost)}%;background:#cbd5e1"></i></div><b>${money(cost)}</b></div>
+        <div class="cvn-row"><span>At LTP</span><div class="cvn-bar"><i style="width:${w(now)}%;background:${diff < 0 ? 'var(--loss)' : 'var(--gain)'}"></i></div><b>${money(now)}</b></div>
+        <div class="cvn-diff ${cls(diff)}">${signedMoney(diff)} (${sign(diff)}${num.format(Math.abs(pct))}%) unrealized</div></div>`;
     }
     // Current value at each live tick (this session), for the small trend line.
-    const VALUE_HIST = [];
 
     // cols: [header, key, formatter, isNumeric]
     function table(cols, rows, { footer, rowAttrs } = {}) {
@@ -1858,7 +1864,6 @@
       const series = profitSeries(TRADES.filter(t => !rangeOn() || inRange(t.sell_date)));
       const pts = [{ v: 0 }, ...series.map(p => ({ v: p.pnl }))];
       const cur = currentValue();
-      if (!VALUE_HIST.length) VALUE_HIST.push(cur);
       const paid = o.profit_paid_out || 0, due = o.closing_payout_due || 0;
       const item = (label, value, sub, graph, id = '') => `<div class="sum-card"><div class="sl-label">${label}</div>
         <div class="sl-value" ${id ? `id="${id}"` : ''}>${value}</div><div class="sl-sub" ${id ? `id="${id}-sub"` : ''}>${sub}</div>
@@ -1867,7 +1872,7 @@
         ${item(`Total capital${help(HELP.capital)}`, rupees(o.capital), 'Money in all subscriptions',
           miniSplit([{ value: o.deployed_cash || 0, color: '#4f46e5', label: 'Deployed', text: shortInr(o.deployed_cash || 0) },
                      { value: o.free_cash || 0, color: '#cbd5e1', label: 'Free', text: shortInr(o.free_cash || 0) }]))}
-        ${item(`Current value${help(HELP.current)}`, rupees(cur), `${plain(HOLDINGS.length)} open positions · live`, valueSpark(VALUE_HIST), 'sl-cur')}
+        ${item(`Current value${help(HELP.current + ' The bars compare what the open positions cost with what they are worth at the live price.')}`, rupees(cur), `${plain(HOLDINGS.length)} open positions at LTP + free cash ${rupees((DATA.totals?.overall || DATA.totals || {}).free_cash || 0)}`, costVsNow(), 'sl-cur')}
         ${item(`Booked P&amp;L${help('Profit or loss on stocks already sold, after brokerage and government charges. Stocks still held are not counted. The line shows it adding up over time — hover it.')}`,
           `<span class="${cls(realized)}">${signedMoney(realized)}</span>`,
           'On stocks already sold', pnlSpark(pts, 'sum-pnl'), 'sl-pnl')}
@@ -1883,8 +1888,11 @@
       if (g && series.length) { g.tabIndex = 0; bindTip(g, () => `<div class="t-lbl">Realized P&amp;L adding up</div>` +
         series.slice(-12).map(p => tipRow(day(p.time), `<span class="${tipCls(p.pnl)}">${signedMoney(p.pnl)}</span> <small class="${tipCls(p.realized)}">(${signedMoney(p.realized)} that day)</small>`)).join('')); }
       const c = document.getElementById('sl-cur-graph');
-      if (c) { c.tabIndex = 0; bindTip(c, () => `<div class="t-lbl">Current value · live this session</div>` +
-        tipRow('Now', rupees(VALUE_HIST.at(-1))) + tipRow('Low', rupees(Math.min(...VALUE_HIST))) + tipRow('High', rupees(Math.max(...VALUE_HIST)))); }
+      if (c) { c.tabIndex = 0; bindTip(c, () => {
+        const atCost = HOLDINGS.filter(h => dash(h.ltp_now)), cost = HOLDINGS.reduce((a, h) => a + (h.invested || 0), 0), now = stocksValue();
+        return `<div class="t-lbl">Open positions · cost vs live price</div>` + tipRow('Cost (qty × buy price)', rupees(cost)) + tipRow('Value at LTP', rupees(now))
+          + tipRow('Unrealized', `<span class="${tipCls(now - cost)}">${signedMoney(now - cost)}</span>`)
+          + (atCost.length ? tipRow('No live price, counted at cost', esc(atCost.map(h => h.stock_name).join(', '))) : ''); }); }
     }
 
     function renderOverview() {
@@ -1941,8 +1949,7 @@
       if (!cur) return;
       const cv = currentValue();
       cur.textContent = rupees(cv);
-      VALUE_HIST.push(cv); if (VALUE_HIST.length > 60) VALUE_HIST.shift();
-      const cg = document.getElementById('sl-cur-graph'); if (cg) cg.innerHTML = valueSpark(VALUE_HIST);
+      const cg = document.getElementById('sl-cur-graph'); if (cg) cg.innerHTML = costVsNow();
       const rows = subRows();   // the Booked P&L card does not move with prices
       const tbl = document.getElementById('subs-table');
       if (tbl) {
