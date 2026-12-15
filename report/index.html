@@ -158,11 +158,6 @@
     .sum-card .sl-sub { margin-top: 2px; }
     .sum-graph { margin-top: auto; padding-top: 8px; min-height: 34px; outline: none; }
     .sum-graph .spark { height: 34px; }
-    .cvn { display: grid; gap: 4px; font-size: 11px; color: var(--muted, #64748b); }
-    .cvn-row { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 8px; }
-    .cvn-row b { color: #111827; font-weight: 600; font-variant-numeric: tabular-nums; }
-    .cvn-bar { height: 6px; border-radius: 3px; background: #f1f5f9; overflow: hidden; } .cvn-bar i { display: block; height: 100%; border-radius: 3px; }
-    .cvn-diff { font-weight: 600; }
     .sum-graph .mini-split { margin-top: 0; height: 7px; }
     .sum-graph .mini-key { font-size: 11px; margin-top: 6px; gap: 2px 10px; }
     /* ---- toolbar: view switch, filters, search ---- */
@@ -249,6 +244,12 @@
     #dbody .mini-split { height: 7px; }
     .dt-toolbar { padding: 12px 0 10px; }
     .dt-toolbar .seg-sub { margin: 0; }
+    .view-sw { margin-left: auto; display: inline-flex; padding: 3px; gap: 2px; background: #f1f3f7; border-radius: 10px; }
+    .view-sw[hidden] { display: none; }
+    .view-sep { width: 1px; align-self: stretch; margin: 4px 3px; background: #d8dde6; }
+    .view-sw button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 6px 11px; border-radius: 7px; font: inherit; font-size: 12.5px; font-weight: 600; color: #64748b; cursor: pointer; transition: background .15s, color .15s; }
+    .view-sw button:hover { color: #334155; }
+    .view-sw button[aria-pressed="true"] { background: #fff; color: #4f46e5; box-shadow: 0 1px 3px rgba(15,23,42,.1); }
     #dbody .table-wrap { border-radius: 10px; border-color: var(--border); }
     #dbody .rot-tabs { margin: 0 0 12px; display: inline-flex; width: auto; align-self: flex-start; }
     #dbody .cards.kpis .value small { font-family: Roboto, system-ui, sans-serif; font-size: 13px; }
@@ -447,6 +448,14 @@
 
     .pos { color: var(--gain); }
     .neg { color: var(--loss-text); }
+    .sl-pct { font-size: .5em; font-weight: 600; vertical-align: middle; margin-left: 4px; }
+    .key-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: 0; }
+    .sl-sub b { color: var(--text, #171a24); font-weight: 600; }
+    .pct-of { font-weight: 600; font-size: 11px; white-space: nowrap; }
+    .sl-pct.pct-of { font-size: .5em; }
+    .pct-of.pos, .card .value .pct-of.pos { color: var(--gain) !important; }
+    .pct-of.neg, .card .value .pct-of.neg { color: var(--loss-text) !important; }
+    .sl-unit { color: var(--muted); font-weight: 500; font-size: .55em; }
     .badge {
       display: inline-block; padding: 2px 8px; border-radius: 999px;
       font-size: 12px; font-weight: 500; background: #e5e7eb; color: #374151;
@@ -493,15 +502,275 @@
     .rot-head { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; flex-wrap: wrap; }
     .rot-head .btn .ic { width: 14px; height: 14px; }
     .rot-title { font-size: 15px; }
+    .rot-sec { margin: 0 0 26px; }
+    .rot-chart { position: relative; border-radius: 16px; padding: 18px 20px 14px; margin: 0 0 18px; color: #0f172a; background: #fff; border: 1px solid var(--border); }
+    .rot-chart::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: .35; pointer-events: none;
+      background-image: linear-gradient(rgba(148,163,184,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,.06) 1px, transparent 1px); background-size: 32px 32px;
+      mask-image: radial-gradient(ellipse at 30% 0%, #000 20%, transparent 70%); }
+    .rpc-hero { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; flex-wrap: nowrap; margin-bottom: 8px; }
+    .rpc-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: #64748b; font-weight: 600; }
+    .rpc-eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 4px rgba(52,211,153,.18), 0 0 12px #34d399; animation: rpcBlink 2.4s ease-in-out infinite; }
+    .rpc-big { font-size: 40px; line-height: 1.1; font-weight: 700; letter-spacing: -.025em; margin: 6px 0 6px; font-variant-numeric: tabular-nums;
+      background: linear-gradient(90deg, #15803d, #16a34a 60%, #22c55e); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .rpc-delta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13px; color: #64748b; }
+    .rpc-pct { padding: 3px 10px; border-radius: 999px; font-weight: 700; font-size: 12.5px; color: #15803d; background: #f0fdf4; border: 1px solid #bbf7d0; }
+    .rpc-pct.neg { color: #be123c; background: #fff1f2; border-color: #fecdd3; }
+    .rpc-title { min-width: 0; }
+    .rpc-stats { flex: none; display: flex; align-items: flex-start; }
+    .rpc-stat { display: flex; flex-direction: column; gap: 3px; padding: 2px 20px; min-width: 0; animation: rpcFade .5s ease both; }
+    .rpc-stat:last-child { padding-right: 0; }
+    .rpc-stat + .rpc-stat { border-left: 1px solid #edf0f4; }
+    .rpc-stat:nth-child(2) { animation-delay: .08s } .rpc-stat:nth-child(3) { animation-delay: .16s } .rpc-stat:nth-child(4) { animation-delay: .24s }
+    .rpc-k { font-size: 12px; color: #8a90a2; font-weight: 500; white-space: nowrap; }
+    .rpc-v { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .rpc-stat b { font-size: 17px; font-weight: 650; color: #0f172a; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+    .rpc-stat b.pos { color: #15803d; } .rpc-stat b.neg { color: #be123c; }
+    .rpc-stat small { font-size: 12px; color: #8a90a2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .rpc-stat small.pos { color: #16a34a; } .rpc-stat small.neg { color: #be123c; }
+    .rpc-wins { display: inline-flex; gap: 3px; } .rpc-wins i { width: 6px; height: 6px; border-radius: 50%; background: #e2e8f0; }
+    .rpc-wins i.w { background: #22c55e; }
+    .rpc-k small { font-size: 11px; color: #a3a9b8; }
+    .rpc-wbar { width: 46px; height: 5px; border-radius: 999px; background: #fee2e2; overflow: hidden; } .rpc-wbar i { display: block; height: 100%; background: #22c55e; border-radius: 999px; }
+    .rpc { width: 100%; height: auto; display: block; overflow: visible; cursor: crosshair; }
+    .rpc-grid { stroke: #e5e7eb; stroke-dasharray: 2 6; } .rpc-vgrid { stroke: #f3f4f6; }
+    .rpc-ax { font-size: 12px; fill: #8a90a2; font-variant-numeric: tabular-nums; }
+    .rpc-area { opacity: 0; animation: rpcFade .9s .5s ease forwards; }
+    .rpc-line { fill: none; stroke: url(#rpc-line); stroke-width: 3.2; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: rpcDraw 1.5s .15s cubic-bezier(.65,0,.35,1) forwards; transition: opacity .25s; }
+    .rpc-lseg { fill: none; stroke-width: 7; stroke-linecap: round; opacity: 0; transition: opacity .2s; pointer-events: none; filter: drop-shadow(0 0 8px currentColor); }
+    .rpc-run { stroke: #94a3b8; stroke-width: 2.5; stroke-dasharray: 6 7; animation: rpcDash 1.2s linear infinite; }
+    .rpc-col { fill: #f8fafc; opacity: 0; animation: rpcFade .5s var(--d) ease forwards; transition: fill .2s; }
+    .rpc-back.odd .rpc-col { fill: #f1f5f9; }
+    .rpc-back.running .rpc-col { fill: url(#rpc-bar-run); opacity: .3; }
+    .rpc-edge { stroke: #e2e8f0; stroke-dasharray: 3 4; }
+    .rpc-col-t { font-size: 11.5px; font-weight: 600; fill: #94a3b8; opacity: 0; animation: rpcFade .4s calc(var(--d) + .3s) forwards; transition: fill .2s; }
+    .rpc-back.on .rpc-col { fill: #dcfce7; } .rpc-back.running.on .rpc-col { opacity: .6; }
+    .rpc-back.on .rpc-col-t { fill: #15803d; font-weight: 700; }
+    .rpc-legend i.col { background: linear-gradient(90deg, #f8fafc 50%, #f1f5f9 50%); border: 1px solid #e2e8f0; }
+    .rpc-dot { stroke-width: 3; transform-box: fill-box; transform-origin: center; transform: scale(0); animation: rpcPop .4s calc(var(--d) + .95s) cubic-bezier(.3,1.6,.5,1) forwards; transition: r .15s; }
+    .rpc-hit { cursor: pointer; }
+    .rpc.hovering .rpc-line { opacity: .3; } .rpc.hovering .rpc-area { opacity: .4 !important; }
+    .rpc-seg.on .rpc-lseg { opacity: 1; } .rpc-seg.on .rpc-dot { r: 8; }
+    .rpc-enddot { fill: #16a34a; stroke: #fff; stroke-width: 3; }
+    .rpc-pulse { fill: #22c55e; transform-box: fill-box; transform-origin: center; animation: rpcPulse 2.2s 1.6s ease-out infinite; opacity: 0; }
+    .rpc-pill { fill: #052e16; opacity: 0; animation: rpcFade .4s 1.4s forwards; filter: drop-shadow(0 6px 14px rgba(5,46,22,.25)); }
+    .rpc-pill-t { font-size: 13.5px; font-weight: 800; fill: #bbf7d0; font-variant-numeric: tabular-nums; opacity: 0; animation: rpcFade .4s 1.5s forwards; }
+    .rpc-cross { opacity: 0; transition: opacity .15s; pointer-events: none; } .rpc-cross.on { opacity: 1; }
+    .rpc-cl { stroke: #94a3b8; stroke-dasharray: 3 4; }
+    .rpc-cdot { fill: #fff; stroke: #16a34a; stroke-width: 3; }
+    .rpc-ctag rect { fill: #0f172a; } .rpc-ctag text { font-size: 13px; font-weight: 800; fill: #fff; font-variant-numeric: tabular-nums; }
+    .rpc-dtag rect { fill: #fff; stroke: #e5e7eb; } .rpc-dtag text { font-size: 11.5px; fill: #334155; font-weight: 600; }
+    .rpc-legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 12px; color: #4b5563; margin-top: 8px; align-items: center; }
+    .rpc-legend i { display: inline-block; width: 16px; height: 8px; border-radius: 3px; margin-right: 7px; vertical-align: 1px; }
+    .rpc-legend i.pos { background: linear-gradient(#34d399, #059669); } .rpc-legend i.neg { background: linear-gradient(#fb7185, #e11d48); }
+    .rpc-legend i.run { background: repeating-linear-gradient(45deg, #cbd5e1 0 3px, #e2e8f0 3px 6px); }
+    .rpc-hint { margin-left: auto; color: #9ca3af; }
+    .rpc-still .rpc-area, .rpc-still .rpc-line, .rpc-still .rpc-col, .rpc-still .rpc-col-t, .rpc-still .rpc-dot, .rpc-still .rpc-pill, .rpc-still .rpc-pill-t, .rpc-still .rpc-stat { animation-duration: 0s !important; animation-delay: 0s !important; }
+    .rot-flash { animation: rotFlash 1.6s ease; border-radius: 12px; }
+    #tip:has(.rtp) { background: #fff; color: #0f172a; border: 1px solid #e5e7eb; border-radius: 16px; padding: 14px 16px 10px; max-width: none;
+      box-shadow: 0 24px 60px -12px rgba(15,23,42,.28), 0 2px 6px rgba(15,23,42,.06); }
+    .rtp { animation: tipIn .22s cubic-bezier(.2,.8,.2,1) both; }
+    .rtp-h { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+    .rtp-h span { color: #64748b; font-size: 12.5px; }
+    .rtp-h em { font-style: normal; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; margin-left: auto; }
+    .rtp-h em.sold { color: #15803d; background: #dcfce7; } .rtp-h em.run { color: #1d4ed8; background: #dbeafe; }
+    .rtp-d { color: #64748b; font-size: 12px; margin: 2px 0 10px; }
+    .rtp-hero { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 14px; border-radius: 14px;
+      background: linear-gradient(135deg, #f0fdf4, #fff 70%); border: 1px solid #dcfce7; }
+    .rtp-hero:has(.rtp-big.neg) { background: linear-gradient(135deg, #fff1f2, #fff 70%); border-color: #ffe4e6; }
+    .rtp-main small, .rtp-eq small, .rtp-stats small { display: block; font-size: 12px; color: #8a90a2; font-weight: 500; }
+    .rtp-big { display: block; font-size: 28px; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin: 2px 0 6px; }
+    .rtp-big.pos { color: #15803d; } .rtp-big.neg { color: #be123c; }
+    .rtp-tags { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .rtp-pill { font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; color: #15803d; background: #dcfce7; }
+    .rtp-pill.neg { color: #be123c; background: #ffe4e6; }
+    .rtp-soft { font-size: 11.5px; color: #475569; background: #f1f5f9; padding: 2px 9px; border-radius: 999px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .rtp-ring { flex: none; }
+    .rr-bg { fill: none; stroke: #f1f5f9; stroke-width: 9; }
+    .rr-up, .rr-dn { fill: none; stroke-width: 9; stroke-linecap: butt; animation: rrIn .9s .15s cubic-bezier(.2,.8,.2,1) both; }
+    .rr-up { stroke: #22c55e; } .rr-dn { stroke: #f43f5e; }
+    .rr-n { font-size: 15px; font-weight: 800; fill: #0f172a; } .rr-l { font-size: 9px; fill: #64748b; font-weight: 600; }
+    @keyframes rrIn { from { stroke-dasharray: 0 999; } }
+    .rtp-eq { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 6px; margin-top: 10px; }
+    .rtp-eq > div { padding: 7px 10px; border: 1px solid #eef0f5; border-radius: 10px; background: #fafbfc; min-width: 0; }
+    .rtp-eq > div.hl { background: #fff; border-color: #cbd5e1; box-shadow: 0 1px 4px rgba(15,23,42,.06); }
+    .rtp-eq b { font-size: 13.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .rtp-eq i { font-style: normal; color: #94a3b8; font-weight: 700; }
+    .rtp-bar { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: #f1f5f9; margin-top: 8px; gap: 2px; animation: reveal .9s .2s cubic-bezier(.65,0,.35,1) both; }
+    .rtp-bar .k { background: linear-gradient(90deg, #16a34a, #4ade80); } .rtp-bar .c { background: linear-gradient(90deg, #fb7185, #e11d48); }
+    .rtp-barl { display: flex; justify-content: space-between; font-size: 11px; color: #64748b; margin-top: 4px; }
+    .rtp-barl i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; vertical-align: 0; }
+    .rtp-barl i.k { background: #22c55e; } .rtp-barl i.c { background: #f43f5e; }
+    .rtp-stats { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 10px; border-top: 1px solid #f1f5f9; padding-top: 8px; }
+    .rtp-stats > div + div { border-left: 1px solid #f1f5f9; padding-left: 10px; }
+    .rtp-stats b { font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .rtp-k { display: flex; padding: 12px 0 2px; border-top: 1px solid #f1f3f7; margin-top: 2px; }
+    .rtp-k > div { flex: 1; padding: 0 16px; display: flex; flex-direction: column; gap: 3px; min-width: 0; } .rtp-k > div:first-child { padding-left: 0; } .rtp-k > div + div { border-left: 1px solid #edf0f4; }
+    .rtp-k small { font-size: 12px; color: #8a90a2; font-weight: 500; }
+    .rtp-k b { font-size: 17px; font-weight: 650; letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .rtp-cap { font-size: 12px; color: #8a90a2; font-weight: 500; margin: 14px 0 0; }
+    .rtc { display: block; overflow: visible; margin-top: 4px; }
+    .rtc-tag { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: 12px; font-size: 11.5px; color: #8a90a2; font-weight: 500; }
+    .rtc-tag i { width: 10px; height: 10px; border-radius: 3px; background: linear-gradient(90deg, #22c55e 50%, #f43f5e 50%); }
+    .rtc-zero { stroke: #cbd5e1; stroke-dasharray: 3 4; }
+    .rtc-bar { transform-box: fill-box; transform: scaleY(0); animation: rtcGrow .7s var(--d) cubic-bezier(.2,.9,.25,1.15) forwards; }
+    .rtc-bar.pos { fill: url(#rtc-up); transform-origin: 50% 100%; } .rtc-bar.neg { fill: url(#rtc-dn); transform-origin: 50% 0%; }
+    .rtc-v { font-size: 11.5px; font-weight: 800; font-variant-numeric: tabular-nums; opacity: 0; animation: rpcFade .35s calc(var(--d) + .45s) forwards; }
+    .rtc-v.pos { fill: #15803d; } .rtc-v.neg { fill: #be123c; }
+    .rtc-p { font-size: 10px; fill: #64748b; font-variant-numeric: tabular-nums; opacity: 0; animation: rpcFade .35s calc(var(--d) + .5s) forwards; }
+    .rtc-n { font-size: 10.5px; font-weight: 600; fill: #334155; }
+    .ov-chart { margin: 14px 0 16px; }
+    .rpc.hovering .rpc-pill, .rpc.hovering .rpc-pill-t { opacity: 0 !important; transition: opacity .15s; }
+    .ovc-side { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+    .ovc-pills button[disabled] { opacity: .4; cursor: default; }
+    .rpc-big.neg { background: linear-gradient(90deg, #be123c, #e11d48); -webkit-background-clip: text; background-clip: text; }
+    .ovc-kl { fill: none; stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: .85; animation: rpcDraw 1.5s .3s cubic-bezier(.65,0,.35,1) forwards; }
+    .ovc-kl.ind { stroke: #6366f1; } .ovc-kl.bsk { stroke: #f59e0b; }
+    .rpc-still .ovc-kl { animation-duration: 0s !important; animation-delay: 0s !important; }
+    .rpc-legend i.ind { background: #6366f1; height: 3px; } .rpc-legend i.bsk { background: #f59e0b; height: 3px; }
+    .rpc-legend i.dot { width: 9px; height: 9px; border-radius: 50%; border: 2.5px solid #16a34a; background: #fff; box-sizing: border-box; }
+    .rpc-stat small.neg { color: #be123c; }
+    .ovt { width: 420px; }
+    .rpc-back.empty .rpc-col { fill: #fcfcfd; } .rpc-back.empty .rpc-col-t { fill: #cbd5e1; }
+    .ovt-eq { grid-template-columns: 1fr 1fr; }
+    .ovt-list { display: grid; gap: 6px; margin-top: 6px; }
+    .ovt-row { display: grid; grid-template-columns: 120px 1fr 104px; gap: 10px; align-items: center; font-size: 12.5px; animation: rpcFade .35s var(--d) both; }
+    .ovt-row .n { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ovt-row .n small { display: block; font-weight: 500; color: #94a3b8; font-size: 10.5px; }
+    .ovt-row .bar { height: 9px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+    .ovt-row .bar i { display: block; height: 100%; border-radius: 999px; transform-origin: left; animation: rpcGrow .6s calc(var(--d) + .1s) cubic-bezier(.2,.8,.2,1) both; transform: scaleX(0); }
+    .ovt-row .bar i.pos { background: linear-gradient(90deg, #16a34a, #4ade80); } .ovt-row .bar i.neg { background: linear-gradient(90deg, #e11d48, #fb7185); }
+    .ovt-row b { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    @keyframes rtcGrow { to { transform: scaleY(1); } }
+    @keyframes tipIn { from { opacity: 0; transform: translateY(6px) scale(.98); } }
+    /* Card intro (first time a page opens): cards rise in, bars and graphs fill left to right, numbers count up. */
+    .intro .sum-card, .intro .cards.kpis > .card, .intro .cards.kpis > .rinv { animation: cardIn .55s cubic-bezier(.2,.8,.2,1) both; }
+    .intro .sum-card:nth-child(2), .intro .cards.kpis > :nth-child(2) { animation-delay: .07s; }
+    .intro .sum-card:nth-child(3), .intro .cards.kpis > :nth-child(3) { animation-delay: .14s; }
+    .intro .sum-card:nth-child(4), .intro .cards.kpis > :nth-child(4) { animation-delay: .21s; }
+    .intro .sum-card:nth-child(5), .intro .cards.kpis > :nth-child(5) { animation-delay: .28s; }
+    .intro .sum-card:nth-child(6), .intro .cards.kpis > :nth-child(6) { animation-delay: .35s; }
+    .intro .mini-split, .intro .spark, .intro .ret-bar i { animation: reveal 1.1s .35s cubic-bezier(.65,0,.35,1) both; }
+    .intro .mini-key { animation: rpcFade .5s .9s ease both; }
+    @keyframes cardIn { from { opacity: 0; transform: translateY(10px); } }
+    @keyframes reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+    @media (prefers-reduced-motion: reduce) { .intro *, .rtp, .rtc-bar, .rtc-v, .rtc-p { animation-duration: 0s !important; animation-delay: 0s !important; } }
+    @keyframes rpcDraw { to { stroke-dashoffset: 0; } }
+    @keyframes rpcBlink { 50% { opacity: .45; } }
+    @keyframes rpcFade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    @keyframes rpcGrow { to { transform: scaleX(1); } }
+    @keyframes rpcPop { to { transform: scale(1); } }
+    @keyframes rpcDash { to { stroke-dashoffset: -12; } }
+    @keyframes rpcPulse { 0% { opacity: .45; transform: scale(1); } 100% { opacity: 0; transform: scale(3.2); } }
+    @keyframes rotFlash { 0%, 40% { box-shadow: 0 0 0 3px rgba(34,197,94,.45); } 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); } }
+    @media (prefers-reduced-motion: reduce) { .rot-chart *, .rot-flash { animation: none !important; transform: none !important; opacity: 1 !important; stroke-dashoffset: 0 !important; } .rpc-pulse { opacity: 0 !important; } }
+    .rot-sec + .rot-sec { border-top: 1px solid var(--border); padding-top: 18px; }
+    .rot-net { margin-left: auto; font-size: 13px; color: var(--muted); }
     .rot-step { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; }
     .rot-stocks .table-wrap { margin-top: 12px; }
     #dbody .cards.kpis.rot-cards { margin-bottom: 10px; }
     #dbody .cards.kpis.rot-cards .kpi-graph { display: none; }
+    .rinv { display: flex; } .rinv > .card { flex: 1; min-width: 0; }
     #dbody .cards.kpis.rot-cards .card { padding: 9px 14px 9px; }
     #dbody .cards.kpis.rot-cards .card-note { min-height: 0; -webkit-line-clamp: 1; }
     #dbody .cards.kpis.rot-cards .value { font-size: 17px; }
     #dbody .cards.kpis .value .v-text { font-family: Roboto, system-ui, sans-serif; font-size: 17px; font-weight: 600; }
     .rot-compare table { width: auto; min-width: 60%; }
+    .cmp-pick { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
+    .cmp-tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 4px 4px 12px; border-radius: 999px; background: #eef2ff; border: 1px solid #c7d2fe; color: #312e81; font-size: 12.5px; font-weight: 650; }
+    .cmp-tag em { font-style: normal; font-weight: 500; color: #6366f1; }
+    .cmp-tag button { width: 20px; height: 20px; border-radius: 50%; border: 0; background: transparent; color: #6366f1; font-size: 15px; line-height: 1; cursor: pointer; }
+    .cmp-tag button:hover:not([disabled]) { background: #c7d2fe; color: #1e1b4b; }
+    .cmp-tag button[disabled] { opacity: .35; cursor: default; }
+    .cmp-add { position: relative; }
+    .cmp-addbtn { display: inline-flex; align-items: center; gap: 8px; border: 1px dashed #cbd5e1; background: #fff; border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 12.5px; font-weight: 600; color: #334155; cursor: pointer; }
+    .cmp-addbtn:hover, .cmp-add.open .cmp-addbtn { border-color: #6366f1; color: #4338ca; border-style: solid; }
+    .cmp-addbtn span { font-size: 11.5px; color: #8a90a2; font-weight: 500; }
+    .cmp-pop { display: none; position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; width: 340px; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 16px 40px rgba(15,23,42,.14); padding: 10px; }
+    .cmp-add.open .cmp-pop { display: block; animation: dpIn .16s ease-out; }
+    .cmp-q { width: 100%; box-sizing: border-box; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 13px; outline: none; }
+    .cmp-q:focus { border-color: #6366f1; box-shadow: 0 0 0 3px #eef2ff; }
+    .cmp-quick { display: flex; align-items: center; gap: 6px; margin: 8px 0 6px; font-size: 11.5px; color: #8a90a2; }
+    .cmp-quick span { margin-right: 2px; }
+    .cmp-quick button { border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 999px; padding: 2px 10px; font: inherit; font-size: 11.5px; font-weight: 600; color: #334155; cursor: pointer; }
+    .cmp-quick button:hover { border-color: #6366f1; color: #4338ca; }
+    .cmp-list { max-height: 280px; overflow-y: auto; margin: 0 -4px; }
+    .cmp-opt { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; padding: 7px 8px; border-radius: 8px; font: inherit; text-align: left; cursor: pointer; }
+    .cmp-opt:hover:not([disabled]) { background: #f5f7fb; }
+    .cmp-opt[disabled] { opacity: .4; cursor: default; }
+    .cmp-box { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid #cbd5e1; flex: none; display: grid; place-items: center; }
+    .cmp-opt[aria-selected="true"] .cmp-box { background: #6366f1; border-color: #6366f1; }
+    .cmp-opt[aria-selected="true"] .cmp-box::after { content: ''; width: 8px; height: 4px; border: 2px solid #fff; border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px, -1px); }
+    .cmp-on { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+    .cmp-on b { font-size: 13px; color: #0f172a; } .cmp-on small { font-size: 11.5px; color: #8a90a2; }
+    .cmp-ov { font-size: 12.5px; font-weight: 650; font-variant-numeric: tabular-nums; color: #6366f1; white-space: nowrap; }
+    .cmp-ov.pos { color: #15803d; } .cmp-ov.neg { color: #be123c; }
+    .cmp-none { padding: 14px; text-align: center; font-size: 12.5px; color: #8a90a2; }
+    .cmp-foot2 { border-top: 1px solid #f1f5f9; margin-top: 6px; padding-top: 8px; font-size: 11.5px; color: #8a90a2; }
+    .cmp-h { font-size: 13px; font-weight: 650; color: #0f172a; margin: 18px 0 8px; display: flex; gap: 10px; align-items: baseline; }
+    .cmpg-card { border: 1px solid var(--border); border-radius: 14px; background: linear-gradient(180deg, #fbfcfe, #fff 140px); padding: 16px 18px 14px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+    .cmpg-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+    .cmpg-head b { display: block; font-size: 15px; color: #0f172a; }
+    .cmpg-head span { font-size: 12.5px; color: #8a90a2; }
+    .cmpg-legend { display: flex; gap: 16px; align-items: center; font-size: 12.5px; color: #475569; font-weight: 550; margin-top: 10px; }
+    .cmpg-legend span { display: inline-flex; align-items: center; gap: 6px; color: #475569; }
+    .cmpg-legend i, .cmpg-f dt i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    i.ch { background: linear-gradient(#fcd34d, #f59e0b); } i.net { background: linear-gradient(#22c55e, #15803d); }
+    i.trend { height: 3px !important; width: 16px !important; border-radius: 2px; background: #16a34a; }
+    .cmpg-live { font-size: 12px; color: #4338ca; margin-top: 6px; }
+    .cmpg-scroll { overflow-x: auto; margin-top: 4px; }
+    .cmpg { display: block; overflow: visible; }
+    .cmpg-gl line { stroke: #eef0f4; stroke-dasharray: 3 4; } .cmpg-gl.zero line { stroke: #cbd5e1; stroke-dasharray: none; }
+    .cmpg-gl text { font-size: 11px; fill: #9aa1b2; font-variant-numeric: tabular-nums; }
+    .cmpg-area { fill: url(#cmpg-area); animation: reveal 1.2s .3s cubic-bezier(.3,.7,.3,1) both; }
+    .cmpg-trend { fill: none; stroke: #16a34a; stroke-width: 2; stroke-opacity: .45; stroke-dasharray: 1; stroke-dashoffset: 1; animation: rpcDraw 1.3s .5s ease-out forwards; }
+    .cmpg-band { fill: transparent; transition: fill .2s; }
+    .cmpg-g { cursor: pointer; transition: opacity .25s; }
+    .cmpg-col { transition: transform .25s cubic-bezier(.2,.8,.2,1), filter .25s; transform-box: fill-box; }
+    .cmpg.hovering .cmpg-g:not(.on) { opacity: .32; }
+    .cmpg-g.on .cmpg-band { fill: #f3f6fb; }
+    .cmpg-g.on .cmpg-col { filter: url(#cmpg-sh); transform: translateY(-4px); }
+    .cmpg-g.on .cmpg-dot { stroke-width: 3; }
+    .cmpg-seg { transform-box: fill-box; transform: scaleY(0); animation: rtcGrow .75s var(--d) cubic-bezier(.2,.9,.25,1.08) forwards; }
+    .cmpg-seg.gr { fill: url(#cmpg-gr); } .cmpg-seg.gr.down { fill: #fecdd3; }
+    .cmpg-gl1 { font-size: 11px; fill: #3f7a55; font-weight: 600; pointer-events: none; animation: rpcFade .4s calc(var(--d) + .5s) both; }
+    .cmpg-gl2 { font-size: 11.5px; fill: #14532d; font-weight: 750; font-variant-numeric: tabular-nums; pointer-events: none; animation: rpcFade .4s calc(var(--d) + .5s) both; } .cmpg-gl2.neg { fill: #9f1239; }
+    i.gr { background: linear-gradient(#d1fae5, #86efac); }
+    .cmpg-seg.net { fill: url(#cmpg-net); } .cmpg-seg.ch { fill: url(#cmpg-ch); } .cmpg-seg.loss { fill: url(#cmpg-loss); } .cmpg-seg.gross { fill: #bbf7d0; }
+    .cmpg-g.live .cmpg-seg { opacity: .6; }
+    .cmpg-in { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; animation: rpcFade .4s calc(var(--d) + .55s) both; }
+    .cmpg-in.w { fill: #fff; } .cmpg-in.dk { fill: #78350f; }
+    .cmpg-cap { font-size: 11.5px; fill: #8a90a2; font-variant-numeric: tabular-nums; animation: rpcFade .45s var(--d) both; }
+    .cmpg-net { font-size: 14px; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .cmpg-pill { animation: rpcFade .45s var(--d) both; }
+    .cmpg-pill rect { fill: #ecfdf3; stroke: #bbf7d0; } .cmpg-pill .cmpg-net { fill: #15803d; }
+    .cmpg-pill.neg rect { fill: #fff1f2; stroke: #fecdd3; } .cmpg-pill.neg .cmpg-net { fill: #be123c; }
+    .cmpg-g.on .cmpg-pill rect { fill: #15803d; stroke: #15803d; } .cmpg-g.on .cmpg-pill .cmpg-net { fill: #fff; }
+    .cmpg-g.on .cmpg-pill.neg rect { fill: #be123c; stroke: #be123c; }
+    .cmpg-split { stroke: #fff; stroke-width: 2.5; animation: rpcFade .3s calc(var(--d) + .5s) both; }
+    .cmpg-sheen { fill: url(#cmpg-sheen); pointer-events: none; animation: rpcFade .5s var(--d) both; }
+    .cmpg-guide { opacity: 0; transition: opacity .2s; pointer-events: none; }
+    .cmpg-g.on .cmpg-guide { opacity: 1; }
+    .cmpg-guide line { stroke: #16a34a; stroke-width: 1.2; stroke-dasharray: 4 4; }
+    .cmpg-guide rect { fill: #0f172a; } .cmpg-guide text { fill: #fff; font-size: 11px; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .cmpg-kpis { display: flex; }
+    .cmpg-kpis > div { display: flex; flex-direction: column; gap: 2px; padding: 2px 20px; border-left: 1px solid #eef0f4; }
+    .cmpg-kpis > div:first-child { border-left: 0; }
+    .cmpg-kpis small { font-size: 12px; color: #8a90a2; }
+    .cmpg-kpis b { font-size: 17px; font-variant-numeric: tabular-nums; color: #0f172a; } .cmpg-kpis b.pos { color: #15803d; } .cmpg-kpis b.neg { color: #be123c; }
+    .cmpg-note { font-size: 12px; fill: #8a90a2; }
+    .cmpg-dot { fill: #fff; stroke: #16a34a; stroke-width: 2.5; transform-box: fill-box; transform-origin: center; transform: scale(0); animation: rpcPop .4s var(--d) cubic-bezier(.3,1.6,.5,1) forwards; pointer-events: none; }
+    .cmpg-card.still * { animation-duration: 0s !important; animation-delay: 0s !important; }
+    .cmpg-foot { display: grid; margin-top: 8px; gap: 10px; }
+    .cmpg-f { padding: 10px 12px 10px; border: 1px solid #eef0f4; border-radius: 10px; background: #fff; animation: cardIn .45s var(--d) both; cursor: pointer; transition: border-color .2s, box-shadow .2s, opacity .25s; }
+    .cmpg-f.on { border-color: #c7d2fe; box-shadow: 0 6px 18px rgba(15,23,42,.08); }
+    .cmpg-foot.hovering .cmpg-f:not(.on) { opacity: .5; }
+    .cmpg-ft { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #0f172a; }
+    .cmpg-ft em { font-style: normal; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: #eef2ff; color: #4338ca; }
+    .cmpg-ft em.best { background: #fef3c7; color: #92400e; }
+    .cmpg-fd { font-size: 11.5px; color: #8a90a2; margin: 2px 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cmpg-f dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 0; font-size: 12.5px; }
+    .cmpg-f dt { color: #64748b; display: inline-flex; align-items: center; gap: 6px; }
+    .cmpg-f dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+    @media (prefers-reduced-motion: reduce) { .cmpg-card * { animation-duration: 0s !important; animation-delay: 0s !important; } }
     .rot-compare tbody th { text-align: left; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #6b7084; background: var(--soft, #f8fafc); white-space: nowrap; }
     .rot-compare td { min-width: 170px; vertical-align: top; }
     .rot-compare thead a { color: #4f46e5; font-weight: 700; text-decoration: none; }
@@ -671,6 +940,14 @@
     .sr-opt input, .sr-grp input { accent-color: #4f46e5; }
     .sr-foot { display: flex; align-items: center; gap: 8px; padding: 12px 18px; border-top: 1px solid #eef0f4; background: #fafbfc; }
     .sr-foot .sp { flex: 1; }
+    .sr-kind { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .sr-kopt { display: flex; gap: 9px; align-items: flex-start; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 10px; cursor: pointer; transition: border-color .15s, background .15s; }
+    .sr-kopt:hover { border-color: #c7c2fb; }
+    .sr-kopt:has(input:checked) { border-color: #4f46e5; background: #f5f4ff; box-shadow: 0 0 0 1px #4f46e5; }
+    .sr-kopt input { accent-color: #4f46e5; margin-top: 2px; }
+    .sr-kopt b { display: block; font-size: 13px; color: #111827; } .sr-kopt small { display: block; font-size: 11.5px; color: #64748b; margin-top: 2px; line-height: 1.4; }
+    .sr-ready { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; background: #f0fdf4; border: 1px solid #bbf7d0; font-size: 12.5px; color: #166534; }
+    .sr-ready b { color: #14532d; }
     .sr-switch { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: #475569; cursor: pointer; user-select: none; margin-right: 6px; }
     .sr-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
     .sr-switch .tr { width: 30px; height: 17px; border-radius: 999px; background: #cbd5e1; position: relative; transition: background .15s; flex: none; }
@@ -787,7 +1064,13 @@
       <div class="sr-head"><h3 id="sr-title">Send report to client</h3><span class="sub2" id="sr-sub"></span><button type="button" class="sr-x" data-sr="close" aria-label="Close">✕</button></div>
       <div id="sr-step-form">
         <div class="sr-body">
-          <div class="sr-field"><label class="l">Period</label>
+          <div class="sr-field"><label class="l">Report</label>
+            <div class="sr-kind" role="radiogroup">
+              <label class="sr-kopt"><input type="radio" name="sr-kind" value="full" checked><span><b>Full statement</b><small>Summary, every trade and rotation, profit, charges, money in &amp; out</small></span></label>
+              <label class="sr-kopt"><input type="radio" name="sr-kind" value="open"><span><b>Only open positions</b><small>Stocks held today: invested, current value and unrealized P&amp;L</small></span></label>
+            </div>
+          </div>
+          <div class="sr-field" id="sr-period"><label class="l">Period</label>
             <div class="sr-dates"><div class="dp" id="dp-from"></div><div class="dp right" id="dp-to"></div></div>
             <div class="hint">Trades, profit, top-ups and money in &amp; out between these dates. Holdings always show today.</div>
           </div>
@@ -795,13 +1078,6 @@
             <div class="sr-subs"><button type="button" class="sr-subs-btn" id="sr-subs-btn" aria-expanded="false"><span id="sr-subs-text">All subscriptions</span><i data-lucide="chevron-down" class="ic"></i></button>
               <div class="sr-subs-panel" id="sr-subs-panel" hidden></div></div>
             <div class="hint">Leave empty to send every subscription.</div>
-          </div>
-          <div class="sr-field"><label class="l" for="sr-to-email">Send to</label>
-            <input type="email" id="sr-to-email" placeholder="client@email.com">
-            <label class="sr-check"><input type="checkbox" id="sr-copy" checked> Send me a copy</label>
-          </div>
-          <div class="sr-field"><label class="l" for="sr-note">Message <span style="text-transform:none;font-weight:400;color:#94a3b8">(email text, not printed in the PDF)</span></label>
-            <textarea id="sr-note"></textarea>
           </div>
         </div>
         <div class="sr-foot"><span class="sp"></span><button type="button" class="btn" data-sr="close">Cancel</button><button type="button" class="btn btn-primary" data-sr="preview"><i data-lucide="file-text" class="ic"></i>Preview PDF</button></div>
@@ -811,7 +1087,22 @@
         <div class="sr-foot"><button type="button" class="btn" data-sr="edit"><i data-lucide="arrow-left" class="ic"></i>Edit</button><div class="sr-info" id="sr-info"></div><span class="sp"></span>
           <label class="sr-switch" title="Send and download the statement as an Excel file (.xlsx) instead of a PDF"><input type="checkbox" id="sr-xl"><span class="tr"></span>Excel</label>
           <button type="button" class="btn" data-sr="download"><i data-lucide="download" class="ic"></i><span id="sr-dl-text">Download PDF</span></button>
-          <button type="button" class="btn btn-primary" data-sr="send"><i data-lucide="send" class="ic"></i>Send to client</button></div>
+          <button type="button" class="btn btn-primary" data-sr="send"><i data-lucide="send" class="ic"></i>Send to client…</button></div>
+      </div>
+      <div id="sr-step-send" hidden>
+        <div class="sr-body">
+          <div class="sr-ready" id="sr-ready"></div>
+          <div class="sr-field"><label class="l" for="sr-to-email">Send to</label>
+            <input type="email" id="sr-to-email" placeholder="client@email.com">
+            <div class="hint" id="sr-email-err" style="color:#ef4444" hidden>Enter a valid email address.</div>
+            <label class="sr-check"><input type="checkbox" id="sr-copy" checked> Send me a copy</label>
+          </div>
+          <div class="sr-field"><label class="l" for="sr-note">Message <span style="text-transform:none;font-weight:400;color:#94a3b8">(email text, not printed in the report)</span></label>
+            <textarea id="sr-note"></textarea>
+          </div>
+        </div>
+        <div class="sr-foot"><button type="button" class="btn" data-sr="back-preview"><i data-lucide="arrow-left" class="ic"></i>Back to preview</button><span class="sp"></span>
+          <button type="button" class="btn btn-primary" data-sr="confirm-send"><i data-lucide="send" class="ic"></i>Send</button></div>
       </div>
       <div id="sr-step-done" hidden><div class="sr-done"><div class="ok">✓</div><h4>Report sent</h4><p id="sr-done-text"></p></div>
         <div class="sr-foot"><span class="sp"></span><button type="button" class="btn btn-primary" data-sr="close">Done</button></div></div>
@@ -849,6 +1140,8 @@
     const cls = v => v > 0 ? 'pos' : v < 0 ? 'neg' : '';
     const signed = v => dash(v) ? '—' : `<span class="${cls(v)}">${signedMoney(v)}</span>`;
     const pct = v => dash(v) ? '—' : `<span class="${cls(v)}">${sign(v)}${num.format(Math.abs(v))}%</span>`;
+    // Small coloured % of a base amount, e.g. profit as % of what was put in or bought.
+    const pctOf = (v, base) => dash(v) || !base ? '' : ` <small class="pct-of ${cls(v)}">${sign(v)}${num.format(Math.abs(v / base * 100))}%</small>`;
     // A plain 'YYYY-MM-DD' (date with no time, as in the real client data) is shown as a date only.
     const dateOnly = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
     const date = v => dash(v) ? '—' : dateOnly(v) ? new Date(v).toLocaleDateString('en-IN', { dateStyle: 'medium' }) : new Date(v).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
@@ -872,7 +1165,7 @@
       free: 'The part of the capital not in stocks — waiting for the next buy.',
       realized: 'Profit or loss on stocks already sold, after all charges.',
       unrealized: 'Profit or loss on stocks still held, at today’s price. It changes with the market.',
-      current: 'What the money is worth now: stocks at today’s price + free cash.',
+      current: 'What the open stocks are worth now: shares × today’s price. Free cash is not included.',
       units: 'The capital is split into equal parts called units. Each unit buys one stock. “5 of 12 held” = 5 units hold a stock, 7 are cash waiting to buy.',
       topups: 'Extra money the client added to this subscription, and how it was used.',
       money: 'Every rupee that came into or left this subscription, oldest first, with the running balance.',
@@ -912,7 +1205,7 @@
       capital: HELP.capital, current: HELP.current,
       pnl: 'Realized (sold) + unrealized (still held) profit or loss, in ₹ and as % of the money put in.',
       deployed: 'Money in stocks right now.', free: 'Cash in the subscription waiting for the next buy.',
-      realized: 'Profit or loss on stocks already sold, after charges (net). The small line under it is the gross profit, before charges.', paid: 'Profit already paid out as per the payout type (bank, MF or stock).',
+      gross: 'Profit or loss on stocks already sold, before charges: sell value − buy value.', realized: 'Net P&amp;L: profit or loss on stocks already sold, after brokerage and government charges (net).', paid: 'Profit already paid out as per the profit treatment (payout to bank, MF or stock). Compounding keeps the profit in the subscription.',
       open: 'Stocks held right now, and how many of the subscription’s units hold a stock.',
       held: HELP.units, note: 'What happens next: a top-up coming, stocks still to sell, a payout to make, or where the money moved.',
     };
@@ -945,41 +1238,140 @@
         `<div style="flex:${p.value} 1 0;background:${p.color}" title="${esc(p.label)}: ${Math.round(p.value / total * 100)}%"></div>`).join('')}</div>
         <div class="mini-key">${parts.map(p => `<span><i style="background:${p.color}"></i>${p.label} <b>${p.text ?? plain(p.value)}</b></span>`).join('')}</div>`;
     }
-    // Gain / loss sparkline of cumulative realized P&L: green above ₹0, red below.
+    // Smooth line through points without overshoot (monotone cubic): it never bulges past a real value or crosses ₹0 where the data doesn't.
+    // smoothSegs(P)[i] is the curve from P[i] to P[i + 1] ('C…'), so one stretch can be drawn on its own.
+    function smoothSegs(P) {
+      const n = P.length, f = v => v.toFixed(1);
+      if (n < 3) return P.slice(1).map(p => `L${f(p[0])},${f(p[1])}`);
+      const dx = [], m = [], t = new Array(n);
+      for (let i = 0; i < n - 1; i++) { dx[i] = P[i + 1][0] - P[i][0]; m[i] = (P[i + 1][1] - P[i][1]) / (dx[i] || 1); }
+      t[0] = m[0]; t[n - 1] = m[n - 2];
+      for (let i = 1; i < n - 1; i++) t[i] = m[i - 1] * m[i] <= 0 ? 0 : 3 * (dx[i - 1] + dx[i]) / ((2 * dx[i] + dx[i - 1]) / m[i - 1] + (dx[i] + 2 * dx[i - 1]) / m[i]);
+      return P.slice(1).map((q, i) => { const h = dx[i] / 3; return `C${f(P[i][0] + h)},${f(P[i][1] + t[i] * h)} ${f(q[0] - h)},${f(q[1] - t[i + 1] * h)} ${f(q[0])},${f(q[1])}`; });
+    }
+    function smoothPath(P) { return `M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}` + smoothSegs(P).join(''); }
+    // Gain / loss sparkline of cumulative P&L: a smooth line, green above ₹0 and red below, with a soft gradient fill.
     function pnlSpark(points, id) {
       if (points.length < 2) return '<div class="mini-key">No sells yet</div>';
       const W = 200, H = 40, P = 4;
       const vals = points.map(p => p.v);
       const lo = Math.min(0, ...vals), hi = Math.max(0, ...vals), span = hi - lo || 1;
       const x = i => P + i * (W - 2 * P) / (points.length - 1), y = v => P + (hi - v) / span * (H - 2 * P);
-      const line = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join('');
-      const area = `${line}L${x(points.length - 1)},${y(0)}L${x(0)},${y(0)}Z`;
-      const last = points.at(-1);
-      return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Realized P&L trend">
+      const line = smoothPath(points.map((p, i) => [x(i), y(p.v)]));
+      const y0 = y(0).toFixed(1), area = `${line}L${x(points.length - 1).toFixed(1)},${y0}L${x(0).toFixed(1)},${y0}Z`;
+      return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="P&L trend">
         <defs>
-          <clipPath id="${id}-up"><rect x="0" y="0" width="${W}" height="${y(0)}"/></clipPath>
-          <clipPath id="${id}-dn"><rect x="0" y="${y(0)}" width="${W}" height="${H}"/></clipPath>
+          <clipPath id="${id}-up"><rect x="0" y="0" width="${W}" height="${y0}"/></clipPath>
+          <clipPath id="${id}-dn"><rect x="0" y="${y0}" width="${W}" height="${H}"/></clipPath>
+          <linearGradient id="${id}-gu" gradientUnits="userSpaceOnUse" x1="0" y1="${P}" x2="0" y2="${y0}"><stop offset="0" stop-color="var(--gain)" stop-opacity=".35"/><stop offset="1" stop-color="var(--gain)" stop-opacity=".04"/></linearGradient>
+          <linearGradient id="${id}-gd" gradientUnits="userSpaceOnUse" x1="0" y1="${y0}" x2="0" y2="${H - P}"><stop offset="0" stop-color="var(--loss)" stop-opacity=".04"/><stop offset="1" stop-color="var(--loss)" stop-opacity=".35"/></linearGradient>
         </defs>
-        <line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="#d1d5db" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>
-        <path d="${area}" fill="var(--gain)" opacity=".15" clip-path="url(#${id}-up)"/>
-        <path d="${area}" fill="var(--loss)" opacity=".15" clip-path="url(#${id}-dn)"/>
-        <path d="${line}" fill="none" stroke="var(--gain)" stroke-width="2" vector-effect="non-scaling-stroke" clip-path="url(#${id}-up)"/>
-        <path d="${line}" fill="none" stroke="var(--loss)" stroke-width="2" vector-effect="non-scaling-stroke" clip-path="url(#${id}-dn)"/>
+        <line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="#d1d5db" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>
+        <path d="${area}" fill="url(#${id}-gu)" clip-path="url(#${id}-up)"/>
+        <path d="${area}" fill="url(#${id}-gd)" clip-path="url(#${id}-dn)"/>
+        <path d="${line}" fill="none" stroke="var(--gain)" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke" clip-path="url(#${id}-up)"/>
+        <path d="${line}" fill="none" stroke="var(--loss)" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke" clip-path="url(#${id}-dn)"/>
       </svg>`;
     }
 
-    // Plain trend line (indigo) for a value that is always positive, e.g. current value.
-    // Open positions: what they cost (held qty × buy price) against what they are worth at the live price (LTP).
-    // There is no price history, so this compares two numbers instead of drawing a line over time.
-    function costVsNow() {
-      const cost = HOLDINGS.reduce((a, h) => a + (h.invested || 0), 0), now = stocksValue(), diff = now - cost;
-      const top = Math.max(cost, now) || 1, w = v => (v / top * 100).toFixed(2);
-      const pct = cost ? diff / cost * 100 : 0;
-      return `<div class="cvn">
-        <div class="cvn-row"><span>Cost</span><div class="cvn-bar"><i style="width:${w(cost)}%;background:#cbd5e1"></i></div><b>${money(cost)}</b></div>
-        <div class="cvn-row"><span>At LTP</span><div class="cvn-bar"><i style="width:${w(now)}%;background:${diff < 0 ? 'var(--loss)' : 'var(--gain)'}"></i></div><b>${money(now)}</b></div>
-        <div class="cvn-diff ${cls(diff)}">${signedMoney(diff)} (${sign(diff)}${num.format(Math.abs(pct))}%) unrealized</div></div>`;
+    // Open positions, invested → present: the line starts at the invested amount (the dashed level) and, position by position
+    // (oldest buy first), adds each one's gain or subtracts its loss at the LTP, ending at the present value.
+    // Losses take it down (red, below the dashed line), gains take it up (green). E.g. ₹9 invested, ₹6 now: it starts at the top and ends ₹3 lower.
+    const openRows = () => HOLDINGS.slice().sort((a, b) => new Date(a.buy_date) - new Date(b.buy_date))
+      .map(h => { const live = !dash(h.ltp_now); return { h, live, inv: h.invested || 0, now: live ? h.value : (h.invested || 0) }; });
+    // ---- Current value through the day (like a stock chart): Σ qty × each stock's 5-minute price,
+    // from 9:15 to 3:30 IST, with a dotted line at the previous close. Prices come from the worker's /intraday.
+    let INTRADAY = null, CUR_DAY = null;
+    const IST = 19800, istTime = t => new Date((t + IST) * 1000).toISOString().slice(11, 16);
+    function dayValueSeries() {
+      const S = INTRADAY?.series;
+      if (!S || !Object.keys(S).length || !HOLDINGS.length) return null;
+      const qty = new Map();
+      HOLDINGS.forEach(h => qty.set(h.stock_name, (qty.get(h.stock_name) || 0) + (h.held_qty || 0)));
+      // positions with no intraday prices stay at their current value all day
+      let fixed = 0;
+      HOLDINGS.forEach(h => { if (!S[h.stock_name]) fixed += dash(h.value) ? (h.invested || 0) : h.value; });
+      let prev = fixed;
+      for (const [sym, q] of qty) if (S[sym]) prev += q * (S[sym].prev_close ?? S[sym].points[0][1]);
+      const times = [...new Set(Object.values(S).flatMap(x => x.points.map(p => p[0])))].sort((a, b) => a - b);
+      const at = {}, last = {};
+      const pts = times.map(t => {
+        let v = fixed;
+        for (const [sym, q] of qty) {
+          const sr = S[sym]; if (!sr) continue;
+          let k = at[sym] || 0;
+          while (k < sr.points.length && sr.points[k][0] <= t) last[sym] = sr.points[k++][1];
+          at[sym] = k;
+          v += q * (last[sym] ?? sr.prev_close ?? sr.points[0][1]);
+        }
+        return { t, v };
+      });
+      const day0 = Math.floor((times[0] + IST) / 86400) * 86400 - IST, open = day0 + 9.25 * 3600, close = day0 + 15.5 * 3600;
+      const now = Date.now() / 1000;
+      if (now > pts.at(-1).t && now < close) pts.push({ t: now, v: currentValue() });   // end on the live value shown above
+      return { pts, prev, open, close, day: new Date((day0 + IST) * 1000) };
     }
+    function dayChart() {
+      const D = CUR_DAY = dayValueSeries();
+      if (!D) return null;
+      const W = 200, H = 40, P = 3, vals = D.pts.map(p => p.v), lo = Math.min(D.prev, ...vals), hi = Math.max(D.prev, ...vals), span = hi - lo || 1;
+      const x = t => (P + (Math.min(Math.max(t, D.open), D.close) - D.open) / (D.close - D.open) * (W - 2 * P)).toFixed(2);
+      const y = v => (P + (hi - v) / span * (H - 2 * P)).toFixed(2);
+      const line = D.pts.map((p, i) => `${i ? 'L' : 'M'}${x(p.t)},${y(p.v)}`).join('');
+      const end = D.pts.at(-1), down = end.v < D.prev, col = down ? 'var(--loss)' : 'var(--gain)';
+      const chg = end.v - D.prev, pct = D.prev ? chg / D.prev * 100 : 0;
+      return `<svg class="spark day-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Current value through the day">
+          <path d="${line}L${x(end.t)},${H}L${x(D.pts[0].t)},${H}Z" fill="${col}" opacity=".08"/>
+          <line x1="0" x2="${W}" y1="${y(D.prev)}" y2="${y(D.prev)}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="1 3" vector-effect="non-scaling-stroke"/>
+          <path d="${line}" fill="none" stroke="${col}" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+          <line class="dc-x" x1="0" x2="0" y1="0" y2="${H}" stroke="#94a3b8" stroke-dasharray="2 2" vector-effect="non-scaling-stroke" visibility="hidden"/></svg>
+        <div class="mini-key"><span>Prev. close <b>${money(D.prev)}</b></span><span>Today <b class="${cls(chg)}">${signedMoney(chg)} (${sign(chg)}${num.format(Math.abs(pct))}%)</b></span></div>`;
+    }
+    // Hover on the day chart: the value at that time.
+    function dayChartHover(e, el) {
+      const D = CUR_DAY, svg = el.querySelector('.day-chart');
+      if (!D || !svg) return false;
+      const r = svg.getBoundingClientRect(), f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      const t = D.open + f * (D.close - D.open);
+      const p = D.pts.reduce((b, q) => Math.abs(q.t - t) < Math.abs(b.t - t) ? q : b, D.pts[0]);
+      const xl = svg.querySelector('.dc-x'), px = 3 + (p.t - D.open) / (D.close - D.open) * 194;
+      xl.setAttribute('x1', px); xl.setAttribute('x2', px); xl.setAttribute('visibility', 'visible');
+      const chg = p.v - D.prev;
+      showTip(`<div class="t-lbl">${esc(D.day.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' }))} · ${istTime(p.t)}</div>`
+        + tipRow('Value', rupees(p.v)) + tipRow('vs prev. close', `<span class="${tipCls(chg)}">${signedMoney(chg)}</span>`), e.clientX, e.clientY);
+      return true;
+    }
+    function costVsNow() {
+      const day = dayChart();
+      if (day) return day;
+      const rows = openRows();
+      if (!rows.length) return '<div class="mini-key">No open positions</div>';
+      let d = 0;
+      const pts = [{ v: 0 }, ...rows.map(r => ({ v: d += r.now - r.inv }))];
+      const inv = rows.reduce((a, r) => a + r.inv, 0), now = inv + d;
+      return pnlSpark(pts, 'sum-cur');
+    }
+    function costVsNowTip() {
+      const rows = openRows(), up = rows.filter(r => r.now >= r.inv), dn = rows.filter(r => r.now < r.inv);
+      const inv = rows.reduce((a, r) => a + r.inv, 0), now = rows.reduce((a, r) => a + r.now, 0);
+      return `<div class="t-lbl">Open positions · invested vs present (LTP)</div>`
+        + tipRow('Invested (qty × buy price)', rupees(inv)) + tipRow('Present value at LTP', rupees(now))
+        + tipRow('Difference', `<span class="${tipCls(now - inv)}">${signedMoney(now - inv)}</span>`)
+        + tipRow(`${plain(up.length)} in profit · ${plain(dn.length)} in loss`, '');
+    }
+    // Unrealized on the open positions: value at LTP − cost (held qty × buy price).
+    const unrealizedNow = () => { const cost = HOLDINGS.reduce((a, h) => a + (h.invested || 0), 0), d = stocksValue() - cost; return { cost, d, pct: cost ? d / cost * 100 : 0 }; };
+    // Buy charges on what is still held (a partly sold position keeps its share of the charges).
+    const openBuyCharges = () => HOLDINGS.reduce((a, h) => a + (h.buy_charges || 0) * (h.buy_qty ? (h.held_qty ?? h.buy_qty) / h.buy_qty : 1), 0);
+    // Big Current value number + its % vs bought (incl. buy charges), green if up, red if down.
+    const curValueHtml = () => {
+      const u = unrealizedNow(), base = u.cost + openBuyCharges(), d = currentValue() - base, pct = base ? d / base * 100 : 0;
+      return `${rupees(currentValue())} <span class="sl-pct ${cls(d)}">${sign(d)}${num.format(Math.abs(pct))}%</span>`;
+    };
+    const curSub = () => {
+      const u = unrealizedNow(), ch = openBuyCharges(), d = currentValue() - (u.cost + ch);
+      return `Bought ${rupees(u.cost + ch)} (<span class="neg">${signedMoney(-ch)}</span> charges)<br>${plain(HOLDINGS.length)} open positions · <span class="${cls(d)}">${signedMoney(d)}</span> ${d < 0 ? 'loss' : 'profit'}`;
+    };
     // Current value at each live tick (this session), for the small trend line.
 
     // cols: [header, key, formatter, isNumeric]
@@ -988,14 +1380,17 @@
       const body = rows.map(r => `<tr ${rowAttrs ? rowAttrs(r) : ''}>` +
         cols.map(c => `<td class="${c[3] ? 'num' : ''}">${c[2](r[c[1]], r)}</td>`).join('') + '</tr>').join('');
       const foot = footer ? '<tfoot><tr>' + cols.map((c, i) =>
-        `<td class="${c[3] ? 'num' : ''}">${i === 0 ? (footer.__label || 'Total') : (c[1] in footer ? c[2](footer[c[1]], footer) : '')}</td>`).join('') + '</tr></tfoot>' : '';
+        `<td class="${c[3] ? 'num' : ''}">${i === 0 ? (footer.__label || 'Total') : (c[1] in footer ? (footer[c[1]]?.__html ?? c[2](footer[c[1]], footer)) : '')}</td>`).join('') + '</tr></tfoot>' : '';
       return `<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody>${foot}</table></div>`;
     }
 
     // ---------- tooltip ----------
     function showTip(html, x, y) {
-      tip.innerHTML = html;
+      tip.innerHTML = html; delete tip.dataset.rk;
       tip.style.display = 'block';
+      placeTip(x, y);
+    }
+    function placeTip(x, y) {
       const r = tip.getBoundingClientRect();
       let left = x + 16, top = y + 16;
       if (left + r.width > innerWidth - 8) left = x - r.width - 16;
@@ -1003,7 +1398,7 @@
       tip.style.left = Math.max(8, left) + 'px';
       tip.style.top = Math.max(8, top) + 'px';
     }
-    function hideTip() { tip.style.display = 'none'; }
+    function hideTip() { tip.style.display = 'none'; delete tip.dataset.rk; }
     const tipRow = (k, v) => `<div class="t-row"><span>${k}</span><span>${v}</span></div>`;
     const tipCls = v => v > 0 ? 'up' : v < 0 ? 'down' : '';
     function bindTip(el, html) {
@@ -1026,7 +1421,7 @@
           stock_name: st.stock_name, buy_date: st.buy_date, buy_qty: st.buy_qty, buy_price: st.buy_price,
           sell_date: st.sell_date, net_profit: st.net_profit,
           open: !['Sold', 'CLOSED'].includes(st.status), held_qty: st.held_qty ?? st.buy_qty, target: b.overview?.target,
-          ltp: st.ltp ?? st.current_price ?? null,
+          ltp: st.ltp ?? st.current_price ?? null, buy_charges: +st.buy_charges || 0,
         })));
         (s.trades || []).forEach(t => out.push({
           kind: s.type, strategy: s.strategy, group: '',
@@ -1035,7 +1430,7 @@
           open: t.status === 'OPEN' || t.status === 'PARTIAL',
           held_qty: t.held_qty ?? (t.buy_qty || 0) - (t.sell_qty || 0), units: t.units,
           target: dash(s.target_pct) ? null : s.target_pct * 100,
-          ltp: t.ltp ?? t.current_price ?? null,
+          ltp: t.ltp ?? t.current_price ?? null, buy_charges: +t.buy_charges || 0,
         }));
       });
       out.forEach(p => {
@@ -1376,7 +1771,7 @@
             { value: sub.free_cash, color: '#cbd5e1', label: 'Free', text: rupees(sub.free_cash || 0) },
           ]),
           capitalNote(s, sub), '', explainCapital(s, sub, sm.total_investment || 0, sub.deployed_cash || 0, sub.free_cash || 0))}
-        ${kpi(`Net profit${help(HELP.net)}`, signed(sm.net_profit),
+        ${kpi(`Net P&amp;L${help(HELP.net)}`, signed(sm.net_profit) + pctOf(sm.net_profit, inflows(s) || sm.total_investment).replace('pct-of', 'sl-pct pct-of'),
           miniSplit([
             { value: wins, color: 'var(--gain)', label: 'Profit trades' },
             { value: losses, color: 'var(--loss)', label: 'Loss trades' },
@@ -1435,7 +1830,8 @@
             { value: sm.free_cash, color: '#cbd5e1', label: 'Free', text: rupees(sm.free_cash || 0) },
           ]),
           capitalNote(s, sub), '', explainCapital(s, sub, sm.total_investment || 0, deployed, sm.free_cash || 0))}
-        ${kpi(`Net profit${help(HELP.net)}`, signed(sm.net_profit),
+        ${stratCurCard(s.strategy)}
+        ${kpi(`Net P&amp;L${help(HELP.net)}`, signed(sm.net_profit) + pctOf(sm.net_profit, inflows(s) || sm.total_investment).replace('pct-of', 'sl-pct pct-of'),
           miniSplit([
             { value: inProfit, color: 'var(--gain)', label: 'In profit' },
             { value: inLoss, color: 'var(--loss)', label: 'In loss' },
@@ -1446,7 +1842,8 @@
             ' ', `• Gross profit (sell value − buy value): ${sgnR(pnl)}`, `• Charges (brokerage + govt): −${rupees(soldCharges)}`, `= Net profit ${sgnR(sm.net_profit || 0)}`,
             ' ', 'Stocks still held are not counted until they are sold.')
           : explainNet(pnl, soldCharges, sm.net_profit || 0, sold.length, 'rotation'))}
-        ${hasBrk ? kpi(`Brokerage (incl. GST)${help(HELP.brokerage)}`, money(brk),
+        ${''/* Charges / Brokerage card — removed from the basket page.
+        hasBrk ? kpi(`Brokerage (incl. GST)${help(HELP.brokerage)}`, money(brk),
           miniSplit([
             { value: brk, color: 'var(--bsk)', label: 'Brokerage', text: rupees(brk) },
             { value: govt, color: '#cbd5e1', label: 'Govt', text: rupees(govt) },
@@ -1457,7 +1854,7 @@
             { value: buyChg, color: 'var(--bsk)', label: 'Buy', text: rupees(buyChg) },
             { value: sellChg, color: '#cbd5e1', label: 'Sell', text: rupees(sellChg) },
           ]),
-          'Brokerage split not in data yet')}
+          'Brokerage split not in data yet') */}
         ${kpi(`Profit paid out${help(HELP.paidOut)}`, money(paid),
           miniSplit([
             { value: paid, color: 'var(--gain)', label: 'Paid', text: rupees(paid) },
@@ -1572,8 +1969,20 @@
       LIVE_INFO = { at: new Date(), missing: d.missing || [], source: d.source };
       setPrices(Object.entries(d.prices || {}).map(([stock_name, v]) => ({ stock_name, ltp: v.ltp })));
     }
+    const INTRADAY_URL = LTP_WORKER.replace(/\/ltp$/, '/intraday');
+    let intraTimer = null;
+    async function fetchIntraday() {
+      const names = heldNames();
+      if (!names.length) return;
+      const r = await fetch(INTRADAY_URL + '?s=' + encodeURIComponent(names.join(',')), { cache: 'no-store' });
+      if (!r.ok) throw new Error('Intraday answered ' + r.status);
+      INTRADAY = await r.json();
+      const g = document.getElementById('sl-cur-graph'); if (g) g.innerHTML = costVsNow();
+    }
     function startLiveFeed() {
-      clearInterval(liveTimer);
+      clearInterval(liveTimer); clearInterval(intraTimer);
+      const intra = () => fetchIntraday().catch(() => {});   // no intraday (old worker) → the card keeps the invested → present line
+      intra(); intraTimer = setInterval(intra, 60000);
       const tick = first => fetchLive()
         .then(() => { const was = LIVE_STATE; LIVE_STATE = 'live'; setLivePill(); if (first || was !== 'live') route(); })
         .catch(err => { LIVE_STATE = 'off'; LIVE_INFO = { error: err.message }; setLivePill(); });
@@ -1600,6 +2009,10 @@
     // Update the open-positions table and the card in place (no full re-render, hover stays put).
     function updateLiveDom() {
       updateOverviewLive();
+      document.querySelectorAll('[id^="k-rinv-"]').forEach(el => {
+        const b = (ROT.s?.baskets || []).find(x => x.basket === el.id.slice(7)); if (b) el.outerHTML = rotInvestedCard(b);
+      });
+      document.querySelectorAll('[id^="k-cur-"]').forEach(el => { el.outerHTML = stratCurCard(decodeURIComponent(el.id.slice(6 + 'strategy-'.length))); });
       updateLiveCells();
       const tbl = document.getElementById('holdings');
       if (!tbl) return;
@@ -1691,9 +2104,9 @@
           : '<div class="legend-note">Current prices aren’t available yet — unrealized P&amp;L for open positions will appear here once live prices (LTP) are added.</div>'}`;
     }
 
-    // Current value = open stocks at today's price (cost if no price yet) + free cash.
+    // Current value = open stocks at today's price (cost if no price yet). Free cash is not included.
     const stocksValue = () => HOLDINGS.reduce((a, h) => a + (dash(h.value) ? (h.invested || 0) : h.value), 0);
-    const currentValue = () => stocksValue() + ((DATA.totals?.overall || DATA.totals || {}).free_cash || 0);
+    const currentValue = () => stocksValue();
     // ---------- date range (header filter) ----------
     let RANGE = { from: null, to: null, label: 'All time' };   // Date objects, inclusive; null = open
     const dayStart = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
@@ -1737,12 +2150,76 @@
 
     // ---------- overview: one summary line + one interactive table (Zerodha Console style) ----------
     let OV_TAB = 'subs';          // 'subs' | 'open'
+    let OV_CHART = 'all';         // overview profit graph: 'all' | 'individual' | 'basket'
     let OV_FILTER = 'all';        // 'all' | 'individual' | 'basket' | 'action'
     let OV_SORT = { key: '', dir: -1 };
     let OV_Q = '';
     let OV_ORDER = [];            // strategy names in table order (drawer prev / next follows it)
 
     const inflows = s => (s.capital_history || []).filter(h => h.amount > 0).reduce((a, h) => a + h.amount, 0);
+
+    // ---------- Returns: absolute, CAGR, XIRR (whole account) ----------
+    // Money the client put in (funding, top-ups) and got back (withdrawals, closing payouts, profit payouts),
+    // plus what the account holds today (open stocks at LTP + free cash). Moves between subscriptions are internal, so ignored.
+    const PAYOUT_TYPES = ['payout', 'payout_mutual_fund'];
+    function clientFlows() {
+      const flows = [];   // [date, amount] — − = client put money in, + = client got money back
+      STRATEGIES.forEach(s => {
+        (s.capital_history || []).forEach(h => {
+          if (['funding', 'top_up'].includes(h.type)) flows.push([new Date(h.date), -Math.abs(h.amount)]);
+          else if (['withdrawal', 'closing_payout'].includes(h.type)) flows.push([new Date(h.date), Math.abs(h.amount)]);
+        });
+        // profit paid to the client: dated at each sale (the data has no separate payout dates), scaled to the amount paid
+        const sub = SUBS.find(x => x.strategy === s.strategy) || {}, paid = sub.profit_paid_out || 0;
+        if (paid > 0 && PAYOUT_TYPES.includes(s.payout_type || sub.payout_type)) {
+          const sold = [...(s.baskets || []).flatMap(b => b.stocks || []), ...(s.trades || [])].filter(t => t.sell_date && +t.net_profit > 0);
+          const tot = sold.reduce((a, t) => a + +t.net_profit, 0);
+          if (tot) sold.forEach(t => flows.push([new Date(t.sell_date), paid * t.net_profit / tot]));
+        }
+      });
+      return flows.filter(f => !isNaN(f[0]));
+    }
+    function xirr(flows) {
+      if (!flows.some(f => f[1] < 0) || !flows.some(f => f[1] > 0)) return null;
+      const t0 = Math.min(...flows.map(f => +f[0]));
+      const npv = r => flows.reduce((a, [d, v]) => a + v / Math.pow(1 + r, (d - t0) / 864e5 / 365), 0);
+      let lo = -0.9999, hi = 100;
+      if (npv(lo) * npv(hi) > 0) return null;
+      for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; npv(m) > 0 ? lo = m : hi = m; }
+      return (lo + hi) / 2 * 100;
+    }
+    function clientReturns() {
+      const flows = clientFlows(), now = new Date();
+      const putIn = -flows.filter(f => f[1] < 0).reduce((a, f) => a + f[1], 0);
+      if (!putIn) return null;
+      const back = flows.filter(f => f[1] > 0).reduce((a, f) => a + f[1], 0);
+      // Only booked (sold) profit counts: open stocks are taken at what they cost (buy price + buy charges), not at LTP,
+      // so price moves on stocks still held do not change these returns.
+      const holds = unrealizedNow().cost + openBuyCharges() + ((DATA.totals?.overall || DATA.totals || {}).free_cash || 0);
+      const gain = back + holds - putIn, abs = gain / putIn * 100;
+      const start = Math.min(...flows.filter(f => f[1] < 0).map(f => +f[0])), days = Math.max((now - start) / 864e5, 1);
+      const cagr = (Math.pow(Math.max(1 + gain / putIn, 0), 365 / days) - 1) * 100;
+      return { putIn, back, holds, gain, abs, cagr, xirr: xirr([...flows, [now, holds]]), days: Math.round(days), start: new Date(start) };
+    }
+    const pctHtml = v => v === null || !isFinite(v) ? '—' : `<span class="${cls(v)}">${sign(v)}${num.format(Math.abs(v))}%</span>`;
+    // Returns card, laid out like the other cards: XIRR as the big number, absolute return and CAGR under it,
+    // and a bar of what was put in vs the gain.
+    function returnsCard() {
+      const R = clientReturns();
+      if (!R) return '';
+      const since = R.start.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+      const h = 'How much the client’s money has grown from <b>stocks already sold</b> (booked profit only), for the whole account. Stocks still held are counted at what they cost, so their price moves are not mixed in.<br><br>'
+        + '<b>XIRR</b> — yearly return that counts the date of every money movement (each investment, top-up, withdrawal and profit payout). The most accurate; mutual-fund and broker statements use it.<br><br>'
+        + '<b>Absolute</b> — total growth, not counting time: (holds now + paid back − put in) ÷ put in.<br><br>'
+        + '<b>CAGR</b> — the absolute return turned into a yearly rate, as if all the money went in on the first day. Use it to compare with an FD or the Nifty.<br><br>'
+        + `Put in ${rupees(R.putIn)} · paid back ${rupees(R.back)} · holds now ${rupees(R.holds)} (open stocks at cost + free cash) · booked gain ${signedMoney(R.gain)} · ${plain(R.days)} days since ${since}. Profit payouts are dated at the sale that made them.`;
+      const gainCol = R.gain < 0 ? 'var(--loss)' : 'var(--gain)';
+      return `<div class="sum-card" id="ret-card"><div class="sl-label">Booked returns · XIRR${help(h)}</div>
+        <div class="sl-value">${pctHtml(R.xirr)} <span class="sl-pct sl-unit">a year</span></div>
+        <div class="sl-sub">Absolute ${pctHtml(R.abs)} · CAGR ${pctHtml(R.cagr)}</div>
+        <div class="sum-graph">${miniSplit([{ value: R.putIn, color: '#4f46e5', label: 'Put in', text: shortInr(R.putIn) },
+          { value: Math.abs(R.gain), color: gainCol, label: R.gain < 0 ? 'Booked loss' : 'Booked gain', text: shortInr(R.gain) }])}</div></div>`;
+    }
     const sgnShort = v => `<span class="${cls(v)}">${sign(v)}${shortInr(v)}</span>`;
     const shortInr = v => inr.format(Math.abs(v));   // exact amount, no lakh / k shortening
 
@@ -1789,14 +2266,15 @@
         const stocks = hold.reduce((a, h) => a + (dash(h.value) ? (h.invested || 0) : h.value), 0);
         const unr = hold.reduce((a, h) => a + (h.unrealized || 0), 0);
         const ended = ['Moved', 'Closed'].includes(statusOf(s.status_label ? s : sub));
-        const current = ended ? 0 : (sub.free_cash || 0) + stocks;
+        const current = ended ? 0 : stocks;
         const putIn = inflows(s) || sub.capital || 0;
+        const cost = hold.reduce((a, h) => a + (h.invested || 0) + (h.buy_charges || 0) * (h.buy_qty ? (h.held_qty ?? h.buy_qty) / h.buy_qty : 1), 0);
         const realized = rangeOn() ? realizedIn(sub.strategy) : (sub.realized_pandl || 0);
         const pnl = realized + unr;
         const u = sub.units || s.units;
         return { sub, s, name: sub.strategy, type: sub.type, capital: sub.capital || 0, current, pnl, unr, realized, gross: grossOf(s),
           deployed: ended ? 0 : (sub.deployed_cash || 0), free: ended ? 0 : (sub.free_cash || 0), paid: sub.profit_paid_out || 0, rot: rotationOf(s),
-          ret: putIn ? pnl / putIn * 100 : 0, units: u, held: u ? u.held / (u.total || 1) : 0, note: nextNote(s, sub), open: hold.length };
+          ret: putIn ? pnl / putIn * 100 : 0, putIn, cost: ended ? 0 : cost, units: u, held: u ? u.held / (u.total || 1) : 0, note: nextNote(s, sub), open: hold.length };
       });
     }
 
@@ -1819,9 +2297,61 @@
       <span class="pbar ${r.pnl < 0 ? 'neg' : ''}"><i style="width:${Math.abs(r.pnl) / maxAbs * 100}%"></i></span></div>`;
     const SUB_COLS = [
       ['name', 'Subscription', false], ['status', 'Status', false], ['capital', 'Capital', true], ['deployed', 'Deployed', true], ['free', 'Free cash', true],
-      ['current', 'Current value', true], ['realized', 'Realized P&amp;L', true], ['pnl', 'Total P&amp;L', true], ['paid', 'Profit paid out', true],
+      ['current', 'Current value', true], ['gross', 'Gross P&amp;L', true], ['realized', 'Net P&amp;L', true], ['paid', 'Profit treatment', true],
       ['open', 'Open positions', true],
     ];
+    // Current value cell: amount, and % vs what the open stocks cost (buy price + buy charges).
+    const curCell = r => r.current ? `${rupees(r.current)}<div class="sub2">${pctOf(r.current - r.cost, r.cost)}</div>` : '—';
+    // Current value of one subscription's open stocks: shares × LTP, vs what they cost (buy price + buy charges).
+    function stratCur(name) {
+      if (!HOLDINGS.length) { HOLDINGS = TRADES.filter(x => x.open); HOLDINGS.forEach(applyPrice); }   // strategy page opened directly
+      const hold = HOLDINGS.filter(h => h.strategy === name);
+      const now = hold.reduce((a, h) => a + (dash(h.value) ? (h.invested || 0) : h.value), 0);
+      const inv = hold.reduce((a, h) => a + (h.invested || 0), 0);
+      const ch = hold.reduce((a, h) => a + (h.buy_charges || 0) * (h.buy_qty ? (h.held_qty ?? h.buy_qty) / h.buy_qty : 1), 0);
+      return { n: hold.length, now, inv, ch, cost: inv + ch, d: now - inv - ch };
+    }
+    // Run fn with HOLDINGS narrowed to one subscription (the overview graph code works on HOLDINGS).
+    function onlyHold(name, fn) {
+      const keep = HOLDINGS;
+      HOLDINGS = keep.filter(h => h.strategy === name);
+      try { return fn(); } finally { HOLDINGS = keep; }
+    }
+    // Hover on a subscription's Current value graph (one listener for every page, survives re-renders).
+    document.addEventListener('pointermove', e => {
+      const g = e.target.closest?.('.cur-graph');
+      if (!g) return;
+      const pred = g.dataset.group ? (h => h.group === g.dataset.group) : (h => h.strategy === g.dataset.strat);
+      onlyHoldBy(pred, () => { if (!dayChartHover(e, g)) showTip(costVsNowTip(), e.clientX, e.clientY); });
+    });
+    document.addEventListener('pointerout', e => {
+      const g = e.target.closest?.('.cur-graph');
+      if (g && !g.contains(e.relatedTarget)) { hideTip(); g.querySelector('.dc-x')?.setAttribute('visibility', 'hidden'); }
+    });
+    // Running rotation: Invested card shows what the held stocks are worth now, with the invested → now line graph.
+    function rotInvestedCard(b) {
+      if (!HOLDINGS.length) { HOLDINGS = TRADES.filter(x => x.open); HOLDINGS.forEach(applyPrice); }
+      const hold = HOLDINGS.filter(h => h.group === b.basket);
+      const inv = hold.reduce((a, h) => a + (h.invested || 0), 0);
+      const now = hold.reduce((a, h) => a + (dash(h.value) ? (h.invested || 0) : h.value), 0), d = now - inv;
+      return `<div class="rinv" id="k-rinv-${esc(b.basket)}">${kpi('Invested', money(inv),
+        '',
+        `Now <b>${rupees(now)}</b> · <span class="${cls(d)}">${signedMoney(d)}</span>${pctOf(d, inv)}`, '',
+        L(`Invested in the held stocks: ${rupees(inv)} (shares × buy price)`, `• Worth now: ${rupees(now)} (shares × LTP)`, `• Difference: ${signedMoney(d)} — unrealized, not booked until the basket sells`))}</div>`;
+    }
+    function onlyHoldBy(pred, fn) {
+      const keep = HOLDINGS;
+      HOLDINGS = keep.filter(pred);
+      try { return fn(); } finally { HOLDINGS = keep; }
+    }
+    function stratCurCard(name) {
+      const c = stratCur(name);
+      return kpi(`Current value${help('What this subscription’s open stocks are worth now: shares × today’s price. Free cash is not included. Bought = buy price + buy charges.')}`,
+        c.n ? rupees(c.now) + pctOf(c.d, c.cost).replace('pct-of', 'sl-pct pct-of') : '—',
+        c.n ? `<div class="cur-graph" tabindex="0" data-strat="${esc(name)}">${onlyHold(name, costVsNow)}</div>` : '',
+        c.n ? `${plain(c.n)} open · <span class="${cls(c.d)}">${signedMoney(c.d)}</span> ${c.d < 0 ? 'loss' : 'profit'} (incl. <span class="neg">${signedMoney(-c.ch)}</span> charges)` : 'No open stocks',
+        'k-cur-' + slug(name));
+    }
     function subsTableHtml() {
       const rows = filteredRows();
       OV_ORDER = rows.map(r => r.name);
@@ -1839,20 +2369,20 @@
           <td class="num">${rupees(r.capital)}</td>
           <td class="num">${r.deployed ? rupees(r.deployed) : '<span class="sub2">—</span>'}</td>
           <td class="num">${r.free ? rupees(r.free) : '<span class="sub2">—</span>'}</td>
-          <td class="num" data-live="current">${r.current ? rupees(r.current) : '—'}</td>
-          <td class="num"><span class="${cls(r.realized)}">${r.realized ? signedMoney(r.realized) : '₹0'}</span>${r.gross ? `<div class="sub2" data-help="Gross profit: sell value − buy value, before charges. Realized P&amp;L above is after charges.">gross <span class="${cls(r.gross)}">${sgnR(r.gross)}</span></div>` : ''}</td>
-          <td class="num" data-live="pnl">${pnlCell(r, maxAbs)}</td>
-          <td class="num">${r.paid ? rupees(r.paid) : '<span class="sub2">—</span>'}</td>
+          <td class="num" data-live="current">${curCell(r)}</td>
+          <td class="num">${r.gross ? `<span class="${cls(r.gross)}">${sgnR(r.gross)}</span><div class="sub2">${pctOf(r.gross, r.putIn)}</div>` : '<span class="sub2">—</span>'}</td>
+          <td class="num"><span class="${cls(r.realized)}">${r.realized ? signedMoney(r.realized) : '₹0'}</span><div class="sub2">${pctOf(r.realized, r.putIn)}</div></td>
+          <td class="num">${r.paid ? `${rupees(r.paid)}<div class="sub2">${pctOf(r.paid, r.putIn)}</div>` : '<span class="sub2">—</span>'}</td>
           <td class="num">${r.open || '<span class="sub2">0</span>'}${u ? `<div class="sub2" data-help="${plain(u.held)} of ${plain(u.total)} units hold a stock">${plain(u.held)}/${plain(u.total)} units</div>` : ''}</td>
         </tr>`;
       }).join('');
-      const K = ['capital', 'deployed', 'free', 'current', 'realized', 'gross', 'pnl', 'paid', 'open'];
+      const K = ['capital', 'deployed', 'free', 'current', 'realized', 'gross', 'pnl', 'paid', 'open', 'putIn', 'cost'];
       const tot = Object.fromEntries(K.map(k => [k, rows.reduce((a, r) => a + (r[k] || 0), 0)]));
       const sgn = v => `<span class="${cls(v)}">${signedMoney(v)}</span>`;
       return `<table id="subs-table"><thead><tr>${th}</tr></thead><tbody>${body || `<tr><td colspan="10" class="empty">No subscriptions match.</td></tr>`}</tbody>
         <tfoot><tr><td>Total · ${rows.length}</td><td></td><td class="num">${rupees(tot.capital)}</td><td class="num">${rupees(tot.deployed)}</td><td class="num">${rupees(tot.free)}</td>
-        <td class="num" data-live="cur-tot">${rupees(tot.current)}</td><td class="num">${sgn(tot.realized)}<div class="sub2">gross ${sgnR(tot.gross)}</div></td>
-        <td class="num" data-live="pnl-tot">${sgn(tot.pnl)}</td><td class="num">${rupees(tot.paid)}</td><td class="num">${tot.open}</td></tr></tfoot></table>`;
+        <td class="num" data-live="cur-tot">${curCell(tot)}</td><td class="num"><span class="${cls(tot.gross)}">${sgnR(tot.gross)}</span><div class="sub2">${pctOf(tot.gross, tot.putIn)}</div></td><td class="num">${sgn(tot.realized)}<div class="sub2">${pctOf(tot.realized, tot.putIn)}</div></td>
+        <td class="num">${rupees(tot.paid)}<div class="sub2">${pctOf(tot.paid, tot.putIn)}</div></td><td class="num">${tot.open}</td></tr></tfoot></table>`;
     }
 
     // Top line: the four numbers a client asks for first, each a card with a small graph.
@@ -1872,27 +2402,30 @@
         ${item(`Total capital${help(HELP.capital)}`, rupees(o.capital), 'Money in all subscriptions',
           miniSplit([{ value: o.deployed_cash || 0, color: '#4f46e5', label: 'Deployed', text: shortInr(o.deployed_cash || 0) },
                      { value: o.free_cash || 0, color: '#cbd5e1', label: 'Free', text: shortInr(o.free_cash || 0) }]))}
-        ${item(`Current value${help(HELP.current + ' The bars compare what the open positions cost with what they are worth at the live price.')}`, rupees(cur), `${plain(HOLDINGS.length)} open positions at LTP + free cash ${rupees((DATA.totals?.overall || DATA.totals || {}).free_cash || 0)}`, costVsNow(), 'sl-cur')}
-        ${item(`Booked P&amp;L${help('Profit or loss on stocks already sold, after brokerage and government charges. Stocks still held are not counted. The line shows it adding up over time — hover it.')}`,
-          `<span class="${cls(realized)}">${signedMoney(realized)}</span>`,
-          'On stocks already sold', pnlSpark(pts, 'sum-pnl'), 'sl-pnl')}
-        ${item(`Profit paid out${help(HELP.payout)}`, rupees(paid), due ? `${shortInr(due)} closing payout to pay` : 'Nothing pending',
+        ${item(`Current value${help(HELP.current + ' The graph is today’s value through the day, 9:15 to 3:30 (open positions at each 5-minute price); the dotted line is yesterday’s close. Hover it for the value at any time.')}`, curValueHtml(), curSub(), costVsNow(), 'sl-cur')}
+        ${item(`Net P&amp;L${help('Profit or loss on stocks already sold, after brokerage and government charges. Stocks still held are not counted. Paid out = profit already sent to the client; To pay = closing payout still due. The line shows it adding up over time — hover it.')}`,
+          `<span class="${cls(realized)}">${signedMoney(realized)}</span>${pctOf(realized, rows.reduce((a, r) => a + r.putIn, 0)).replace('pct-of', 'sl-pct pct-of')}`,
+          `<span class="key-dot" style="background:var(--gain)"></span>Paid out <b>${rupees(paid)}</b> · <span class="key-dot" style="background:#f59e0b"></span>To pay <b>${rupees(due)}</b>`,
+          pnlSpark(pts, 'sum-pnl'), 'sl-pnl')}
+        ${''/* Profit paid out card — commented out for now.
+        item(`Profit paid out${help(HELP.payout)}`, rupees(paid), due ? `${shortInr(due)} closing payout to pay` : 'Nothing pending',
           miniSplit([{ value: paid, color: 'var(--gain)', label: 'Paid', text: shortInr(paid) },
-                     { value: due, color: '#f59e0b', label: 'To pay', text: shortInr(due) }]))}
+                     { value: due, color: '#f59e0b', label: 'To pay', text: shortInr(due) }])) */}
+        ${returnsCard()}
       </div>`;
     }
     // Hover lists for the summary graphs.
     function bindSummaryTips() {
+      const cv = document.getElementById('sl-cur-graph');
+      if (cv) {
+        cv.tabIndex = 0;
+        cv.addEventListener('pointermove', e => { if (!dayChartHover(e, cv)) showTip(costVsNowTip(), e.clientX, e.clientY); });
+        cv.addEventListener('pointerleave', () => { hideTip(); cv.querySelector('.dc-x')?.setAttribute('visibility', 'hidden'); });
+      }
       const g = document.getElementById('sl-pnl-graph');
       const series = profitSeries(TRADES.filter(t => !rangeOn() || inRange(t.sell_date)));
-      if (g && series.length) { g.tabIndex = 0; bindTip(g, () => `<div class="t-lbl">Realized P&amp;L adding up</div>` +
+      if (g && series.length) { g.tabIndex = 0; bindTip(g, () => `<div class="t-lbl">Net P&amp;L adding up</div>` +
         series.slice(-12).map(p => tipRow(day(p.time), `<span class="${tipCls(p.pnl)}">${signedMoney(p.pnl)}</span> <small class="${tipCls(p.realized)}">(${signedMoney(p.realized)} that day)</small>`)).join('')); }
-      const c = document.getElementById('sl-cur-graph');
-      if (c) { c.tabIndex = 0; bindTip(c, () => {
-        const atCost = HOLDINGS.filter(h => dash(h.ltp_now)), cost = HOLDINGS.reduce((a, h) => a + (h.invested || 0), 0), now = stocksValue();
-        return `<div class="t-lbl">Open positions · cost vs live price</div>` + tipRow('Cost (qty × buy price)', rupees(cost)) + tipRow('Value at LTP', rupees(now))
-          + tipRow('Unrealized', `<span class="${tipCls(now - cost)}">${signedMoney(now - cost)}</span>`)
-          + (atCost.length ? tipRow('No live price, counted at cost', esc(atCost.map(h => h.stock_name).join(', '))) : ''); }); }
     }
 
     function renderOverview() {
@@ -1913,6 +2446,7 @@
       };
       main.innerHTML = `
         ${summaryLine()}
+        ${ovProfitChart()}
         <div class="toolbar">
           <div class="seg seg-top" role="tablist">${tab('subs', 'Subscriptions', all.length)}${tab('open', 'Open positions', HOLDINGS.length)}</div>
           <div class="pills">${pill('all', 'All')}${pill('individual', 'Individual')}${pill('basket', 'Basket')}${pill('action', '⚑ Needs attention')}</div>
@@ -1927,6 +2461,7 @@
       bindRows();
       bindSummaryTips();
       main.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { OV_TAB = b.dataset.tab; renderOverview(); }));
+      main.querySelectorAll('[data-ovc]').forEach(b => b.addEventListener('click', () => { if (b.disabled) return; OV_CHART = b.dataset.ovc; RPC_PLAYED.delete('ov:' + OV_CHART); renderOverview(); }));
       main.querySelectorAll('[data-filter]').forEach(b => b.addEventListener('click', () => { OV_FILTER = b.dataset.filter; renderOverview(); }));
       main.querySelectorAll('[data-sort]').forEach(th => th.addEventListener('click', () => {
         const k = th.dataset.sort;
@@ -1948,19 +2483,21 @@
       const cur = document.getElementById('sl-cur');
       if (!cur) return;
       const cv = currentValue();
-      cur.textContent = rupees(cv);
+      cur.innerHTML = curValueHtml();
       const cg = document.getElementById('sl-cur-graph'); if (cg) cg.innerHTML = costVsNow();
+      const cs = document.getElementById('sl-cur-sub'); if (cs) cs.innerHTML = curSub();
+      const rc = document.getElementById('ret-card'); if (rc) rc.outerHTML = returnsCard();
       const rows = subRows();   // the Booked P&L card does not move with prices
       const tbl = document.getElementById('subs-table');
       if (tbl) {
         const byName = new Map(rows.map(r => [slug(r.name), r]));
         const maxAbs = Math.max(1, ...rows.map(r => Math.abs(r.pnl)));
         const shown = rows.filter(r => OV_ORDER.includes(r.name));
-        const ct = tbl.querySelector('[data-live="cur-tot"]'); if (ct) ct.textContent = rupees(shown.reduce((a, r) => a + r.current, 0));
+        const ct = tbl.querySelector('[data-live="cur-tot"]'); if (ct) ct.innerHTML = curCell({ current: shown.reduce((a, r) => a + r.current, 0), cost: shown.reduce((a, r) => a + r.cost, 0) });
         const pt = tbl.querySelector('[data-live="pnl-tot"]'); if (pt) { const v = shown.reduce((a, r) => a + r.pnl, 0); pt.innerHTML = `<span class="${cls(v)}">${signedMoney(v)}</span>`; }
         tbl.querySelectorAll('tbody tr[data-go]').forEach(tr => {
           const r = byName.get(tr.dataset.go); if (!r) return;
-          const c = tr.querySelector('[data-live="current"]'); if (c) c.textContent = r.current ? rupees(r.current) : '—';
+          const c = tr.querySelector('[data-live="current"]'); if (c) c.innerHTML = curCell(r);
           const p = tr.querySelector('[data-live="pnl"]'); if (p) p.innerHTML = pnlCell(r, maxAbs);
         });
       }
@@ -1984,7 +2521,8 @@
       return `<span data-help="${esc(tip)}">${badge(l)}</span>`; };
     const STOCK_STATUS_HELP = { 'Partially bought': 'Fewer shares were bought than ordered. The money for the rest stays as residual cash.', 'Partially sold': 'Some shares are sold, the rest are still held. The sell order for the rest stays open.', Held: 'Still held.', OPEN: 'Still held.', Sold: 'All shares sold.', CLOSED: 'All shares sold.', INTRADAY: 'Bought and sold the same day.' };
     // Basket columns: Replacement and Sold qty only when a row needs them.
-    const basketCols = rows => stockCols.filter(c => (c[1] !== 'replacement' || rows.some(x => x.replaces || (x.replacement && x.replacement.status !== 'not_applicable')))
+    // Residual cash only matters while the rotation runs; a sold rotation hides it.
+    const basketCols = (rows, sold = false) => stockCols.filter(c => (!sold || c[1] !== 'residual_cash') && (c[1] !== 'replacement' || rows.some(x => x.replaces || (x.replacement && x.replacement.status !== 'not_applicable')))
       && (c[1] !== 'sell_qty' || rows.some(x => x.sell_fill)));
     const stockCols = [
       ['Stock', 'stock_name', v => `<strong>${esc(v)}</strong>`],
@@ -2001,8 +2539,8 @@
       ['Sell price', 'sell_price', money, true],
       ['Sell amt', 'sell_amt', money, true],
       ['Sell chg', 'sell_charges', money, true],
-      ['Gross profit', 'pandl', signed, true],
-      ['Net profit', 'net_profit', signed, true],
+      ['Gross profit', 'pandl', (v, r) => signed(v) + pctOf(v, (r.buy_amt || (r.buy_qty || 0) * (r.buy_price || 0))), true],
+      ['Net profit', 'net_profit', (v, r) => signed(v) + pctOf(v, (r.buy_amt || (r.buy_qty || 0) * (r.buy_price || 0))), true],
       ['Status', 'status', statusBadge],
     ];
     // Basket stocks sold inside a rotation that is still running (force exit), and what is still waiting.
@@ -2056,11 +2594,11 @@
       ['Sell qty', 'sell_qty', (v, r) => sellQtyCell(r), true],
       ['Sell price', 'sell_price', money, true],
       ['Sell amt', 'sell_amt', money, true],
-      ['Gross profit', 'pandl', signed, true],
+      ['Gross profit', 'pandl', (v, r) => signed(v) + pctOf(v, (r.buy_amt || (r.buy_qty || 0) * (r.buy_price || 0))), true],
       ['Brokerage', 'brokerage_incl_gst', money, true],
       ['Govt & other', 'govt_and_other_charges', money, true],
       ['Total charges', 'total_charges', money, true],
-      ['Net profit', 'net_profit', signed, true],
+      ['Net profit', 'net_profit', (v, r) => signed(v) + pctOf(v, (r.buy_amt || (r.buy_qty || 0) * (r.buy_price || 0))), true],
       ['Bought as', 'buy_type', (v, r) => text(v) + (r.top_up_id ? ' <span class="tag topup">Top-up</span>' : '') + (r.moved_from ? ` <span class="tag move">from ${esc(r.moved_from)}</span>` : '')],
       ['Sold as', 'sell_type', v => v === 'Book move' || v === 'Subscription move' ? '<span class="tag move">Moved</span>'
         : v === 'Unsubscribed' ? '<span class="tag unsub">Unsubscribed</span>' : text(v)],
@@ -2086,8 +2624,32 @@
     }
     tradeCols.forEach(liveCol);
     stockCols.forEach(liveCol);
+
+    // Total row of a basket rotation that still holds stocks: the data's totals only count sold stocks, so add the
+    // held stocks at today's price — Sell amt / Value = sold amount + held qty × LTP, Gross profit = booked + unrealized.
+    // Spans carry the open stocks (name:qty:cost) so the live tick can redo the sums.
+    function rotFooter(b) {
+      const t = b.stock_totals || {}, st = b.stocks || [], open = st.filter(isOpenRow);
+      if (!open.length) return t;
+      const sold = st.filter(x => !isOpenRow(x));
+      const baseVal = sold.reduce((a, x) => a + (+x.sell_amt || 0), 0), basePl = sold.reduce((a, x) => a + (+x.pandl || 0), 0);
+      const buyAmt = st.reduce((a, x) => a + (+x.buy_amt || 0), 0);
+      const list = open.map(x => `${x.stock_name}:${liveQty(x)}:${+x.buy_price * liveQty(x)}`).join(';');
+      const span = kind => `<span data-live="${kind}" data-list="${esc(list)}" data-base="${kind === 'tval' ? baseVal : basePl}" data-buy="${buyAmt}">${rotTotHtml(kind, list, kind === 'tval' ? baseVal : basePl, buyAmt)}</span>`;
+      const none = { __html: '<span class="sub2">—</span>' };   // nothing sold yet: no sell charges, net profit only after the sale
+      return { ...t, ...(sold.length ? {} : { sell_charges: none, net_profit: none }),
+        sell_amt: { __html: `${span('tval')}<small class="ltp-tag" data-help="Sold amount + held stocks at today’s price">${sold.length ? 'incl. now' : 'now'}</small>` },
+        pandl: { __html: `${span('tunr')}<small class="ltp-tag" data-help="${sold.length ? 'Booked gross profit on sold stocks + unrealized P&amp;L on held stocks.' : 'Unrealized P&amp;L on the held stocks: current value − buy value. Not booked yet.'}">${sold.length ? 'incl. unrealized' : 'unrealized'}</small>` },
+      };
+    }
+    function rotTotHtml(kind, list, base, buyAmt) {
+      let v = +base;
+      list.split(';').forEach(e => { const [n, q, cost] = e.split(':'), p = PRICES.get(n); v += kind === 'tval' ? (dash(p) ? +cost : q * p) : (dash(p) ? 0 : q * p - cost); });
+      return kind === 'tval' ? money(v) : signed(v) + pctOf(v, buyAmt);
+    }
     function updateLiveCells() {
       document.querySelectorAll('[data-live]').forEach(el => {
+        if (el.dataset.live === 'tval' || el.dataset.live === 'tunr') { el.innerHTML = rotTotHtml(el.dataset.live, el.dataset.list, el.dataset.base, +el.dataset.buy); return; }
         const p = PRICES.get(el.dataset.s);
         if (dash(p)) return;
         const q = +el.dataset.q, cost = +el.dataset.cost;
@@ -2154,7 +2716,7 @@
             wait ? `• ${plain(wait)} unit${wait > 1 ? 's are' : ' is'} empty, waiting for the fund manager to pick a stock` : '',
             ...st.filter(partFilled).map(x => `• ${x.stock_name}: only ${plain(x.buy_qty)} of ${plain(x.buy_fill.ordered_qty)} shares could be bought — the rest of its unit (${rupees(x.residual_cash || 0)}) stays as residual cash`),
             ...st.filter(x => x.sell_fill).map(x => `• ${x.stock_name}: ${plain(x.sell_qty)} of ${plain(x.sell_fill.ordered_qty)} shares sold so far, ${plain(x.sell_fill.left_qty)} still on sale. The rotation's profit is booked when every share is sold.`)))}
-        ${kpi('Invested', money(o.invested),
+        ${!done && st.some(isOpenRow) ? rotInvestedCard(b) : kpi('Invested', money(o.invested),
           miniSplit([
             { value: o.invested, color: 'var(--blue)', label: 'Invested', text: rsInr(o.invested || 0) },
             { value: o.residual_cash, color: '#cbd5e1', label: 'Residual', text: rsInr(o.residual_cash || 0) },
@@ -2170,7 +2732,7 @@
             { value: sellChg, color: '#cbd5e1', label: 'Sell', text: rupees(sellChg) },
           ]),
           `Buy ${rupees(buyChg)} · sell ${done || sellChg ? rupees(sellChg) : '—'}`, '', explainCharges(brk, govt))}
-        ${kpi(`Net profit${help(HELP.net)}`, net === null ? (soldRows.length ? signed(soFar) : '—') : signed(net),
+        ${kpi(`Net P&amp;L${help(HELP.net)}`, net === null ? (soldRows.length ? signed(soFar) : '—') : signed(net),
           miniSplit([
             { value: up, color: 'var(--gain)', label: 'Stocks up' },
             { value: down, color: 'var(--loss)', label: 'Down' },
@@ -2188,7 +2750,7 @@
       return `
         <div class="basket" data-basket="${esc(b.basket)}" style="--bk-edge:${c.edge};--bk-head:${c.head};--bk-row:${c.row}">
           <div>
-            ${table(basketCols(b.stocks || []), b.stocks || [], { footer: b.stock_totals, rowAttrs: r => `data-stock="${esc(r.stock_name)}" data-open="${!isSold(r)}" class="${tradeRowClass(r)}"` })}
+            ${table(basketCols(b.stocks || [], isSold(b)), b.stocks || [], { footer: rotFooter(b), rowAttrs: r => `data-stock="${esc(r.stock_name)}" data-open="${!isSold(r)}" class="${tradeRowClass(r)}"` })}
           </div>
         </div>`;
     }
@@ -2314,7 +2876,7 @@
         tops.length ? ['topups', 'Top-ups', tops.length] : null,
         hist.length ? ['money', 'Money in &amp; out', hist.length] : null].filter(Boolean);
       body = `<div class="toolbar dt-toolbar"><div class="seg seg-sub seg-top" role="tablist" aria-label="Sections">${stabs.map(([id, label, n], i) =>
-          `<button type="button" role="tab" data-stab="${id}" aria-selected="${i === 0}" data-help="${esc({ main: s.baskets ? HELP.rotation : 'Every stock bought and sold in this subscription.', topups: HELP.topups, money: HELP.money }[id])}">${label} <span class="seg-count">${n}</span></button>`).join('')}</div></div>
+          `<button type="button" role="tab" data-stab="${id}" aria-selected="${i === 0}" data-help="${esc({ main: s.baskets ? HELP.rotation : 'Every stock bought and sold in this subscription.', topups: HELP.topups, money: HELP.money }[id])}">${label} <span class="seg-count">${n}</span></button>`).join('')}</div>${s.baskets && s.baskets.length ? rotViewSwitch() : ''}</div>
         <div class="stab-panel" data-stab="main">${body}</div>
         ${tops.length ? `<div class="stab-panel" data-stab="topups" hidden>${topUpsTable(s)}</div>` : ''}
         ${hist.length ? `<div class="stab-panel" data-stab="money" hidden>${moneyTable(s)}</div>` : ''}`;
@@ -2331,7 +2893,7 @@
           ${card('Total investment', money(sm.total_investment))}
           ${'free_cash' in sm ? card('Free cash', money(sm.free_cash)) : ''}
           ${!('free_cash' in sm) && 'deployed_cash' in sub ? card('Deployed cash', money(sub.deployed_cash)) : ''}
-          ${card('Net profit', signed(sm.net_profit))}
+          ${card('Net P&amp;L', signed(sm.net_profit) + pctOf(sm.net_profit, inflows(s) || sm.total_investment))}
           ${(() => { const b = brokerageByStrategy([s])[0]; return b.rows ? card('Brokerage (incl. GST)', b.available ? money(b.brokerage) : '<span style="font-size:13px;color:var(--muted)">Not in data yet</span>') : ''; })()}
           ${'profit_paid_out' in sm ? card('Profit paid out', money(sm.profit_paid_out)) : ''}
           ${sub.returned_to_bank ? card(statusOf(s) === 'Closed' ? 'Paid out on close' : 'Returned to bank', money(sub.returned_to_bank)) : ''}
@@ -2351,7 +2913,46 @@
       dbody.querySelectorAll('.seg-sub [data-stab]').forEach(btn => btn.addEventListener('click', () => showStab(btn.dataset.stab)));
     }
 
+    // How to see the rotations, in any combination: the profit graph (on / off) and below it either every rotation's
+    // stock tables one after another (List) or one row per rotation where a click opens that rotation (Table).
+    // Graph + List, Graph + Table, only Graph, only List or only Table — at least one is always on.
+    const RV_IC = {
+      graph: '<path d="M3 3v18h18"/><path d="m7 15 4-5 4 3 5-7"/>',
+      list: '<rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/>',
+      table: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 9v12"/>',
+    };
+    const rvOn = k => k === 'graph' ? ROT.graph : ROT.body === k;
+    const rvBtn = (k, l, h) => `<button type="button" data-rview="${k}" aria-pressed="${rvOn(k)}" data-help="${h}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${RV_IC[k]}</svg><span>${l}</span></button>`;
+    const rotViewSwitch = () => `<div class="view-sw" role="group" aria-label="Show">
+      ${rvBtn('graph', 'Graph', 'Show or hide the profit graph')}<i class="view-sep"></i>
+      ${rvBtn('list', 'List', 'Every rotation’s stocks, one table after another. Click again to hide.')}${rvBtn('table', 'Table', 'One row per rotation — click a rotation to open only that one. Click again to hide.')}<i class="view-sep"></i>
+      <button type="button" data-rcmp aria-pressed="${ROT.mode === 'compare'}" data-help="Compare rotations side by side, as graphs"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20V10M12 20V4M18 20v-7"/></svg><span>Compare</span></button></div>`;
+    document.addEventListener('click', e => {
+      const b = e.target.closest?.('[data-rcmp]'); if (!b || !ROT.s) return;
+      if (ROT.mode === 'compare') ROT.mode = rotModeFor();
+      else {
+        const all = rotRows(ROT.s);
+        if (ROT.sel.size < 2) { ROT.sel = new Set(all.filter(r => r.done).slice(-3).map(r => r.i)); if (ROT.sel.size < 2) ROT.sel = new Set(all.slice(-2).map(r => r.i)); }
+        ROT.mode = 'compare';
+      }
+      b.setAttribute('aria-pressed', ROT.mode === 'compare');
+      renderRotPane();
+    });
+    const rotModeFor = () => ROT.body === 'table' ? 'list' : ROT.body === 'list' ? 'all' : 'none';
+    document.addEventListener('click', e => {
+      const b = e.target.closest?.('[data-rview]'); if (!b) return;
+      const k = b.dataset.rview;
+      if (k === 'graph') { if (ROT.graph && !ROT.body) return; ROT.graph = !ROT.graph; }      // keep at least one on
+      else if (ROT.body === k) { if (!ROT.graph) return; ROT.body = null; }
+      else ROT.body = k;
+      ROT.mode = rotModeFor();
+      document.querySelectorAll('[data-rview]').forEach(x => x.setAttribute('aria-pressed', rvOn(x.dataset.rview)));
+      document.querySelector('[data-rcmp]')?.setAttribute('aria-pressed', 'false');
+      if (k === 'graph' && ROT.graph && ROT.s) RPC_PLAYED.delete(ROT.s.strategy);   // play the graph's intro again
+      renderRotPane();
+    });
     function showStab(id) {
+      dbody.querySelector('.view-sw')?.toggleAttribute('hidden', id !== 'main');
       dbody.querySelectorAll('.seg-sub [data-stab]').forEach(b => b.setAttribute('aria-selected', b.dataset.stab === id));
       dbody.querySelectorAll('.stab-panel').forEach(p => p.hidden = p.dataset.stab !== id);
     }
@@ -2362,7 +2963,7 @@
     // Show one rotation's panel on a basket strategy page and hide the others.
     // ---------- basket rotations: list (compare) → one rotation (full page) → side-by-side compare ----------
     // No nested tables: the list is flat and sortable; a rotation opens as its own view with older / newer arrows.
-    const ROT = { s: null, mode: 'list', i: 0, sel: new Set(), f: 'all', q: '', sort: 'n', dir: -1 };
+    const ROT = { graph: true, body: 'list', s: null, mode: 'list', i: 0, sel: new Set(), f: 'all', q: '', sort: 'n', dir: -1 };
     const rotRows = s => (s.baskets || []).map((b, i) => {
       const o = b.overview || {}, st = b.stocks || [], done = isSold(b);
       const end = done ? new Date(o.sell_date) : new Date(DATA?.as_of || Date.now());
@@ -2381,15 +2982,18 @@
       ROT.s = s; ROT.sel = new Set(); ROT.f = 'all'; ROT.q = '';
       const n = (s.baskets || []).length;
       if (!n) return '<div class="empty">No baskets yet.</div>';
-      ROT.mode = n === 1 ? 'detail' : 'list'; ROT.i = n - 1;
+      ROT.mode = rotModeFor(); ROT.i = n - 1;   // graph / list: every rotation's stocks one after another; table: rotations table
       return `<div class="rot-pane">${rotPaneHtml()}</div>`;
     }
     function rotPaneHtml() {
-      return ROT.mode === 'detail' ? rotDetailHtml() : ROT.mode === 'compare' ? rotCompareHtml() : rotListHtml();
+      const chart = ROT.graph && ['all', 'list', 'none', 'detail'].includes(ROT.mode) ? rotProfitChart(ROT.s) : '';
+      return chart + (ROT.mode === 'all' ? rotAllHtml() : ROT.mode === 'detail' ? rotDetailHtml() : ROT.mode === 'compare' ? rotCompareHtml() : ROT.mode === 'none' ? '' : rotListHtml());
     }
     function renderRotPane() {
       const pane = dbody.querySelector('.rot-pane'); if (!pane) return;
+      if (ROT.mode !== 'compare') CMP_PLAYED = '';
       pane.innerHTML = rotPaneHtml();
+      pane.querySelectorAll('.cmpg-card:not(.still) .cmpg-net[data-count]').forEach(el => countUp(el));
       const q = pane.querySelector('.rot-tools input'); if (q && ROT.q) { q.value = ROT.q; }
       pane.closest('.stab-panel')?.scrollTo?.(0, 0);
       if (window.lucide) lucide.createIcons();
@@ -2436,11 +3040,503 @@
         <div class="legend-note"><span>Click a rotation to open it. Click a column name to sort.</span></div>`;
     }
 
+    // All rotations on one page, newest first: a heading, the rotation's summary strip and its stock table.
+    // Net profit adding up, rotation by rotation, on a real date axis: each rotation is a segment from its buy date to its
+    // sell date, so its width is exactly the days it was held, and it climbs by the net profit booked when it sold.
+    // Gaps between rotations stay flat; the running rotation is a dashed flat segment up to today (nothing booked yet).
+    // Stat in the graph header: label, then value (and an optional small note or win marks) on one line.
+    const rpcStat = (k, v, sub = '', vc = '') => `<div class="rpc-stat"><span class="rpc-k">${k}</span><span class="rpc-v"><b class="${vc}">${v}</b>${sub}</span></div>`;
+    const rpcWins = (w, n) => `<small class="${w === n ? 'pos' : ''}">${Math.round(w / Math.max(1, n) * 100)}%</small>`;
+    const RPC_PLAYED = new Map();   // strategy → when its chart intro started
+    function rotProfitChart(s) {
+      const rows = rotRows(s).filter(r => r.o.buy_date).sort((a, b) => new Date(a.o.buy_date) - new Date(b.o.buy_date));
+      if (!rows.length || !rows.some(r => r.done)) return '';
+      const today = new Date(DATA?.as_of || Date.now());
+      const t0 = +new Date(rows[0].o.buy_date), t1 = Math.max(+today, ...rows.map(r => r.done ? +new Date(r.o.sell_date) : +today));
+      let cum = 0;
+      const seg = rows.map(r => {
+        const a = +new Date(r.o.buy_date), b = r.done ? +new Date(r.o.sell_date) : +today;
+        const from = cum; if (r.done) cum += r.net || 0;
+        return { r, a, b, from, to: cum, days: Math.round((b - a) / 864e5) };
+      });
+      const done = seg.filter(g => g.r.done), run = seg.find(g => !g.r.done), lastDone = done.at(-1);
+      const lo = Math.min(0, ...seg.map(x => x.to)), hiRaw = Math.max(1, ...seg.map(x => x.to)), hi = hiRaw * 1.24;
+      const W = 1600, L = 84, R = 28, B = 40, pw = W - L - R, x = t => L + (t - t0) / ((t1 - t0) || 1) * pw;
+      // Every rotation gets its full label, inside the top of its column: across when it fits, upright when the column is narrow.
+      const labels = seg.map(g => {
+        const x1 = x(g.a), x2 = Math.max(x(g.b), x1 + 2), cx = (x1 + x2) / 2, w = x2 - x1;
+        const long = `R${g.r.n} · ${g.days} ${g.days === 1 ? 'day' : 'days'}`, short = `R${g.r.n} · ${g.days}d`;
+        const text = long.length * 6.6 + 12 <= w ? long : short;
+        return { text, cx, up: short.length * 6.6 + 10 > w };
+      });
+      const T = 22, H = 400, ph = H - T - B;
+      const y = v => T + (hi - v) / ((hi - lo) || 1) * ph;
+      const f1 = v => v.toFixed(1);
+      // Smooth line through ₹0 at the start, each rotation's start and its sale (no overshoot between them).
+      const LP = [], segIdx = new Map();
+      const addPt = (px, py) => { const q = LP.at(-1); if (q && Math.abs(q[0] - px) < .5) { q[1] = py; return; } LP.push([px, py]); };
+      addPt(x(t0), y(0));
+      seg.forEach((g, i) => { addPt(x(g.a), y(g.from)); if (g.r.done) { const k = LP.length - 1; addPt(x(g.b), y(g.to)); if (LP.length - 1 > k) segIdx.set(i, k); } });
+      const SEGS = smoothSegs(LP), d = `M${f1(LP[0][0])},${f1(LP[0][1])}` + SEGS.join('');
+      const endX = run ? x(run.a) : x(lastDone.b);
+      const area = `${d}L${f1(endX)},${f1(y(lo))}L${f1(x(t0))},${f1(y(lo))}Z`;
+      const ticks = [0, 1, 2, 3, 4].map(i => lo + (hiRaw - lo) * i / 4);
+      const grid = ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${f1(y(v))}" y2="${f1(y(v))}" class="rpc-grid"/><text x="${L - 12}" y="${f1(y(v) + 4)}" text-anchor="end" class="rpc-ax">${esc(shortInr(v))}</text>`).join('');
+      const mt = []; for (let m = new Date(new Date(t0).getFullYear(), new Date(t0).getMonth() + 1, 1); +m <= t1; m.setMonth(m.getMonth() + 1)) mt.push(new Date(m));
+      const xt = mt.map(m => `<line x1="${f1(x(+m))}" x2="${f1(x(+m))}" y1="${T}" y2="${T + ph}" class="rpc-vgrid"/><text x="${f1(x(+m))}" y="${H - 10}" text-anchor="middle" class="rpc-ax">${m.toLocaleDateString('en-IN', { month: 'short' })}${m.getMonth() === 0 ? ' ' + m.getFullYear() : ''}</text>`).join('');
+      const colOf = g => !g.r.done ? '#94a3b8' : (g.r.net || 0) < 0 ? '#ef4444' : '#16a34a';
+      // Each rotation is a soft column behind the line, as wide as the days it was held (no bars).
+      const back = [];
+      const parts = seg.map((g, i) => {
+        const x1 = x(g.a), x2 = Math.max(x(g.b), x1 + 2), w = x2 - x1, col = colOf(g);
+        const k = segIdx.get(i), lseg = g.r.done ? `<path class="rpc-lseg" d="${k === undefined ? `M${f1(x1)},${f1(y(g.from))}L${f1(x(g.b))},${f1(y(g.to))}` : `M${f1(LP[k][0])},${f1(LP[k][1])}${SEGS[k]}`}" stroke="${col}"/>` : '';
+        const lb = labels[i];
+        const cls_ = `${g.r.done ? '' : 'running'} ${i % 2 ? 'odd' : ''}`, st = `--d:${(i * 90 + 250)}ms`;
+        back.push(`<g class="rpc-back ${cls_}" data-k="${i}" style="${st}">
+          <rect class="rpc-col" x="${f1(x1)}" y="${T}" width="${f1(w)}" height="${ph}"/>
+          <line class="rpc-edge" x1="${f1(x1)}" x2="${f1(x1)}" y1="${T}" y2="${T + ph}"/>
+          ${lb.up ? `<g transform="translate(${f1(lb.cx - 4)},${T + 10}) rotate(90)"><text class="rpc-col-t">${lb.text}</text></g>`
+            : `<text class="rpc-col-t" x="${f1(lb.cx)}" y="${T + 18}" text-anchor="middle">${lb.text}</text>`}</g>`);
+        return `<g class="rpc-seg ${cls_}" data-k="${i}" data-rot="${g.r.i}" style="${st}">
+          ${lseg}
+          ${g.r.done ? `<circle class="rpc-dot" cx="${f1(x(g.b))}" cy="${f1(y(g.to))}" r="5" fill="#fff" stroke="${col}"/>` : ''}
+          <rect class="rpc-hit" x="${f1(x1)}" y="${T - 22}" width="${f1(w)}" height="${ph + 22}" fill="transparent"/></g>`;
+      }).join('');
+      const runLine = run ? `<line class="rpc-run" x1="${f1(x(run.a))}" x2="${f1(x(run.b))}" y1="${f1(y(run.from))}" y2="${f1(y(run.from))}"/>` : '';
+      const ex = x(lastDone.b), ey = y(lastDone.to), right = ex > W - 260;
+      const endLbl = `<g class="rpc-end"><circle class="rpc-pulse" cx="${f1(ex)}" cy="${f1(ey)}" r="7"/><circle class="rpc-enddot" cx="${f1(ex)}" cy="${f1(ey)}" r="6"/>
+        <rect x="${f1(right ? ex - 158 : ex + 14)}" y="${f1(ey - 36)}" width="144" height="28" rx="14" class="rpc-pill"/>
+        <text x="${f1(right ? ex - 86 : ex + 86)}" y="${f1(ey - 17.5)}" text-anchor="middle" class="rpc-pill-t">${esc(signedMoney(lastDone.to))}</text></g>`;
+      ROT.chart = seg;
+      ROT.geo = { L, pw, T, ph, t0, t1, W, x, y };
+      const best = done.reduce((b, g) => (g.r.net || 0) > (b.r.net || 0) ? g : b, done[0]);
+      const heldDays = done.reduce((a, g) => a + g.days, 0);
+      const avgDays = Math.round(heldDays / done.length);
+      const wins = done.filter(g => (g.r.net || 0) > 0).length;
+      const putIn = inflows(s) || s.summary?.total_investment || 0, onCap = putIn ? lastDone.to / putIn * 100 : null;
+      const span = Math.round((t1 - t0) / 864e5);
+      // The intro plays once per basket; re-renders (live prices arriving, filters) show the finished chart.
+      // The intro plays when the page opens. A re-render soon after (live prices arriving) carries on from where it was
+      // instead of snapping to the end; later re-renders show the chart finished.
+      const p0 = RPC_PLAYED.get(s.strategy), ago = p0 === undefined ? 0 : performance.now() - p0, still = ago > 2600;
+      if (p0 === undefined) RPC_PLAYED.set(s.strategy, performance.now());
+      if (!still) setTimeout(() => {
+        document.querySelectorAll('.rpc-big[data-count]:not(.counted)').forEach(el => countUp(el, ago));
+        if (ago) document.querySelectorAll('.rot-chart:not(.rpc-still)').forEach(c => c.getAnimations({ subtree: true }).forEach(a => { try { a.currentTime = (a.currentTime || 0) + ago; } catch (e) {} }));
+      }, 0);
+      return `<div class="rot-chart ${still ? 'rpc-still' : ''}">
+          <div class="rpc-hero">
+            <div class="rpc-title">
+              <span class="rpc-eyebrow">Booked net profit · ${esc(s.strategy)}</span>
+              <div class="rpc-big ${still ? 'counted' : ''}" data-count="${lastDone.to}">${esc(signedMoney(still ? lastDone.to : 0))}</div>
+              <div class="rpc-delta">${onCap === null ? '' : `<span class="rpc-pct ${lastDone.to < 0 ? 'neg' : ''}">${lastDone.to < 0 ? '▼' : '▲'} ${num.format(Math.abs(onCap))}% on ${esc(rupees(putIn))}</span>`}
+                <span>${plain(done.length)} rotations sold over ${plain(span)} days${run ? ` · Rotation ${plain(run.r.n)} running` : ''}</span></div>
+            </div>
+            <div class="rpc-stats">
+              ${rpcStat('Profitable rotations', `${plain(wins)}/${plain(done.length)}`, rpcWins(wins, done.length))}
+              ${rpcStat('Avg. held', `${plain(avgDays)} days`)}
+              ${rpcStat('Best rotation', `R${plain(best.r.n)}`, `<small class="${cls(best.r.net)}">${signedMoney(best.r.net || 0)}</small>`)}
+            </div>
+          </div>
+          <svg class="rpc" viewBox="0 0 ${W} ${H}" role="img" aria-label="Net profit adding up over the rotations">
+            <defs>
+              <linearGradient id="rpc-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22c55e" stop-opacity=".22"/><stop offset=".7" stop-color="#22c55e" stop-opacity=".04"/><stop offset="1" stop-color="#10b981" stop-opacity="0"/></linearGradient>
+              <linearGradient id="rpc-line" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22c55e"/><stop offset="1" stop-color="#15803d"/></linearGradient>
+              <linearGradient id="rpc-bar-pos" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#059669"/></linearGradient>
+              <linearGradient id="rpc-bar-neg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fb7185"/><stop offset="1" stop-color="#e11d48"/></linearGradient>
+              <pattern id="rpc-bar-run" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#e2e8f0"/><rect width="5" height="10" fill="#cbd5e1"/></pattern>
+              <filter id="rpc-glow" x="-5%" y="-30%" width="110%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            ${back.join('')}${grid}${xt}
+            <path class="rpc-area" d="${area}" fill="url(#rpc-area)"/>
+            <path class="rpc-line" d="${d}" pathLength="1" filter="url(#rpc-glow)"/>
+            ${runLine}${parts}${endLbl}
+            <g class="rpc-cross"><line class="rpc-cl" x1="0" x2="0" y1="${T}" y2="${T + ph}"/><circle class="rpc-cdot" r="5"/>
+              <g class="rpc-ctag"><rect rx="8" height="26" y="-13"/><text y="5" text-anchor="middle"></text></g>
+              <g class="rpc-dtag"><rect rx="6" height="22" y="${T + ph - 24}"/><text y="${T + ph - 9}" text-anchor="middle"></text></g></g>
+          </svg>
+          <div class="rpc-legend"><span><i class="col"></i>One column = one rotation · width = days held</span><span><i class="run"></i>Running — not booked yet</span>
+            <span class="rpc-hint">Hover a rotation for its stocks · click to open it</span></div>
+        </div>`;
+    }
+    // Overview graph: booked net profit adding up over time, for everything, or only individual, or only basket.
+    // One dot per day something was sold; hover a day for what was sold and how much each stock made.
+    const OVC = {};
+    function ovProfitChart() {
+      const kinds = { all: 'Overall', individual: 'Individual', basket: 'Basket' };
+      const has = k => k === 'all' ? TRADES.length : TRADES.some(t => t.kind === k);
+      if (!has(OV_CHART)) OV_CHART = 'all';
+      const mode = OV_CHART, trades = TRADES.filter(t => mode === 'all' || t.kind === mode);
+      const sold = trades.filter(t => t.sell_date && !dash(t.net_profit));
+      const subsN = k => subRows().filter(r => k === 'all' || r.type === k).length;
+      const pills = `<div class="pills ovc-pills">${Object.entries(kinds).map(([k, l]) => `<button type="button" data-ovc="${k}" aria-pressed="${mode === k}" ${has(k) ? '' : 'disabled'}>${l} <span>${subsN(k)}</span></button>`).join('')}</div>`;
+      if (!sold.length) return `<div class="rot-chart ov-chart"><div class="rpc-hero"><div class="rpc-title"><span class="rpc-eyebrow">Booked net profit · ${kinds[mode]}</span>
+        <div class="sub2" style="margin-top:8px">Nothing sold yet${mode === 'all' ? '' : ` in ${kinds[mode].toLowerCase()} subscriptions`}.</div></div>${pills}</div></div>`;
+      // one point per sale day, with the running total for each kind
+      const byDay = new Map();
+      sold.slice().sort((a, b) => new Date(a.sell_date) - new Date(b.sell_date)).forEach(t => {
+        const d = new Date(t.sell_date); d.setHours(12, 0, 0, 0);
+        if (!byDay.has(+d)) byDay.set(+d, { t: +d, v: 0, ind: 0, bsk: 0, list: [] });
+        const p = byDay.get(+d); p.v += +t.net_profit; p[t.kind === 'individual' ? 'ind' : 'bsk'] += +t.net_profit; p.list.push(t);
+      });
+      let ci = 0, cb = 0;
+      const pts = [...byDay.values()].map(p => { ci += p.ind; cb += p.bsk; return { ...p, cum: ci + cb, cInd: ci, cBsk: cb }; });
+      const today = +new Date(DATA?.as_of || Date.now());
+      const t0 = Math.min(...trades.map(t => +new Date(t.buy_date)).filter(isFinite), pts[0].t), t1 = Math.max(today, pts.at(-1).t);
+      const both = mode === 'all' && TRADES.some(t => t.kind === 'individual' && t.sell_date) && TRADES.some(t => t.kind !== 'individual' && t.sell_date);
+      const allV = pts.flatMap(p => both ? [p.cum, p.cInd, p.cBsk] : [p.cum]);
+      const lo = Math.min(0, ...allV), hiRaw = Math.max(1, ...allV), hi = hiRaw * 1.18;
+      const W = 1600, L = 84, R = 28, B = 40, T = 22, H = 390, pw = W - L - R, ph = H - T - B;
+      const x = t => L + (t - t0) / ((t1 - t0) || 1) * pw, y = v => T + (hi - v) / ((hi - lo) || 1) * ph, f1 = v => v.toFixed(1);
+      const months = Math.max(1, (t1 - t0) / (30.4 * 864e5)), step = months > 24 ? 3 : months > 12 ? 2 : 1;
+      // Columns behind the line, like the basket graph's rotations: one per month (quarter or year on long histories).
+      const unit = months <= 18 ? 1 : months <= 60 ? 3 : 12;
+      const bStart = t => { const d = new Date(t); return new Date(d.getFullYear(), unit === 12 ? 0 : Math.floor(d.getMonth() / unit) * unit, 1); };
+      const buckets = [];
+      for (let b = bStart(t0); +b <= t1; b = new Date(b.getFullYear(), b.getMonth() + unit, 1)) {
+        const a = Math.max(+b, t0), e = Math.min(+new Date(b.getFullYear(), b.getMonth() + unit, 1), t1), inB = pts.filter(p => p.t >= +b && p.t < e + (e === t1 ? 1 : 0));
+        const prev = pts.filter(p => p.t < +b).at(-1);
+        const from = prev ? prev.cum : 0, sum = inB.reduce((s_, p) => s_ + p.v, 0);
+        const name = unit === 1 ? b.toLocaleDateString('en-IN', { month: 'short' }) + (b.getMonth() === 0 || !buckets.length ? ' ' + String(b.getFullYear()).slice(2) : '')
+          : unit === 3 ? `Q${Math.floor(b.getMonth() / 3) + 1} ${String(b.getFullYear()).slice(2)}` : String(b.getFullYear());
+        const long = unit === 1 ? b.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) : unit === 3 ? `${name.replace(' ', ' 20')} · ${b.toLocaleDateString('en-IN', { month: 'short' })}–${new Date(b.getFullYear(), b.getMonth() + 2, 1).toLocaleDateString('en-IN', { month: 'short' })}` : `Year ${b.getFullYear()}`;
+        buckets.push({ a, b: e, from, to: from + sum, sum, pts: inB, name, long });
+      }
+      const path = key => `M${f1(x(t0))},${f1(y(0))}` + pts.map(p => `L${f1(x(p.t))},${f1(y(p[key]))}`).join('') + `L${f1(x(t1))},${f1(y(pts.at(-1)[key]))}`;
+      const d = path('cum'), area = `${d}L${f1(x(t1))},${f1(y(lo))}L${f1(x(t0))},${f1(y(lo))}Z`;
+      const ticks = [0, 1, 2, 3, 4].map(i => lo + (hiRaw - lo) * i / 4);
+      const grid = ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${f1(y(v))}" y2="${f1(y(v))}" class="rpc-grid"/><text x="${L - 12}" y="${f1(y(v) + 4)}" text-anchor="end" class="rpc-ax">${esc(shortInr(v))}</text>`).join('');
+      const mt = []; for (let m = new Date(new Date(t0).getFullYear(), new Date(t0).getMonth() + 1, 1); +m <= t1; m.setMonth(m.getMonth() + step)) mt.push(new Date(m));
+      const xt = mt.map(m => `<line x1="${f1(x(+m))}" x2="${f1(x(+m))}" y1="${T}" y2="${T + ph}" class="rpc-vgrid"/><text x="${f1(x(+m))}" y="${H - 10}" text-anchor="middle" class="rpc-ax">${m.toLocaleDateString('en-IN', { month: 'short' })}${m.getMonth() < step ? ' ' + m.getFullYear() : ''}</text>`).join('');
+      const back = [], parts = buckets.map((g, i) => {
+        const x1 = x(g.a), x2 = Math.max(x(g.b), x1 + 2), w = x2 - x1, cx = (x1 + x2) / 2, empty = !g.pts.length, col = g.sum < 0 ? '#ef4444' : '#16a34a';
+        const lbl = empty ? g.name : `${g.name} · ${signedMoney(g.sum)}`, fits = lbl.length * 6.3 + 12 <= w, short = g.name, up = !fits && short.length * 6.6 + 10 > w;
+        const text = fits ? lbl : short, st = `--d:${Math.round(i / buckets.length * 900 + 200)}ms`;
+        back.push(`<g class="rpc-back ${i % 2 ? 'odd' : ''} ${empty ? 'empty' : ''}" data-k="${i}" style="${st}">
+          <rect class="rpc-col" x="${f1(x1)}" y="${T}" width="${f1(w)}" height="${ph}"/>
+          <line class="rpc-edge" x1="${f1(x1)}" x2="${f1(x1)}" y1="${T}" y2="${T + ph}"/>
+          ${up ? (w >= 12 ? `<g transform="translate(${f1(cx - 4)},${T + 10}) rotate(90)"><text class="rpc-col-t">${text}</text></g>` : '')
+            : `<text class="rpc-col-t" x="${f1(cx)}" y="${T + 18}" text-anchor="middle">${text}</text>`}</g>`);
+        const lp = `M${f1(x(g.a))},${f1(y(g.from))}` + g.pts.map(p => `L${f1(x(p.t))},${f1(y(p.cum))}`).join('') + `L${f1(x2)},${f1(y(g.to))}`;
+        return `<g class="rpc-seg" data-k="${i}" style="${st}">
+          ${empty ? '' : `<path class="rpc-lseg" d="${lp}" stroke="${col}"/>`}
+          ${empty ? '' : `<circle class="rpc-dot" cx="${f1(x(g.pts.at(-1).t))}" cy="${f1(y(g.to))}" r="${buckets.length > 40 ? 3.5 : 5}" fill="#fff" stroke="${col}"/>`}
+          <rect class="rpc-hit" x="${f1(x1)}" y="${T - 22}" width="${f1(w)}" height="${ph + 22}" fill="transparent"/></g>`;
+      }).join('');
+      const kindLines = both ? `<path class="ovc-kl ind" d="${path('cInd')}" pathLength="1"/><path class="ovc-kl bsk" d="${path('cBsk')}" pathLength="1"/>` : '';
+      const last = pts.at(-1), ex = x(last.t), ey = y(last.cum), right = ex > W - 260;
+      const endLbl = `<g class="rpc-end"><circle class="rpc-pulse" cx="${f1(ex)}" cy="${f1(ey)}" r="7"/><circle class="rpc-enddot" cx="${f1(ex)}" cy="${f1(ey)}" r="6"/>
+        <rect x="${f1(right ? ex - 158 : ex + 14)}" y="${f1(ey - 36)}" width="144" height="28" rx="14" class="rpc-pill"/>
+        <text x="${f1(right ? ex - 86 : ex + 86)}" y="${f1(ey - 17.5)}" text-anchor="middle" class="rpc-pill-t">${esc(signedMoney(last.cum))}</text></g>`;
+      OVC.buckets = buckets; OVC.unit = unit; OVC.pts = pts; OVC.geo = { L, pw, T, ph, t0, t1, x, y }; OVC.both = both;
+      const total = last.cum, cap = subRows().filter(r => mode === 'all' || r.type === mode).reduce((a, r) => a + (r.capital || 0), 0);
+      const wins = sold.filter(t => +t.net_profit > 0).length;
+      const best = pts.reduce((b, p) => p.v > b.v ? p : b, pts[0]), worst = pts.reduce((b, p) => p.v < b.v ? p : b, pts[0]);
+      const span = Math.max(1, Math.round((t1 - t0) / 864e5)), perMonth = total / Math.max(1, span / 30.4);
+      const dShort = t => new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit' });
+      const key = 'ov:' + mode, p0 = RPC_PLAYED.get(key), ago = p0 === undefined ? 0 : performance.now() - p0, still = ago > 2600;
+      if (p0 === undefined) RPC_PLAYED.set(key, performance.now());
+      if (!still) setTimeout(() => {
+        document.querySelectorAll('.rpc-big[data-count]:not(.counted)').forEach(el => countUp(el, ago));
+        if (ago) document.querySelectorAll('.ov-chart:not(.rpc-still)').forEach(c => c.getAnimations({ subtree: true }).forEach(a => { try { a.currentTime = (a.currentTime || 0) + ago; } catch (e) {} }));
+      }, 0);
+      return `<div class="rot-chart ov-chart ${still ? 'rpc-still' : ''}">
+          <div class="rpc-hero">
+            <div class="rpc-title">
+              <span class="rpc-eyebrow">Booked net profit · ${kinds[mode]}</span>
+              <div class="rpc-big ${still ? 'counted' : ''} ${total < 0 ? 'neg' : ''}" data-count="${total}">${esc(signedMoney(still ? total : 0))}</div>
+              <div class="rpc-delta">${cap ? `<span class="rpc-pct ${total < 0 ? 'neg' : ''}">${total < 0 ? '▼' : '▲'} ${num.format(+Math.abs(total / cap * 100).toFixed(2))}% on ${esc(rupees(cap))}</span>` : ''}
+                <span>${plain(sold.length)} stock sale${sold.length === 1 ? '' : 's'} on ${plain(pts.length)} day${pts.length === 1 ? '' : 's'} · since ${dShort(t0)}</span></div>
+            </div>
+            <div class="ovc-side">${pills}
+              <div class="rpc-stats">
+                ${rpcStat('Profitable trades', `${plain(wins)}/${plain(sold.length)}`, rpcWins(wins, sold.length))}
+                ${rpcStat(`Best day <small>· ${dShort(best.t)}</small>`, signedMoney(best.v), '', cls(best.v))}
+                ${rpcStat(`${worst.v < 0 ? 'Worst' : 'Lowest'} day <small>· ${dShort(worst.t)}</small>`, signedMoney(worst.v), '', cls(worst.v))}
+                ${rpcStat('Per month', signedMoney(perMonth), '', cls(perMonth))}
+              </div></div>
+          </div>
+          <svg class="rpc ovc" viewBox="0 0 ${W} ${H}" role="img" aria-label="Booked net profit adding up over time">
+            <defs>
+              <linearGradient id="ovc-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22c55e" stop-opacity=".22"/><stop offset=".7" stop-color="#22c55e" stop-opacity=".04"/><stop offset="1" stop-color="#10b981" stop-opacity="0"/></linearGradient>
+              <linearGradient id="ovc-line" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22c55e"/><stop offset="1" stop-color="#15803d"/></linearGradient>
+              <filter id="ovc-glow" x="-5%" y="-30%" width="110%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            ${back.join('')}${grid}${xt}
+            <path class="rpc-area" d="${area}" fill="url(#ovc-area)"/>
+            ${kindLines}
+            <path class="rpc-line" d="${d}" pathLength="1" filter="url(#ovc-glow)" style="stroke:url(#ovc-line)"/>
+            ${parts}${endLbl}
+            <g class="rpc-cross"><line class="rpc-cl" x1="0" x2="0" y1="${T}" y2="${T + ph}"/><circle class="rpc-cdot" r="5"/>
+              <g class="rpc-ctag"><rect rx="8" height="26" y="-13"/><text y="5" text-anchor="middle"></text></g>
+              <g class="rpc-dtag"><rect rx="6" height="22" y="${T + ph - 24}"/><text y="${T + ph - 9}" text-anchor="middle"></text></g></g>
+          </svg>
+          <div class="rpc-legend"><span><i class="pos"></i>${both ? 'Overall' : kinds[mode]} — booked net profit, adding up</span>
+            ${both ? '<span><i class="ind"></i>Individual</span><span><i class="bsk"></i>Basket</span>' : ''}
+            <span><i class="col"></i>One column = one ${unit === 1 ? 'month' : unit === 3 ? 'quarter' : 'year'}</span>
+            <span class="rpc-hint">Hover a ${unit === 1 ? 'month' : unit === 3 ? 'quarter' : 'year'} for its sales · click to open the subscription</span></div>
+        </div>`;
+    }
+    // Hover on the overview graph: snap to the nearest sale day; crosshair + a card with what was sold that day.
+    function ovcTip(B, i) {
+      const p = { t: B.a, v: B.sum, cum: B.to, list: B.pts.flatMap(q => q.list) };
+      const last = B.pts.at(-1) || { cInd: 0, cBsk: 0 }; p.cInd = last.cInd; p.cBsk = last.cBsk;
+      const prevB = i > 0 ? OVC.buckets[i - 1] : null;
+      const g = new Map();
+      p.list.forEach(t => { const k = t.strategy + '|' + t.stock_name; const o = g.get(k) || { name: t.stock_name, strat: t.strategy, v: 0 }; o.v += +t.net_profit; g.set(k, o); });
+      const items = [...g.values()].sort((a, b) => b.v - a.v), shown = items.slice(0, 10), max = Math.max(1, ...shown.map(i => Math.abs(i.v)));
+      const strats = new Set(items.map(i => i.strat)).size > 1;
+      return `<div class="rtp ovt">
+        <div class="rtp-h"><b>${esc(B.long)}</b><em class="${p.v < 0 ? 'run' : 'sold'}" style="${p.v < 0 ? 'color:#be123c;background:#ffe4e6' : !items.length ? 'color:#64748b;background:#f1f5f9' : ''}">${items.length ? `${plain(p.list.length)} sold` : 'No sales'}</em></div>
+        <div class="rtp-d">${plain(B.pts.length)} day${B.pts.length === 1 ? '' : 's'} with sales${prevB && items.length ? ` · ${prevB.sum ? `${p.v >= prevB.sum ? '▲' : '▼'} vs ${esc(prevB.name)} (${signedMoney(prevB.sum)})` : ''}` : ''}</div>
+        <div class="rtp-hero" style="padding:10px 14px">
+          <div class="rtp-main"><small>Booked in this ${OVC.unit === 1 ? 'month' : OVC.unit === 3 ? 'quarter' : 'year'}</small>
+            <b class="rtp-big ${cls(p.v) || 'pos'}" data-count="${p.v}">${signedMoney(p.v)}</b>
+            <div class="rtp-tags"><span class="rtp-soft">Total after ${signedMoney(p.cum)}</span>
+              ${items.length ? `<span class="rtp-pill">${plain(items.filter(i => i.v > 0).length)} up</span><span class="rtp-pill neg">${plain(items.filter(i => i.v < 0).length)} down</span>` : ''}</div></div>
+        </div>
+        ${OVC.both && items.length ? `<div class="rtp-eq ovt-eq"><div><small>Individual · total</small><b class="${cls(p.cInd)}">${signedMoney(p.cInd)}</b></div><div><small>Basket · total</small><b class="${cls(p.cBsk)}">${signedMoney(p.cBsk)}</b></div></div>` : ''}
+        ${items.length ? '<div class="rtc-tag"><i></i>Net P&amp;L per stock</div>' : '<div class="rtp-d" style="margin-top:10px">Nothing was sold in this period — the total stays where it was.</div>'}
+        <div class="ovt-list">${shown.map((i, k) => `<div class="ovt-row" style="--d:${k * 50}ms"><span class="n">${esc(i.name)}${strats ? `<small>${esc(i.strat)}</small>` : ''}</span>
+          <span class="bar"><i class="${i.v < 0 ? 'neg' : 'pos'}" style="width:${Math.max(3, Math.abs(i.v) / max * 100).toFixed(1)}%"></i></span><b class="${cls(i.v)}">${signedMoney(i.v)}</b></div>`).join('')}
+          ${items.length > shown.length ? `<div class="sub2" style="font-size:11.5px">+ ${plain(items.length - shown.length)} more</div>` : ''}</div></div>`;
+    }
+    document.addEventListener('pointermove', e => {
+      const svg = e.target.closest?.('svg.ovc'); if (!svg || !OVC.pts) return;
+      const G = OVC.geo, pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+      const q = pt.matrixTransform(svg.getScreenCTM().inverse());
+      const p = OVC.pts.reduce((b, c) => Math.abs(G.x(c.t) - q.x) < Math.abs(G.x(b.t) - q.x) ? c : b, OVC.pts[0]);
+      const cx = G.x(p.t), cy = G.y(p.cum), cr = svg.querySelector('.rpc-cross'); cr.classList.add('on'); svg.classList.add('hovering');
+      cr.querySelector('.rpc-cl').setAttribute('x1', cx); cr.querySelector('.rpc-cl').setAttribute('x2', cx);
+      const dot = cr.querySelector('.rpc-cdot'); dot.setAttribute('cx', cx); dot.setAttribute('cy', cy);
+      const tag = cr.querySelector('.rpc-ctag'), txt = tag.querySelector('text'); txt.textContent = signedMoney(p.cum);
+      const tw = Math.max(90, txt.getComputedTextLength() + 22); tag.querySelector('rect').setAttribute('width', tw); tag.querySelector('rect').setAttribute('x', -tw / 2);
+      tag.setAttribute('transform', `translate(${Math.min(G.L + G.pw - tw / 2, Math.max(G.L + tw / 2, cx))},${Math.max(G.T + 14, cy - 24)})`);
+      const dt = cr.querySelector('.rpc-dtag'), dtx = dt.querySelector('text'); dtx.textContent = new Date(p.t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+      const dw = dtx.getComputedTextLength() + 18; dt.querySelector('rect').setAttribute('width', dw); dt.querySelector('rect').setAttribute('x', -dw / 2);
+      dt.setAttribute('transform', `translate(${Math.min(G.L + G.pw - dw / 2, Math.max(G.L + dw / 2, cx))},0)`);
+      const qt = G.t0 + (Math.min(G.L + G.pw, Math.max(G.L, q.x)) - G.L) / G.pw * (G.t1 - G.t0);
+      let k = OVC.buckets.findIndex(b => qt >= b.a && qt <= b.b); if (k < 0) k = OVC.buckets.length - 1;
+      const seg = svg.querySelector(`.rpc-seg[data-k="${k}"]`);
+      if (seg && !seg.classList.contains('on')) { svg.querySelectorAll('.rpc-seg.on, .rpc-back.on').forEach(z => z.classList.remove('on')); seg.classList.add('on'); svg.querySelector(`.rpc-back[data-k="${k}"]`)?.classList.add('on'); }
+      if (tip.dataset.rk !== 'ov' + k || tip.style.display !== 'block') { showTip(ovcTip(OVC.buckets[k], k), e.clientX + 14, e.clientY + 10); tip.dataset.rk = 'ov' + k; tip.querySelectorAll('.rtp-big[data-count]').forEach(el => countUp(el)); }
+      else placeTip(e.clientX + 14, e.clientY + 10);
+    });
+    document.addEventListener('pointerout', e => {
+      const svg = e.target.closest?.('svg.ovc');
+      if (svg && !svg.contains(e.relatedTarget)) { svg.querySelector('.rpc-cross')?.classList.remove('on'); svg.classList.remove('hovering'); svg.querySelectorAll('.rpc-seg.on, .rpc-back.on').forEach(z => z.classList.remove('on')); hideTip(); }
+    });
+    // Click a column: when everything sold in it is from one subscription, open that subscription.
+    document.addEventListener('click', e => {
+      const svg = e.target.closest?.('svg.ovc'); if (!svg) return;
+      const k = +svg.querySelector('.rpc-seg.on')?.dataset.k; if (isNaN(k)) return;
+      const B = OVC.buckets[k], names = [...new Set(B.pts.flatMap(q => q.list.map(t => t.strategy)))];
+      if (names.length === 1) { hideTip(); location.hash = slug(names[0]); }
+    });
+    // Card numbers count up from 0 to their value, keeping the format (₹, commas, paise, %).
+    function countText(el) {
+      if (el.dataset.counted) return; el.dataset.counted = 1;
+      const jobs = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      while (w.nextNode()) {
+        if (/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/.test(w.currentNode.textContent) || /\d{1,2}:\d{2}/.test(w.currentNode.textContent)) continue;   // dates and times stay as they are
+        const parts = w.currentNode.textContent.split(/(\d[\d,]*(?:\.\d+)?)/);
+        if (parts.length > 1) jobs.push({ n: w.currentNode, parts: parts.map((p, i) => i % 2 ? { v: +p.replace(/,/g, ''), d: (p.split('.')[1] || '').length, g: p.includes(',') } : p) });
+      }
+      if (!jobs.length) return;
+      const fmt = (q, k) => (q.v * k).toLocaleString('en-IN', { minimumFractionDigits: q.d, maximumFractionDigits: q.d, useGrouping: q.g });
+      const t0 = performance.now(), dur = 1200;
+      let done = false;
+      const step = now => {
+        if (done) return;
+        const k = Math.max(0, Math.min(1, (now - t0) / dur)), e = k < 1 ? 1 - Math.pow(1 - k, 4) : 1;
+        jobs.forEach(j => { j.n.textContent = j.parts.map(p => typeof p === 'string' ? p : fmt(p, e)).join(''); });
+        if (k < 1) requestAnimationFrame(step); else done = true;
+      };
+      requestAnimationFrame(step);
+      setTimeout(() => { step(t0 + dur); done = true; }, dur + 150);   // always end on the exact value
+    }
+    const INTRO_PLAYED = new Set();
+    function playIntro(host, key) {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const active = host.classList.contains('intro');
+      if (INTRO_PLAYED.has(key) && !active) return;   // seen already: re-renders (live prices) don't replay it
+      INTRO_PLAYED.add(key);
+      host.classList.add('intro');
+      host.querySelectorAll('.sl-value, .kpi .value').forEach(countText);
+      clearTimeout(host._intro); host._intro = setTimeout(() => host.classList.remove('intro'), 2400);
+    }
+    // Big number counts up from ₹0 to the booked total.
+    function countUp(el, ago = 0) {
+      el.classList.add('counted');
+      const to = +el.dataset.count, t0 = performance.now() - ago, dur = 1400;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = signedMoney(to); return; }
+      let done = false;
+      const step = now => { if (done) return; const k = Math.max(0, Math.min(1, (now - t0) / dur)), e = 1 - Math.pow(1 - k, 4); el.textContent = signedMoney(k < 1 ? Math.round(to * e * 100) / 100 : to); if (k < 1) requestAnimationFrame(step); else done = true; };
+      requestAnimationFrame(step);
+      setTimeout(() => { step(t0 + dur); done = true; }, Math.max(0, dur - (performance.now() - t0)) + 150);   // always end on the exact value
+    }
+    // Booked total on any date: flat between rotations, climbing across a sold rotation's days.
+    // y of the smooth line at x (the line only moves right, so a binary search along it finds the spot).
+    function rpcCurveY(svg, px) {
+      const path = svg.querySelector('.rpc-line'); if (!path?.getTotalLength) return null;
+      const len = path.getTotalLength(), end = path.getPointAtLength(len);
+      if (px >= end.x) return null;
+      let lo = 0, hi = len, pt = path.getPointAtLength(0);
+      for (let k = 0; k < 22; k++) { const mid = (lo + hi) / 2; pt = path.getPointAtLength(mid); if (pt.x < px) lo = mid; else hi = mid; }
+      return pt.y;
+    }
+    function rpcValueAt(t) {
+      let v = 0;
+      for (const g of ROT.chart || []) {
+        if (t < g.a) return v;
+        if (t <= g.b) return g.r.done ? g.from + (g.to - g.from) * (t - g.a) / ((g.b - g.a) || 1) : g.from;
+        v = g.to;
+      }
+      return v;
+    }
+    // Hover: crosshair with the booked total on that date, the rotation highlighted, its stocks in the tooltip.
+    document.addEventListener('pointermove', e => {
+      const svg = e.target.closest?.('svg.rpc:not(.ovc)');
+      if (svg && ROT.geo) {
+        const G = ROT.geo, pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+        const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+        const cx = Math.min(G.L + G.pw, Math.max(G.L, p.x)), t = G.t0 + (cx - G.L) / G.pw * (G.t1 - G.t0), v = rpcValueAt(t), cy = rpcCurveY(svg, cx) ?? G.y(v);
+        const cr = svg.querySelector('.rpc-cross'); cr.classList.add('on');
+        cr.querySelector('.rpc-cl').setAttribute('x1', cx); cr.querySelector('.rpc-cl').setAttribute('x2', cx);
+        const dot = cr.querySelector('.rpc-cdot'); dot.setAttribute('cx', cx); dot.setAttribute('cy', cy);
+        const tag = cr.querySelector('.rpc-ctag'), txt = tag.querySelector('text'); txt.textContent = signedMoney(v);
+        const tw = Math.max(90, txt.getComputedTextLength() + 22); tag.querySelector('rect').setAttribute('width', tw); tag.querySelector('rect').setAttribute('x', -tw / 2);
+        tag.setAttribute('transform', `translate(${Math.min(G.L + G.pw - tw / 2, Math.max(G.L + tw / 2, cx))},${Math.max(G.T + 14, cy - 24)})`);
+        const dt = cr.querySelector('.rpc-dtag'), dtx = dt.querySelector('text'); dtx.textContent = new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+        const dw = dtx.getComputedTextLength() + 18; dt.querySelector('rect').setAttribute('width', dw); dt.querySelector('rect').setAttribute('x', -dw / 2);
+        dt.setAttribute('transform', `translate(${Math.min(G.L + G.pw - dw / 2, Math.max(G.L + dw / 2, cx))},0)`);
+      }
+      const g = e.target.closest?.('.rpc-seg'); if (!g || !ROT.chart) return;
+      if (!g.classList.contains('on')) { svg.querySelectorAll('.rpc-seg.on, .rpc-back.on').forEach(x => x.classList.remove('on')); g.classList.add('on'); svg.querySelector(`.rpc-back[data-k="${g.dataset.k}"]`)?.classList.add('on'); svg.classList.add('hovering'); }
+      // Build the card once per rotation (so its bars grow in once), then just follow the pointer.
+      if (tip.dataset.rk !== g.dataset.k || tip.style.display !== 'block') { showTip(rotTipHtml(ROT.chart[+g.dataset.k]), e.clientX + 14, e.clientY + 10); tip.dataset.rk = g.dataset.k; tip.querySelectorAll('.rtp-big[data-count]').forEach(el => countUp(el)); }
+      else placeTip(e.clientX + 14, e.clientY + 10);
+    });
+    document.addEventListener('pointerout', e => {
+      const svg = e.target.closest?.('svg.rpc:not(.ovc)');
+      if (svg && !svg.contains(e.relatedTarget)) { svg.querySelector('.rpc-cross')?.classList.remove('on'); svg.classList.remove('hovering'); svg.querySelectorAll('.rpc-seg.on, .rpc-back.on').forEach(x => x.classList.remove('on')); hideTip(); return; }
+      const g = e.target.closest?.('.rpc-seg'); if (!g || e.relatedTarget?.closest?.('.rpc-seg') === g) return;
+      g.classList.remove('on'); g.closest('svg')?.querySelector(`.rpc-back[data-k="${g.dataset.k}"]`)?.classList.remove('on'); if (!e.relatedTarget?.closest?.('.rpc-seg')) { g.closest('svg')?.classList.remove('hovering'); hideTip(); }
+    });
+    // Compare graph: hover a column (or its card below) → the others fade, its full card follows the pointer; click → open it.
+    function cmpgFocus(card, k) {
+      const svg = card.querySelector('svg.cmpg'), foot = card.querySelector('.cmpg-foot');
+      card.querySelectorAll('.cmpg-g, .cmpg-f').forEach(x => x.classList.toggle('on', k !== null && x.dataset.k === String(k)));
+      svg?.classList.toggle('hovering', k !== null); foot?.classList.toggle('hovering', k !== null);
+    }
+    document.addEventListener('pointermove', e => {
+      const g = e.target.closest?.('.cmpg-g, .cmpg-f'); if (!g) return;
+      const x = CMP_ROWS[+g.dataset.k], card = g.closest('.cmpg-card'); if (!x || !card) return;
+      if (!g.classList.contains('on')) cmpgFocus(card, g.dataset.k);
+      if (!g.matches('.cmpg-g')) return;
+      const k = 'cmp' + x.r.i;
+      if (tip.dataset.rk !== k || tip.style.display !== 'block') { showTip(rotTipHtml({ r: x.r, days: x.r.days === null ? 0 : Math.round(x.r.days) }), e.clientX + 14, e.clientY + 10); tip.dataset.rk = k; }
+      else placeTip(e.clientX + 14, e.clientY + 10);
+    });
+    document.addEventListener('pointerout', e => {
+      const g = e.target.closest?.('.cmpg-g, .cmpg-f'); if (!g || g.contains(e.relatedTarget)) return;
+      const nx = e.relatedTarget?.closest?.('.cmpg-g, .cmpg-f');
+      if (g.matches('.cmpg-g') && !nx?.matches('.cmpg-g')) hideTip();
+      if (!nx) cmpgFocus(g.closest('.cmpg-card'), null);
+    });
+    document.addEventListener('click', e => {
+      const g = e.target.closest?.('.cmpg-g, .cmpg-f'); if (!g) return;
+      const x = CMP_ROWS[+g.dataset.k]; if (!x) return;
+      hideTip(); ROT.mode = 'detail'; ROT.i = x.r.i; renderRotPane();
+    });
+    document.addEventListener('click', e => {
+      const g = e.target.closest?.('.rpc-seg'); if (!g) return;
+      hideTip();
+      const sec = document.getElementById('rot-' + g.dataset.rot);
+      if (sec) { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); sec.classList.remove('rot-flash'); void sec.offsetWidth; sec.classList.add('rot-flash'); }
+      else { ROT.mode = 'detail'; ROT.i = +g.dataset.rot; renderRotPane(); dbody.querySelector('.rot-head')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }   // no list below: open that rotation
+    });
+
+    // Hover card for a rotation: dates, net profit, then each stock's profit or loss as a column that grows from ₹0
+    // (green up, red down). Sold stocks: net profit after charges. Stocks still held: unrealized P&L at today's price.
+    function rotTipHtml(c) {
+      const r = c.r;
+      const items = r.st.map(x => {
+        const open = isOpenRow(x), p = PRICES.get(x.stock_name), q = liveQty(x), cost = +x.buy_price * q;
+        const v = open ? (dash(p) ? null : q * p - cost) : (dash(x.net_profit) ? null : +x.net_profit);
+        const base = open ? cost : (+x.buy_amt || cost);
+        return { name: x.stock_name, v, pct: v === null || !base ? null : v / base * 100, open, base };
+      }).sort((a, b) => (b.v ?? -Infinity) - (a.v ?? -Infinity));
+      const anyOpen = items.some(i => i.open), up = items.filter(i => i.v > 0).length, dn = items.filter(i => i.v < 0).length;
+      const n = Math.max(1, items.length), W = Math.max(460, n * 104), H = 214, L = 4, R = 4, T = 30, B = 26, pb = H - B;
+      const vals = items.map(i => i.v || 0), hi = Math.max(0, ...vals), lo = Math.min(0, ...vals), span = (hi - lo) || 1;
+      const top = T + (hi > 0 ? 0 : 0), bot = pb - (lo < 0 ? 28 : 4);
+      const y = v => top + (hi - v) / span * (bot - top), y0 = y(0);
+      const slot = (W - L - R) / n, bw = Math.min(40, slot * .62), chars = Math.max(3, Math.floor(slot / 6.4));
+      const cut = t => t.length > chars ? t.slice(0, chars - 1) + '…' : t;
+      const bars = items.map((it, i) => {
+        const v = it.v || 0, cx = L + slot * i + slot / 2, yt = Math.min(y(v), y0), h = Math.max(2, Math.abs(y(v) - y0)), neg = v < 0, d = `${(.08 + i * .07).toFixed(2)}s`;
+        const ly = neg ? yt + h + 14 : yt - 16;
+        return `<g style="--d:${d}">
+          ${it.v === null ? `<text class="rtc-p" x="${cx.toFixed(1)}" y="${(y0 - 8).toFixed(1)}" text-anchor="middle">no price yet</text>` : `
+          <rect class="rtc-bar ${neg ? 'neg' : 'pos'}" x="${(cx - bw / 2).toFixed(1)}" y="${yt.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="4"/>
+          <text class="rtc-v ${neg ? 'neg' : 'pos'}" x="${cx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle">${signedMoney(it.v)}</text>`}
+          ${it.pct === null ? '' : `<text class="rtc-p" x="${cx.toFixed(1)}" y="${(ly + (neg ? 11 : 11)).toFixed(1)}" text-anchor="middle">${sign(it.pct)}${Math.abs(it.pct).toFixed(2)}%</text>`}
+          <text class="rtc-n" x="${cx.toFixed(1)}" y="${H - 7}" text-anchor="middle">${esc(cut(it.name))}</text></g>`;
+      }).join('');
+      const range = `${shortDate(r.o.buy_date)} → ${r.done ? shortDate(r.o.sell_date) : 'today'} · ${plain(c.days)} day${c.days === 1 ? '' : 's'}`;
+      const kp = (k, v) => `<div><small>${k}</small><b>${v}</b></div>`;
+      return `<div class="rtp">
+        <div class="rtp-h"><b>Rotation ${plain(r.n)}</b><span>${esc(r.b.basket_id || '')}</span><em class="${r.done ? 'sold' : 'run'}">${r.done ? 'Sold' : 'Running'}</em></div>
+        <div class="rtp-d">${range}</div>
+        ${(() => {
+          const o = r.o, bought = +(o.buy_amt ?? o.invested) || 0, unr = vals.reduce((a, v) => a + v, 0);
+          return `<div class="rtp-k">${r.done
+            ? kp('Bought for', rupees(bought)) + kp('Sold for', rupees(+o.sell_amt || 0)) + kp('Gross P&amp;L', `<span class="${cls(+o.pandl || 0)}">${signedMoney(+o.pandl || 0)}</span>`) + kp('Net P&amp;L', `<span class="${cls(r.net)}">${signedMoney(r.net || 0)}</span>`)
+            : kp('Bought for', rupees(bought)) + kp('Value now', rupees(bought + unr)) + kp('Gross P&amp;L', `<span class="${cls(unr)}">${signedMoney(unr)}</span>`) + kp('Net, after buy charges', `<span class="${cls(unr - (+o.buy_charges || 0))}">${signedMoney(unr - (+o.buy_charges || 0))}</span>`)}</div>`;
+        })()}
+        <div class="rtc-tag"><i></i>${anyOpen ? 'Unrealized P&amp;L' : 'Net P&amp;L'} per stock</div>
+        <svg class="rtc" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
+          <defs><linearGradient id="rtc-up" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#16a34a"/></linearGradient>
+            <linearGradient id="rtc-dn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dc2626"/><stop offset="1" stop-color="#fb7185"/></linearGradient></defs>
+          <line class="rtc-zero" x1="0" x2="${W}" y1="${y0.toFixed(1)}" y2="${y0.toFixed(1)}"/>
+          ${bars}
+        </svg></div>`;
+    }
+
+    // One rotation in full: heading, summary cards, every stock.
+    function rotSecHtml(r) {
+      const c = BASKET_COLOURS[r.i % BASKET_COLOURS.length];
+      return `<section class="rot-sec" id="rot-${r.i}">
+        <div class="rot-head"><b class="rot-title">Rotation ${plain(r.n)}</b><span class="sub2">${esc(r.b.basket_id || '')}</span>${badge(r.b.status_label || r.b.status)}
+          <span class="sub2">${shortDate(r.o.buy_date)} → ${r.done ? shortDate(r.o.sell_date) : 'running'} · ${daysText(r.days)}</span></div>
+        ${rotationStrip(r.o, r.b)}
+        <div class="basket rot-stocks" data-basket="${esc(r.b.basket)}" style="--bk-edge:${c.edge};--bk-head:${c.head};--bk-row:${c.row}">
+          ${table(basketCols(r.st, r.done), r.st, { footer: rotFooter(r.b), rowAttrs: x => `data-stock="${esc(x.stock_name)}" data-open="${!isSold(x)}" class="${tradeRowClass(x)}"` })}
+        </div></section>`;
+    }
+
+    function rotAllHtml() {
+      const all = rotRows(ROT.s);
+      const running = all.filter(r => !r.done).length, sold = all.length - running;
+      const rows = all.filter(r => (ROT.f === 'all' || (ROT.f === 'sold') === r.done) && (!ROT.q || r.st.some(x => x.stock_name.toUpperCase().includes(ROT.q))))
+        .sort((a, b) => b.n - a.n);
+      const pill = (id, label, c) => `<button type="button" data-rf="${id}" aria-pressed="${ROT.f === id}">${label} <span class="seg-count">${c}</span></button>`;
+      const sec = rotSecHtml;
+      return `<div class="rot-tools">
+          <div class="pills">${pill('all', 'All', all.length)}${pill('running', 'Running', running)}${pill('sold', 'Sold', sold)}</div>
+          <span class="sub2">${plain(all.length)} rotation${all.length > 1 ? 's' : ''}, newest first — scroll down for older ones</span>
+          <input type="search" class="search" placeholder="Find a stock in any rotation" aria-label="Find a stock in any rotation">
+        </div>
+        ${rows.map(sec).join('') || '<div class="sub2" style="padding:12px">No rotation matches.</div>'}
+        ${TRADE_LEGEND}`;
+    }
+
     function rotDetailHtml() {
       const all = rotRows(ROT.s), r = all[ROT.i], multi = all.length > 1;
       const older = ROT.i > 0 ? all[ROT.i - 1] : null, newer = ROT.i < all.length - 1 ? all[ROT.i + 1] : null;
       const c = BASKET_COLOURS[ROT.i % BASKET_COLOURS.length];
-      const cols = basketCols(r.st);
+      const cols = basketCols(r.st, r.done);
       return `<div class="rot-head">
           ${multi ? '<button type="button" class="btn btn-sm" data-rback><i data-lucide="arrow-left" class="ic"></i>All rotations</button>' : ''}
           <b class="rot-title">Rotation ${plain(r.n)}</b><span class="sub2">${esc(r.b.basket_id || '')}</span>${badge(r.b.status_label || r.b.status)}
@@ -2452,11 +3548,153 @@
         </div>
         ${rotationStrip(r.o, r.b)}
         <div class="basket rot-stocks" data-basket="${esc(r.b.basket)}" style="--bk-edge:${c.edge};--bk-head:${c.head};--bk-row:${c.row}">
-          ${table(cols, r.st, { footer: r.b.stock_totals, rowAttrs: x => `data-stock="${esc(x.stock_name)}" data-open="${!isSold(x)}" class="${tradeRowClass(x)}"` })}
+          ${table(cols, r.st, { footer: rotFooter(r.b), rowAttrs: x => `data-stock="${esc(x.stock_name)}" data-open="${!isSold(x)}" class="${tradeRowClass(x)}"` })}
           ${TRADE_LEGEND}
         </div>`;
     }
 
+    // Compare, as ONE graph: for each picked rotation, Gross P&L, charges (below zero) and Net P&L side by side.
+    let CMP_ROWS = [], CMP_PLAYED = '';
+    function rotCompareCharts(pick) {
+      const all = rotRows(ROT.s);
+      // Picker that scales to any number of rotations: picked ones as removable tags, the rest in a searchable dropdown.
+      const canDrop = ROT.sel.size > 2, full = ROT.sel.size >= 6;
+      const tags = pick.map(r => `<span class="cmp-tag">Rotation ${plain(r.n)}${r.done ? '' : ' <em>running</em>'}<button type="button" data-rpick="${r.i}" ${canDrop ? '' : 'disabled'} aria-label="Remove Rotation ${plain(r.n)}" title="${canDrop ? 'Remove' : 'Keep at least 2'}">×</button></span>`).join('');
+      const rowsHtml = all.slice().reverse().map(r => {
+        const on = ROT.sel.has(r.i), q = `r${r.n} rotation ${r.n} ${r.b.basket_id || ''} ${r.st.map(x => x.stock_name).join(' ')}`.toLowerCase();
+        return `<button type="button" class="cmp-opt" role="option" data-rpick="${r.i}" data-q="${esc(q)}" aria-selected="${on}" ${!on && full ? 'disabled' : ''}>
+          <i class="cmp-box"></i>
+          <span class="cmp-on"><b>Rotation ${plain(r.n)}</b><small>${shortDate(r.o.buy_date)} → ${r.done ? shortDate(r.o.sell_date) : 'running'}</small></span>
+          <span class="cmp-ov ${r.net === null ? '' : cls(r.net)}">${r.net === null ? 'Running' : signedMoney(r.net)}</span></button>`;
+      }).join('');
+      const chips = `<div class="cmp-pick"><span class="sub2">Comparing</span>${tags}
+        <div class="cmp-add ${ROT.popOpen ? 'open' : ''}">
+          <button type="button" class="cmp-addbtn" data-rpadd aria-expanded="${!!ROT.popOpen}">+ Add rotation <span>${ROT.sel.size}/6</span></button>
+          <div class="cmp-pop" role="listbox" aria-multiselectable="true">
+            <input type="search" class="cmp-q" placeholder="Search rotation no. or stock…" autocomplete="off">
+            <div class="cmp-quick"><span>Quick pick</span><button type="button" data-rquick="last">Last 3</button><button type="button" data-rquick="best">Best 3</button><button type="button" data-rquick="worst">Worst 3</button></div>
+            <div class="cmp-list">${rowsHtml}<div class="cmp-none" hidden>No rotation matches.</div></div>
+            <div class="cmp-foot2">${full ? 'Up to 6 at a time. Remove one to add another.' : `Pick up to 6 · ${all.length} rotations`}</div>
+          </div>
+        </div></div>`;
+      // Running rotation: gross = value now − cost at live prices, net = that − buy charges (unrealized).
+      const rows = pick.map(r => {
+        const o = r.o;
+        if (r.done) return { r, gross: dash(o.pandl) ? null : +o.pandl, ch: +r.charges || 0, net: r.net, live: false };
+        let unr = 0, miss = false;
+        r.st.forEach(x => { if (!isOpenRow(x)) { unr += +x.net_profit || 0; return; } const p = PRICES.get(x.stock_name); if (dash(p)) { miss = true; return; } const q = liveQty(x); unr += q * p - +x.buy_price * q; });
+        const bc = +o.buy_charges || 0;
+        return { r, gross: miss && !unr ? null : unr, ch: bc, net: miss && !unr ? null : unr - bc, live: true };
+      });
+      CMP_ROWS = rows;
+      const key = rows.map(x => x.r.i).join(','), still = CMP_PLAYED === key; CMP_PLAYED = key;
+      const n = rows.length, W = Math.max((dbody.clientWidth || 1100) - 72, n * 190), H = 380, L = 92, R = 16, T = 64, B = 14;
+      // One column per rotation = its Gross P&L, split into what was kept (Net P&L) and what charges took.
+      const ext = rows.flatMap(x => [x.gross ?? 0, x.net ?? 0]);
+      let hi = Math.max(0, ...ext), lo = Math.min(0, ...ext);
+      const raw = (hi - lo) / 4 || 1, mag = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(v => v >= raw);
+      hi = Math.ceil(hi / step) * step; lo = Math.floor(lo / step) * step;
+      const y = v => T + (hi - v) / ((hi - lo) || 1) * (H - T - B), y0 = y(0);
+      const slot = (W - L - R) / n, bw = Math.min(92, slot * .4), GAP = Math.min(10, slot * .05);
+      // Amounts inside the bars shrink to the bar's width (12px down to 8.5px), so they stay visible with 5–6 rotations too.
+      const fit = t => { const f = Math.min(12, (bw - 6) / (t.length * .6)); return f >= 8.5 ? f.toFixed(1) : null; };
+      const stackX = i => cxOf(i) + (bw + GAP) / 2;   // Gross P&L bar on the left, Net + Charges stack on the right
+      const grid = []; for (let v = lo; v <= hi + 1e-6; v += step) grid.push(`<g class="cmpg-gl ${v === 0 ? 'zero' : ''}"><line x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text x="${L - 10}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${v === 0 ? '₹0' : (v < 0 ? '−' : '') + '₹' + Math.abs(v).toLocaleString('en-IN')}</text></g>`);
+      const cxOf = i => L + slot * i + slot / 2;
+      // Soft area through each rotation's Net P&L: the trend, behind the columns.
+      const pts = rows.map((x, i) => [stackX(i), y(x.net ?? 0)]);
+      const curve = pts.map((p, i) => i ? (() => { const q = pts[i - 1], m = (p[0] - q[0]) / 2; return `C${(q[0] + m).toFixed(1)},${q[1].toFixed(1)} ${(p[0] - m).toFixed(1)},${p[1].toFixed(1)} ${p[0].toFixed(1)},${p[1].toFixed(1)}`; })() : `M${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+      const area = n > 1 ? `<path class="cmpg-area" d="${curve} L${pts.at(-1)[0].toFixed(1)},${y0.toFixed(1)} L${pts[0][0].toFixed(1)},${y0.toFixed(1)}Z"/><path class="cmpg-trend" d="${curve}" pathLength="1"/>` : '';
+      const seg = (a, b2, cls_, x0, d, label, lcls) => {
+        const yt = Math.min(y(a), y(b2)), h = Math.abs(y(a) - y(b2)); if (h < .5) return '';
+        const up = Math.max(a, b2) > 0 && Math.min(a, b2) >= 0;
+        return `<rect class="cmpg-seg ${cls_}" x="${x0.toFixed(1)}" y="${yt.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" style="--d:${d};transform-origin:50% ${up ? '100%' : '0%'}"/>
+          ${label && fit(label) && h > 22 ? `<text class="cmpg-in ${lcls}" x="${(x0 + bw / 2).toFixed(1)}" y="${(yt + h / 2 + 4).toFixed(1)}" text-anchor="middle" style="--d:${d};font-size:${fit(label)}px">${label}</text>` : ''}`;
+      };
+      const best = Math.max(...rows.filter(x => !x.live && x.net !== null).map(x => x.net));
+      const cols = rows.map((x, i) => {
+        const gc = cxOf(i), cx = stackX(i), x0 = cx - bw / 2, gx = gc - GAP / 2 - bw, d = k => `${(.15 + i * .14 + k * .35).toFixed(2)}s`;
+        const g = x.gross, nt = x.net;
+        let body = '';
+        if (nt === null) body = `<text class="cmpg-note" x="${cx}" y="${(y0 - 10).toFixed(1)}" text-anchor="middle">no price yet</text>`;
+        else if (nt >= 0 && g === null) body = seg(0, nt, 'net', x0, d(0), signedMoney(nt), 'w');
+        else if (nt >= 0) body = seg(0, nt, 'net', x0, d(0), signedMoney(nt), 'w') + seg(nt, g, 'ch', x0, d(1), '−' + rupees(x.ch), 'dk');
+        else if (g >= 0) body = seg(0, g, 'gross', x0, d(0), '', '') + seg(0, nt, 'loss', x0, d(1), signedMoney(nt), 'w');
+        else body = seg(0, g, 'loss', x0, d(0), signedMoney(g), 'w') + seg(g, nt, 'ch', x0, d(1), '−' + rupees(x.ch), 'dk');
+        // Whole stack clipped to one shape: rounded at the far end, square on the ₹0 line.
+        const vTop = Math.max(0, g ?? 0, nt ?? 0), vBot = Math.min(0, g ?? 0, nt ?? 0), rr = Math.min(12, bw / 6);
+        const cy1 = y(vTop) - (vTop > 0 ? 0 : rr), cy2 = y(vBot) + (vBot < 0 ? 0 : rr);
+        const clip = `<clipPath id="cmpg-cp${i}"><rect x="${x0.toFixed(1)}" y="${cy1.toFixed(1)}" width="${bw.toFixed(1)}" height="${(cy2 - cy1).toFixed(1)}" rx="${rr}"/></clipPath>`;
+        const split = nt !== null && g !== null && nt > 0 && g > nt ? `<line class="cmpg-split" x1="${x0.toFixed(1)}" x2="${(x0 + bw).toFixed(1)}" y1="${y(nt).toFixed(1)}" y2="${y(nt).toFixed(1)}" style="--d:${d(1)}"/>` : '';
+        const sheen = nt === null ? '' : `<rect class="cmpg-sheen" x="${x0.toFixed(1)}" y="${cy1.toFixed(1)}" width="${bw.toFixed(1)}" height="${(cy2 - cy1).toFixed(1)}" style="--d:${d(1.2)}"/>`;
+        const ty = y(vTop) - 20;
+        // Gross P&L as its own bar, same height as Net + Charges beside it.
+        const grossBar = g === null ? '' : (() => {
+          const yt = Math.min(y(g), y0), h = Math.max(2, Math.abs(y(g) - y0)), up = g >= 0;
+          const c1 = up ? yt : yt - rr, c2 = up ? yt + h + rr : yt + h;
+          return `<defs><clipPath id="cmpg-gp${i}"><rect x="${gx.toFixed(1)}" y="${c1.toFixed(1)}" width="${bw.toFixed(1)}" height="${(c2 - c1).toFixed(1)}" rx="${rr}"/></clipPath></defs>
+            <g class="cmpg-col"><g clip-path="url(#cmpg-gp${i})"><rect class="cmpg-seg gr ${up ? '' : 'down'}" x="${gx.toFixed(1)}" y="${yt.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" style="--d:${d(0)};transform-origin:50% ${up ? '100%' : '0%'}"/>
+              <rect class="cmpg-sheen" x="${gx.toFixed(1)}" y="${yt.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" style="--d:${d(1.2)}"/></g></g>
+            ${fit(signedMoney(g)) && h > 44 ? `<text class="cmpg-gl1" x="${(gx + bw / 2).toFixed(1)}" y="${(up ? yt + 22 : yt + h - 26).toFixed(1)}" text-anchor="middle" style="--d:${d(.8)};font-size:${Math.min(11, +fit(signedMoney(g)))}px">Gross</text>
+              <text class="cmpg-gl2 ${up ? '' : 'neg'}" x="${(gx + bw / 2).toFixed(1)}" y="${(up ? yt + 37 : yt + h - 11).toFixed(1)}" text-anchor="middle" style="--d:${d(.8)};font-size:${fit(signedMoney(g))}px">${signedMoney(g)}</text>` : ''}`;
+        })();
+        let cap = '';
+        if (nt !== null) {
+          const txt = signedMoney(nt), pw = txt.length * 8.6 + 22;
+          cap = `<g class="cmpg-pill ${cls(nt)}" style="--d:${d(1.4)}"><rect x="${(cx - pw / 2).toFixed(1)}" y="${(ty - 17).toFixed(1)}" width="${pw.toFixed(1)}" height="26" rx="13"/>
+              <text class="cmpg-net" x="${cx}" y="${(ty + 1).toFixed(1)}" text-anchor="middle" data-count="${nt}">${txt}</text></g>
+`;
+        }
+        // Hover guide: dashed line from the Net P&L level to the scale, with the exact amount on the axis.
+        const guide = nt === null ? '' : (() => { const gy = y(nt), t = signedMoney(nt), w = t.length * 6.6 + 14;
+          return `<g class="cmpg-guide"><line x1="${L}" x2="${gx.toFixed(1)}" y1="${gy.toFixed(1)}" y2="${gy.toFixed(1)}"/>
+            <rect x="${(L - w - 4).toFixed(1)}" y="${(gy - 10).toFixed(1)}" width="${w.toFixed(1)}" height="20" rx="6"/><text x="${(L - 4 - w / 2).toFixed(1)}" y="${(gy + 4).toFixed(1)}" text-anchor="middle">${t}</text></g>`; })();
+        return `<g class="cmpg-g ${x.live ? 'live' : ''}" data-k="${i}">
+          <rect class="cmpg-band" x="${(L + slot * i + 6).toFixed(1)}" y="${T - 44}" width="${(slot - 12).toFixed(1)}" height="${H - T + 44 - B + 6}" rx="14"/>
+          <defs>${clip}</defs>
+          ${grossBar}<g class="cmpg-col"><g clip-path="url(#cmpg-cp${i})">${body}${split}${sheen}</g></g>${cap}${guide}
+          ${nt === null ? '' : `<circle class="cmpg-dot" cx="${cx}" cy="${y(nt).toFixed(1)}" r="4.5" style="--d:${d(1.6)}"/>`}
+        </g>`;
+      }).join('');
+      const sumNet = rows.reduce((a, x) => a + (x.net || 0), 0), sumCh = rows.reduce((a, x) => a + x.ch, 0);
+      const kpis = `<div class="cmpg-kpis">
+          <div><small>Total Net P&amp;L</small><b class="${cls(sumNet)}">${signedMoney(sumNet)}</b></div>
+          <div><small>Total charges</small><b>${rupees(sumCh)}</b></div></div>`;
+      const pctF = v => v === null || v === undefined ? '—' : `<span class="${cls(v)}">${sign(v)}${Math.abs(v).toFixed(2)}%</span>`;
+      const foot = rows.map((x, i) => {
+        const r = x.r, days = r.days === null ? null : Math.round(r.days), ret = x.live ? (x.net === null ? null : x.net / (+(r.o.buy_amt ?? r.o.invested) || 1) * 100) : r.ret;
+        return `<div class="cmpg-f" data-k="${i}" style="--d:${(.2 + i * .14).toFixed(2)}s">
+          <div class="cmpg-ft"><b>Rotation ${plain(r.n)}</b>${x.live ? '<em>Running</em>' : ''}${!x.live && x.net === best && rows.length > 1 ? '<em class="best">Best</em>' : ''}</div>
+          <div class="cmpg-fd">${shortDate(r.o.buy_date)} → ${r.done ? shortDate(r.o.sell_date) : 'today'}${days === null ? '' : ` · ${plain(days)} day${days === 1 ? '' : 's'}`}</div>
+          <dl><dt>Gross P&amp;L</dt><dd class="${cls(x.gross || 0)}">${x.gross === null ? '—' : signedMoney(x.gross)}</dd>
+            <dt><i class="ch"></i>Charges</dt><dd>${rupees(x.ch)}</dd>
+            <dt><i class="net"></i>Net P&amp;L</dt><dd class="${cls(x.net || 0)}"><b>${x.net === null ? '—' : signedMoney(x.net)}</b></dd>
+            <dt>Return</dt><dd>${pctF(ret)}</dd></dl>
+        </div>`;
+      }).join('');
+      const anyLive = rows.some(x => x.live);
+      return `${chips}<div class="cmpg-card ${still ? 'still' : ''}">
+          <div class="cmpg-head"><div><b>Where the gross profit went</b><span>For each rotation: the Gross P&amp;L, and beside it how that gross split into Net P&amp;L kept and charges.</span>
+              <div class="cmpg-legend"><span><i class="gr"></i>Gross P&amp;L</span><span><i class="net"></i>Net P&amp;L</span><span><i class="ch"></i>Charges</span><span><i class="trend"></i>Net P&amp;L trend</span></div></div>
+            ${kpis}</div>
+          ${anyLive ? '<div class="cmpg-live">Running rotation is unrealized, at live prices.</div>' : ''}
+          <div class="cmpg-scroll"><div style="width:${W}px">
+            <svg class="cmpg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
+              <defs>
+                <linearGradient id="cmpg-net" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22c55e"/><stop offset="1" stop-color="#15803d"/></linearGradient>
+                <linearGradient id="cmpg-ch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcd34d"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+                <linearGradient id="cmpg-loss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#be123c"/><stop offset="1" stop-color="#fb7185"/></linearGradient>
+                <linearGradient id="cmpg-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22c55e" stop-opacity=".16"/><stop offset="1" stop-color="#22c55e" stop-opacity="0"/></linearGradient>
+                <linearGradient id="cmpg-gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bbf7d0"/><stop offset="1" stop-color="#6ee7b7"/></linearGradient>
+                <linearGradient id="cmpg-sheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".05"/></linearGradient>
+                <filter id="cmpg-sh" x="-30%" y="-10%" width="160%" height="130%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#0f172a" flood-opacity=".14"/></filter>
+              </defs>
+              ${grid.join('')}${area}${cols}
+            </svg>
+            <div class="cmpg-foot" style="grid-template-columns:repeat(${n}, 1fr);padding-left:${L}px;padding-right:${R}px">${foot}</div>
+          </div></div>
+        </div>`;
+    }
     function rotCompareHtml() {
       const pick = rotRows(ROT.s).filter(r => ROT.sel.has(r.i)).sort((a, b) => a.n - b.n);
       const best = Math.max(...pick.map(r => r.net ?? -Infinity));
@@ -2464,10 +3702,11 @@
       const line = (label, f, help = '') => `<tr><th>${label}${help ? help_(help) : ''}</th>${pick.map(r => `<td>${f(r)}</td>`).join('')}</tr>`;
       const help_ = t => help(t);
       return `<div class="rot-head">
-          <button type="button" class="btn btn-sm" data-rback><i data-lucide="arrow-left" class="ic"></i>All rotations</button>
+          <button type="button" class="btn btn-sm" data-rback><i data-lucide="arrow-left" class="ic"></i>Back</button>
           <b class="rot-title">Comparing ${pick.length} rotations</b>
-          <span class="sub2">Best net profit is marked ★. <b>Bold</b> stocks were in every one of these rotations.</span>
         </div>
+        ${rotCompareCharts(pick)}
+        <div class="cmp-h">Details <span class="sub2">Best net profit is marked ★. <b>Bold</b> stocks were in every one of these rotations.</span></div>
         <div class="table-wrap rot-compare"><table>
           <thead><tr><th></th>${pick.map(r => `<th><a href="#" data-ropen="${r.i}">Rotation ${plain(r.n)}</a> <span class="sub2">${esc(r.b.basket_id || '')}</span></th>`).join('')}</tr></thead>
           <tbody>
@@ -2486,9 +3725,21 @@
             ${line('Residual cash', r => money(r.o.residual_cash))}
             ${line('Replacements', r => r.repl || r.wait ? [r.repl ? `${r.repl} replaced` : '', r.wait ? `<span class="warn-txt">${r.wait} waiting</span>` : ''].filter(Boolean).join(' · ') : '—')}
           </tbody>
-        </table></div>`;
+        </table></div>
+        <div class="cmp-h">Each rotation in full <span class="sub2">Summary and every stock, in the order picked above.</span></div>
+        ${pick.map(rotSecHtml).join('')}
+        ${TRADE_LEGEND}`;
     }
 
+    function cmpFilter(pane, q) {
+      q = q.trim().toLowerCase().replace(/^r(?=\d)/, 'r');
+      let shown = 0;
+      pane.querySelectorAll('.cmp-opt').forEach(o => { const hit = !q || o.dataset.q.split(' ').some(w => w.startsWith(q)) || o.dataset.q.includes(q); o.hidden = !hit; if (hit) shown++; });
+      const none = pane.querySelector('.cmp-none'); if (none) none.hidden = shown > 0;
+    }
+    // Close the rotation picker on a click outside it, or on Escape.
+    document.addEventListener('click', e => { if (ROT.popOpen && !e.target.closest?.('.cmp-add')) { ROT.popOpen = false; document.querySelector('.cmp-add')?.classList.remove('open'); } });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && ROT.popOpen) { ROT.popOpen = false; document.querySelector('.cmp-add')?.classList.remove('open'); } });
     function bindRotations() {
       const pane = dbody.querySelector('.rot-pane'); if (!pane) return;
       pane.addEventListener('click', e => {
@@ -2498,20 +3749,32 @@
         if (pickBox) { const i = +pickBox.dataset.pick; if (pickBox.checked) { if (ROT.sel.size >= 6) { pickBox.checked = false; return; } ROT.sel.add(i); } else ROT.sel.delete(i); renderRotPane(); return; }
         if (t.closest('.rot-pick')) return;
         const go = (mode, i) => { ROT.mode = mode; if (i !== undefined) ROT.i = i; renderRotPane(); };
+        if (t.closest('[data-rpadd]')) { ROT.popOpen = !ROT.popOpen; renderRotPane(); if (ROT.popOpen) pane.querySelector('.cmp-q')?.focus(); return; }
+        const qk = t.closest('[data-rquick]');
+        if (qk) {
+          const all = rotRows(ROT.s), sold = all.filter(r => r.done && r.net !== null), m = qk.dataset.rquick;
+          const list = m === 'last' ? all.slice(-3) : sold.slice().sort((a, b) => m === 'best' ? b.net - a.net : a.net - b.net).slice(0, 3);
+          if (list.length >= 2) { ROT.sel = new Set(list.map(r => r.i)); }
+          ROT.popOpen = false; renderRotPane(); return;
+        }
+        if (t.closest('.cmp-q')) return;
+        const pk = t.closest('[data-rpick]');
+        if (pk) { const i = +pk.dataset.rpick, q = pane.querySelector('.cmp-q')?.value || '', sc = pane.querySelector('.cmp-list')?.scrollTop || 0; if (ROT.sel.has(i)) { if (ROT.sel.size > 2) ROT.sel.delete(i); } else if (ROT.sel.size < 6) ROT.sel.add(i); renderRotPane();
+          if (ROT.popOpen) { const box = pane.querySelector('.cmp-q'); if (box) { box.value = q; cmpFilter(pane, q); box.focus(); } const l = pane.querySelector('.cmp-list'); if (l) l.scrollTop = sc; } return; }
         const el = t.closest('[data-rf],[data-rsort],[data-rcompare],[data-rclear],[data-rback],[data-rgo],[data-ropen],tr.rot-row');
         if (!el) return;
         e.preventDefault();
         if (el.dataset.rf) { ROT.f = el.dataset.rf; renderRotPane(); }
         else if ('rsort' in el.dataset) { const k = el.dataset.rsort; ROT.dir = ROT.sort === k ? -ROT.dir : -1; ROT.sort = k; renderRotPane(); }
-        else if ('rcompare' in el.dataset) go('compare');
+        else if ('rcompare' in el.dataset) { go('compare'); document.querySelector('[data-rcmp]')?.setAttribute('aria-pressed', 'true'); }
         else if ('rclear' in el.dataset) { ROT.sel.clear(); renderRotPane(); }
-        else if ('rback' in el.dataset) go('list');
+        else if ('rback' in el.dataset) { go(rotModeFor()); document.querySelector('[data-rcmp]')?.setAttribute('aria-pressed', 'false'); }
         else if ('rgo' in el.dataset) { if (el.dataset.rgo !== '') go('detail', +el.dataset.rgo); }
         else if ('ropen' in el.dataset) go('detail', +el.dataset.ropen);
         else go('detail', +el.dataset.rot);
       });
       pane.addEventListener('keydown', e => { const row = e.target.closest('tr.rot-row'); if (row && e.target === row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ROT.mode = 'detail'; ROT.i = +row.dataset.rot; renderRotPane(); } });
-      pane.addEventListener('input', e => { if (e.target.matches('.rot-tools input')) { ROT.q = e.target.value.trim().toUpperCase(); const pos = e.target.selectionStart; renderRotPane(); const q = pane.querySelector('.rot-tools input'); q.focus(); q.setSelectionRange(pos, pos); } });
+      pane.addEventListener('input', e => { if (e.target.matches('.cmp-q')) { cmpFilter(pane, e.target.value); return; } if (e.target.matches('.rot-tools input')) { ROT.q = e.target.value.trim().toUpperCase(); const pos = e.target.selectionStart; renderRotPane(); const q = pane.querySelector('.rot-tools input'); q.focus(); q.setSelectionRange(pos, pos); } });
     }
 
     function focusRow({ stock, group }) {
@@ -2519,7 +3782,7 @@
       const scope = group ? dbody.querySelector(`[data-basket="${CSS.escape(group)}"]`) || dbody : dbody;
       if (group && !dbody.querySelector(`[data-basket="${CSS.escape(group)}"]`) && ROT.s) {   // open that rotation first
         const i = (ROT.s.baskets || []).findIndex(b => b.basket === group);
-        if (i >= 0) { ROT.mode = 'detail'; ROT.i = i; renderRotPane(); return focusRow({ stock, group }); }
+        if (i >= 0) { ROT.f = 'all'; ROT.q = ''; ROT.mode = 'all'; renderRotPane(); if (dbody.querySelector(`[data-basket="${CSS.escape(group)}"]`)) return focusRow({ stock, group }); }
       }
       if (!stock) {
         if (scope !== dbody) { scope.scrollIntoView({ block: 'start' }); scope.classList.add('flash-box'); setTimeout(() => scope.classList.remove('flash-box'), 2400); }
@@ -2584,8 +3847,10 @@
     const pickerOpen = () => !document.getElementById('sp-panel').hidden;
 
     // ---------- routing ----------
+    let LAST_HASH = null;
     function route() {
       if (!DATA) return;
+      if (location.hash !== LAST_HASH) { LAST_HASH = location.hash; RPC_PLAYED.clear(); INTRO_PLAYED.clear(); CMP_PLAYED = ''; }   // opening a page plays its animations again
       cleanups.forEach(f => f()); cleanups = []; hideTip();
       const hash = location.hash.slice(1) || 'activity';
       const s0 = STRATEGIES.find(x => slug(x.strategy) === hash);
@@ -2593,8 +3858,8 @@
       // The Activity tab (and any other hash) is its own page: activity.html.
       if (!inReport) { location.replace('activity.html' + location.search); return; }
       document.getElementById('root').classList.toggle('report-focus', inReport);
-      document.getElementById('root').classList.toggle('ov-fit', hash === 'overview');
-      document.getElementById('root').classList.toggle('dt-fit', !!s0);
+      document.getElementById('root').classList.remove('ov-fit');   // overview scrolls as a page (profit graph above the table)
+      document.getElementById('root').classList.remove('dt-fit');   // strategy pages use normal page scroll (no fit-to-screen inner scrolling)
       document.getElementById('report-card').hidden = !inReport;
       document.querySelectorAll('.client-tabs [data-ctab]').forEach(a => a.classList.toggle('on', a.dataset.ctab === (inReport ? 'report' : 'activity')));
       const back = document.getElementById('back-btn');
@@ -2613,6 +3878,7 @@
         document.getElementById('app-main').scrollTop = 0;
         if (pendingFocus) focusRow(pendingFocus);
       }
+      playIntro(s ? dr : main, hash);
       pendingFocus = null;
     }
 
@@ -2912,32 +4178,79 @@
       return `<section class="sub-sec">${h}</section>`;
     }
 
-    function pdfHtml({ R, names }) {
+    // Open positions report: a summary per subscription, then every stock held today at the live price.
+    const openHeld = names => TRADES.filter(t => t.open && (!names.size || names.has(t.strategy)))
+      .sort((a, b) => a.strategy.localeCompare(b.strategy) || new Date(a.buy_date) - new Date(b.buy_date));
+    function pdfOpenBody(names, head) {
+      const held = openHeld(names), subs = [...new Set(held.map(p => p.strategy))];
+      // A stock with no price right now is counted at its buy value (no gain or loss), so the totals stay like for like.
+      const noPrice = held.filter(p => dash(p.value));
+      const sum = (list, k) => list.reduce((a, p) => a + (k === 'value' && dash(p.value) ? (p.invested || 0) : (p[k] || 0)), 0);
+      const inv = sum(held, 'invested'), val = sum(held, 'value'), unr = sum(held, 'unrealized');
+      let h = head + `<h2>1. Summary</h2>` + pKv([
+        ['Stocks held', pQty(held.length)], ['Subscriptions', pQty(subs.length)], ['Prices as on', esc(date(DATA.as_of))],
+        ['Invested (at buy price)', pRs(inv)], ['Current value', pRs(val)], ['Unrealized P&amp;L', `${pPl(unr)} ${pPct(inv ? unr / inv * 100 : null)}`]]);
+      h += `<h2>2. By subscription</h2>` + pTable([
+        ['Subscription', x => `<b>${esc(x)}</b>`], ['Stocks', x => pQty(held.filter(p => p.strategy === x).length), 'n'],
+        ['Invested', x => pAmt(sum(held.filter(p => p.strategy === x), 'invested')), 'n'], ['Current value', x => pAmt(sum(held.filter(p => p.strategy === x), 'value')), 'n'],
+        ['Unrealized P&amp;L', x => pPl(sum(held.filter(p => p.strategy === x), 'unrealized')), 'n'],
+        ['Change', x => { const l = held.filter(p => p.strategy === x), i = sum(l, 'invested'); return pPct(i ? sum(l, 'unrealized') / i * 100 : null); }, 'n'],
+      ], subs, [`Total (${subs.length})`, pQty(held.length), pAmt(inv), pAmt(val), pPl(unr), pPct(inv ? unr / inv * 100 : null)], 'No stocks held.');
+      h += `<h2>3. Open positions</h2>` + pTable([
+        ['Subscription', p => esc(p.strategy)], ['Stock', p => `<b>${esc(p.stock_name)}</b>`], ['Buy date', p => pDayT(p.buy_date)],
+        ['Qty held', p => pQty(p.held_qty), 'n'], ['Buy price', p => pAmt(p.buy_price), 'n'], ['Invested', p => pAmt(p.invested), 'n'],
+        ['LTP', p => pAmt(p.ltp_now ?? p.ltp), 'n'], ['Current value', p => pAmt(p.value), 'n'],
+        ['Unrealized P&amp;L', p => pPl(p.unrealized), 'n'], ['Change', p => pPct(p.unrealized_pct), 'n'],
+      ], held, ['Total', '', '', '', '', pAmt(inv), '', pAmt(val), pPl(unr), pPct(inv ? unr / inv * 100 : null)], 'No stocks held.', p => pnlRowClass(p.unrealized));
+      if (held.length) h += P_PNL_LG;
+      h += `<section class="notes"><h2>Notes</h2><ol>
+        ${noPrice.length ? `<li>No price was available for ${noPrice.map(p => esc(p.stock_name)).join(', ')}; ${noPrice.length === 1 ? 'it is' : 'they are'} counted at buy value in the totals.</li>` : ''}
+        <li>Shows only stocks held today. Stocks already sold, profit booked and money in &amp; out are in the full statement.</li>
+        <li>Unrealized P&amp;L is today's value minus the buy value, at prices as on ${esc(date(DATA.as_of))}. It changes with the market and is not booked until sold.</li>
+        <li>This is a computer-generated statement and does not require a signature.</li></ol></section>`;
+      return h;
+    }
+    function xlOpenBook(names) {
+      const keepH = HOLDINGS; HOLDINGS = TRADES.filter(x => x.open); HOLDINGS.forEach(applyPrice);
+      try {
+        const c = DATA.client || {}, held = openHeld(names);
+        const S = { name: 'Open Positions', widths: { A: 22, B: 16, C: 12, D: 10, E: 12, F: 14, G: 12, H: 14, I: 16, J: 10 }, rows: [] };
+        S.rows.push(xlRow(['Open Positions'], true), xlRow([`${c.name || ''} · stocks held as on ${day(DATA.as_of)}`]), xlRow([]));
+        S.rows.push(xlRow(['Subscription', 'Stock', 'Buy Date', 'Qty Held', 'Buy Price', 'Invested', 'LTP', 'Current Value', 'Unrealized P&L', 'Change %'], true));
+        held.forEach(p => S.rows.push(xlRow([p.strategy, p.stock_name, xlD(p.buy_date), p.held_qty, p.buy_price, p.invested, p.ltp_now ?? p.ltp, p.value, p.unrealized,
+          dash(p.unrealized_pct) ? null : Math.round(p.unrealized_pct * 100) / 100])));
+        const t = k => held.reduce((a, p) => a + (k === 'value' && dash(p.value) ? (p.invested || 0) : (p[k] || 0)), 0), inv = t('invested');
+        S.rows.push(xlRow(['TOTAL', null, null, null, null, inv, null, t('value'), t('unrealized'), inv ? Math.round(t('unrealized') / inv * 10000) / 100 : null], [1, 6, 8, 9, 10]));
+        return { file: `${(c.name || 'Client').replace(/[^\w]+/g, '_')}_open_positions_${dpISO(new Date(DATA.as_of))}.xlsx`, sheets: [S] };
+      } finally { HOLDINGS = keepH; }
+    }
+    function pdfHtml({ R, names, kind = 'full' }) {
       const c = DATA.client || {}, now = new Date();
       const logo = document.querySelector('.app-logo svg')?.outerHTML || '';
       const stmtNo = `${codeOf(c)}-${now.toISOString().slice(0, 10).replace(/-/g, '')}`;
       const keepH = HOLDINGS;
       HOLDINGS = TRADES.filter(x => x.open); HOLDINGS.forEach(applyPrice);   // holdings are always today's, whatever page is open
       let body;
+      const head = `<header class="lh"><div class="lh-brand">${logo}<div><b>RBH</b><small>Trading Platform</small></div></div>
+              <div class="lh-co"><b>${esc(COMPANY.name)}</b><br>${esc(COMPANY.address)}<br>${esc(COMPANY.contact)}<br>${esc(COMPANY.reg)}</div></header>
+            <div class="lh-rule"></div>
+            <h1>${kind === 'open' ? 'Open Positions' : 'Portfolio Statement'}</h1>
+            <p class="period">${kind === 'open' ? `Stocks held as on ${pDay(DATA.as_of)}` : `For the period ${pDay(R.from || DATA.as_of)} to ${pDay(R.to || DATA.as_of)}`}</p>
+            <table class="info"><tr><th>Client name</th><td>${esc(c.name || '—')}</td><th>Statement no.</th><td>${esc(stmtNo)}</td></tr>
+              <tr><th>Client code</th><td>${esc(c.client_code || '—')}</td><th>Statement date</th><td>${pDay(now)}</td></tr>
+              <tr><th>Registered email</th><td>${esc(c.email || '—')}</td><th>Prices as on</th><td>${esc(date(DATA.as_of))}</td></tr></table>`;
       try {
-        body = withRange(R, () => {
+        body = kind === 'open' ? pdfOpenBody(names, head) : withRange(R, () => {
           const all = subRows(), rows = names.size ? all.filter(r => names.has(r.name)) : all;
           const sum = k => rows.reduce((a, r) => a + (r[k] || 0), 0);
           const brk = brokerageByStrategy(rows.map(r => r.s));
           const brokerage = brk.reduce((a, b) => a + b.brokerage, 0), govt = brk.reduce((a, b) => a + b.govt, 0);
           const realized = sum('realized'), unr = sum('unr'), gross = sum('gross');
-          let h = `<header class="lh"><div class="lh-brand">${logo}<div><b>RBH</b><small>Trading Platform</small></div></div>
-              <div class="lh-co"><b>${esc(COMPANY.name)}</b><br>${esc(COMPANY.address)}<br>${esc(COMPANY.contact)}<br>${esc(COMPANY.reg)}</div></header>
-            <div class="lh-rule"></div>
-            <h1>Portfolio Statement</h1>
-            <p class="period">For the period ${pDay(R.from || DATA.as_of)} to ${pDay(R.to || DATA.as_of)}</p>
-            <table class="info"><tr><th>Client name</th><td>${esc(c.name || '—')}</td><th>Statement no.</th><td>${esc(stmtNo)}</td></tr>
-              <tr><th>Client code</th><td>${esc(c.client_code || '—')}</td><th>Statement date</th><td>${pDay(now)}</td></tr>
-              <tr><th>Registered email</th><td>${esc(c.email || '—')}</td><th>Prices as on</th><td>${esc(date(DATA.as_of))}</td></tr></table>`;
+          let h = head;
           h += `<h2>1. Portfolio summary</h2><div class="two">
             ${pTable([['Capital', x => x[0]], ['Amount (₹)', x => x[1], 'n']], [
               ['Total capital invested', pAmt(sum('capital'))], ['Deployed in stocks (at cost)', pAmt(sum('deployed'))],
-              ['Free cash', pAmt(sum('free'))], ['Current value (stocks at market + free cash)', pAmt(sum('current'))]])}
+              ['Free cash', pAmt(sum('free'))], ['Current value (open stocks at market)', pAmt(sum('current'))]])}
             ${pTable([['Profit &amp; loss', x => x[0]], ['Amount (₹)', x => x[1], 'n']], [
               ['Gross profit on stocks sold', pPl(gross)], ['Less: charges on stocks sold', pAmt(-(gross - realized))],
               ['<b>Realized P&amp;L (net)</b>', `<b>${pPl(realized)}</b>`], ['Unrealized P&amp;L on holdings', pPl(unr)],
@@ -3215,7 +4528,7 @@
 
     // ----- modal -----
     const SRM = document.getElementById('send-modal');
-    const srStep = st => ['form', 'preview', 'done'].forEach(x => { document.getElementById(`sr-step-${x}`).hidden = x !== st; });
+    const srStep = st => ['form', 'preview', 'send', 'done'].forEach(x => { document.getElementById(`sr-step-${x}`).hidden = x !== st; });
     function srSubsText() {
       const n = SR.names.size;
       document.getElementById('sr-subs-text').textContent = !n || n === SUBS.length ? `All subscriptions (${SUBS.length})` : n <= 3 ? [...SR.names].join(', ') : `${n} subscriptions`;
@@ -3240,22 +4553,26 @@
         const to = pre === 'custom' && t ? t : hr && hr.to ? dpISO(hr.to) : dpISO(now);
         DPF.set(from); DPT.set(to); DPF.error(''); DPT.error(''); }
       document.getElementById('sr-to-email').value = c.email || '';
-      document.getElementById('sr-note').value = 'Please find your portfolio statement attached. It shows every subscription with its trades, profit, charges and money in & out for the period above.';
+      document.querySelector('input[name="sr-kind"][value="full"]').checked = true; srKind();
       document.getElementById('sr-sub').textContent = `${c.name || ''} · ${c.client_code || ''}`;
       srSubsText(); srSubsPanel(); srStep('form');
       SRM.querySelector('.sr-modal').classList.remove('wide');
       SRM.hidden = false;
       if (window.lucide) lucide.createIcons();
     }
+    // Full statement or only the open positions (stocks held today — no period needed).
+    const srKindOf = () => document.querySelector('input[name="sr-kind"]:checked')?.value || 'full';
+    function srKind() { document.getElementById('sr-period').hidden = srKindOf() === 'open'; }
+    document.querySelectorAll('input[name="sr-kind"]').forEach(x => x.addEventListener('change', srKind));
     function srPreview() {
-      const email = document.getElementById('sr-to-email').value.trim();
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { document.getElementById('sr-to-email').focus(); document.getElementById('sr-to-email').style.borderColor = '#ef4444'; return; }
-      document.getElementById('sr-to-email').style.borderColor = '';
-      const from = DPF.get(), to = DPT.get();
-      DPF.error(from ? '' : 'Pick a start date'); DPT.error(to ? '' : 'Pick an end date');
-      if (!from || !to) return;
-      SR.R = rangeFor('custom', from, to);
-      SR.to = email;
+      SR.kind = srKindOf();
+      if (SR.kind === 'open') SR.R = { from: null, to: null, label: `Open positions as on ${day(DATA.as_of)}` };
+      else {
+        const from = DPF.get(), to = DPT.get();
+        DPF.error(from ? '' : 'Pick a start date'); DPT.error(to ? '' : 'Pick an end date');
+        if (!from || !to) return;
+        SR.R = rangeFor('custom', from, to);
+      }
       SRM.querySelector('.sr-modal').classList.add('wide'); srStep('preview');
       srRender();
     }
@@ -3264,8 +4581,9 @@
       const xl = document.getElementById('sr-xl').checked;
       SR.format = xl ? 'excel' : 'pdf';
       document.getElementById('sr-dl-text').textContent = xl ? 'Download Excel' : 'Download PDF';
-      SR.book = xl ? xlBook({ R: SR.R, names: SR.names }) : null;
-      SR.html = xl ? xlPreviewHtml(SR.book) : pdfHtml({ R: SR.R, names: SR.names });
+      const open = SR.kind === 'open';
+      SR.book = xl ? (open ? xlOpenBook(SR.names) : xlBook({ R: SR.R, names: SR.names })) : null;
+      SR.html = xl ? xlPreviewHtml(SR.book) : pdfHtml({ R: SR.R, names: SR.names, kind: SR.kind });
       const f = document.getElementById('sr-frame');
       f.onload = () => {
         const d = f.contentDocument, mm = 96 / 25.4, n = SR.names.size || SUBS.length;
@@ -3278,7 +4596,7 @@
           d.documentElement.style.setProperty('--z', String(Math.min(1, (f.clientWidth - 40) / (210 * mm))));
           what = `<span>A4 · about <b>${SR.pages}</b> pages</span>`;
         }
-        document.getElementById('sr-info').innerHTML = `${what}<span>Period <b>${esc(SR.R.label)}</b></span><span><b>${n}</b> subscription${n === 1 ? '' : 's'}</span><span>To <b>${esc(SR.to)}</b></span>`;
+        document.getElementById('sr-info').innerHTML = `${what}<span>${SR.kind === 'open' ? '' : 'Period '}<b>${esc(SR.R.label)}</b></span><span><b>${n}</b> subscription${n === 1 ? '' : 's'}</span>`;
       };
       f.srcdoc = SR.html;
     }
@@ -3295,13 +4613,27 @@
           xlDownload(SR.book).catch(err => alert(err.message)).finally(() => { b.disabled = false; t.textContent = 'Download Excel'; });
         } else { const w = document.getElementById('sr-frame').contentWindow; w.focus(); w.print(); }
       }
-      else if (a === 'send') {
+      else if (a === 'send') {   // after the preview: ask where to send it
+        const n = SR.names.size || SUBS.length, what = SR.format === 'excel' ? 'Excel file' : `PDF, about ${SR.pages} pages`;
+        document.getElementById('sr-ready').innerHTML = `✓ <span><b>${SR.kind === 'open' ? 'Open positions report' : 'Portfolio statement'}</b> · ${esc(SR.R.label)} · ${n} subscription${n === 1 ? '' : 's'} · ${what}</span>`;
+        document.getElementById('sr-note').value = SR.kind === 'open'
+          ? 'Please find attached the list of stocks you hold today, with what was invested, their current value and the unrealized profit or loss.'
+          : 'Please find your portfolio statement attached. It shows every subscription with its trades, profit, charges and money in & out for the period above.';
+        document.getElementById('sr-email-err').hidden = true; document.getElementById('sr-to-email').style.borderColor = '';
+        SRM.querySelector('.sr-modal').classList.remove('wide'); srStep('send');
+        setTimeout(() => document.getElementById('sr-to-email').focus(), 30);
+      }
+      else if (a === 'back-preview') { SRM.querySelector('.sr-modal').classList.add('wide'); srStep('preview'); }
+      else if (a === 'confirm-send') {
+        const em = document.getElementById('sr-to-email'), email = em.value.trim();
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { em.focus(); em.style.borderColor = '#ef4444'; document.getElementById('sr-email-err').hidden = false; return; }
+        em.style.borderColor = ''; document.getElementById('sr-email-err').hidden = true; SR.to = email;
         const b = e.target.closest('[data-sr]'); b.disabled = true; b.lastChild.textContent = 'Sending…';
         setTimeout(() => {   // demo: the real app sends the PDF from the backend
-          b.disabled = false; b.lastChild.textContent = 'Send to client';
+          b.disabled = false; b.lastChild.textContent = 'Send';
           const n = SR.names.size || SUBS.length, copy = document.getElementById('sr-copy').checked;
           const what = SR.format === 'excel' ? `Excel file ${esc(SR.book.file)}, ${SR.book.sheets.length} sheets` : `PDF, about ${SR.pages} pages`;
-          document.getElementById('sr-done-text').innerHTML = `Portfolio statement (${esc(SR.R.label)}, ${n} subscription${n === 1 ? '' : 's'}, ${what}) sent to <b>${esc(SR.to)}</b>${copy ? ', with a copy to you' : ''}.`;
+          document.getElementById('sr-done-text').innerHTML = `${SR.kind === 'open' ? 'Open positions report' : 'Portfolio statement'} (${esc(SR.R.label)}, ${n} subscription${n === 1 ? '' : 's'}, ${what}) sent to <b>${esc(SR.to)}</b>${copy ? ', with a copy to you' : ''}.`;
           SRM.querySelector('.sr-modal').classList.remove('wide'); srStep('done');
         }, 900);
       }
@@ -3351,13 +4683,15 @@
     document.getElementById('app-main').addEventListener('scroll', hideTip);
 
     // ---------- load data ----------
+    // Data files may have /* … */ blocks commented out (e.g. a basket switched off); drop them before parsing.
+    const parseData = t => JSON.parse(t.replace(/\/\*[\s\S]*?\*\//g, ''));
     const QS = new URLSearchParams(location.search);
     const CLIENT = QS.get('data') === 'simple' ? '2' : ({ '1': '1', '2': '2', arvind: 'arvind', milind: 'milind' }[QS.get('client')] || 'arvind');
     const DATA_FILE = { '1': 'json.js', '2': 'json_simple.js', arvind: 'json_arvind.js', milind: 'json_milind.js' }[CLIENT];
     document.getElementById('cl-' + CLIENT).classList.add('on');
     fetch(DATA_FILE)
-      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(init)
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(t => init(parseData(t)))
       .catch(() => {
         // Browsers block fetch() on file:// pages — let the user pick the file instead.
         main.innerHTML = `
@@ -3368,7 +4702,7 @@
           </div>`;
         document.getElementById('picker').addEventListener('change', e => {
           const f = e.target.files[0];
-          if (f) f.text().then(t => init(JSON.parse(t))).catch(err => alert('Invalid JSON: ' + err.message));
+          if (f) f.text().then(t => init(parseData(t))).catch(err => alert('Invalid JSON: ' + err.message));
         });
       });
   </script>
