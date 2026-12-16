@@ -623,13 +623,33 @@
     .ovc-side { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
     .ovc-pills button[disabled] { opacity: .4; cursor: default; }
     .rpc-big.neg { background: linear-gradient(90deg, #be123c, #e11d48); -webkit-background-clip: text; background-clip: text; }
-    .ovc-kl { fill: none; stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: .85; animation: rpcDraw 1.5s .3s cubic-bezier(.65,0,.35,1) forwards; }
-    .ovc-kl.ind { stroke: #6366f1; } .ovc-kl.bsk { stroke: #f59e0b; }
-    .rpc-still .ovc-kl { animation-duration: 0s !important; animation-delay: 0s !important; }
-    .rpc-legend i.ind { background: #6366f1; height: 3px; } .rpc-legend i.bsk { background: #f59e0b; height: 3px; }
     .rpc-legend i.dot { width: 9px; height: 9px; border-radius: 50%; border: 2.5px solid #16a34a; background: #fff; box-sizing: border-box; }
     .rpc-stat small.neg { color: #be123c; }
-    .ovt { width: 420px; }
+    .ovt { width: 440px; }
+    /* Hover box: one section per kind (Individual / Basket), each with profit and loss apart, then its strategies and their stocks. */
+    .ovk { margin-top: 10px; border: 1px solid #eef0f4; border-left: 3px solid var(--k); border-radius: 10px; padding: 9px 12px 10px; }
+    .ovk-h { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+    .ovk-h i { width: 10px; height: 10px; border-radius: 3px; background: var(--k); flex: none; }
+    .ovk-h b { color: #0f172a; } .ovk-h span { color: #8a90a2; font-size: 11.5px; flex: 1; }
+    .ovk-h strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ovk-pl { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 5px 0 2px; font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .ovk-pl .pos { color: #15803d; } .ovk-pl .neg { color: #be123c; } .ovk-pl small { color: #94a3b8; font-weight: 500; }
+    .ovk-pl .none { color: #94a3b8; font-weight: 500; } .ovk-pl .tot { margin-left: auto; color: #64748b; font-weight: 500; }
+    .ovk-s { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: baseline; margin-top: 9px; padding-top: 7px; border-top: 1px dashed #eef0f4; font-size: 12.5px; }
+    .ovk-s .n { font-weight: 700; color: #0f172a; } .ovk-s small { color: #94a3b8; font-size: 11px; } .ovk-s small em { font-style: normal; font-weight: 600; }
+    .ovk-s small em.pos { color: #15803d; } .ovk-s small em.neg { color: #be123c; }
+    .ovk-s b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ovk .ovt-list { gap: 4px; margin-top: 5px; } .ovk .ovt-row { font-size: 12px; grid-template-columns: 112px 1fr 104px; } .ovk .ovt-row .bar { height: 7px; }
+    .ovk-more { display: flex; justify-content: space-between; font-size: 11.5px; color: #64748b; margin-top: 6px; } .ovk-more b { font-variant-numeric: tabular-nums; }
+    .ovc.pick-all .rpc-line[data-s="all"], .ovc.pick-individual .rpc-line[data-s="individual"], .ovc.pick-basket .rpc-line[data-s="basket"] { opacity: 1 !important; }
+    .ovc.pick-individual .rpc-lseg:not([data-s="individual"]), .ovc.pick-basket .rpc-lseg:not([data-s="basket"]), .ovc.pick-all .rpc-lseg:not([data-s="all"]) { opacity: 0 !important; }
+    .ovt-who { display: inline-flex; align-items: center; gap: 6px; margin-right: 8px; padding: 2px 9px; border-radius: 999px; font-size: 12px; color: #fff; background: var(--k); vertical-align: 2px; }
+    .ovt-who i { display: none; }
+    .ovt-hint { margin-top: 10px; font-size: 11px; color: #94a3b8; text-align: center; }
+    .ovc-pane-t { font-size: 13px; font-weight: 800; } .ovc-pane-t .v { font-weight: 700; fill: #475569; font-variant-numeric: tabular-nums; }
+    .ovc-sep { stroke: #e2e8f0; stroke-width: 1; }
+    .ovc-none { font-size: 12.5px; fill: #94a3b8; font-weight: 500; }
+    .rpc-legend .ovc-lg b { font-variant-numeric: tabular-nums; margin-left: 4px; }
     .rpc-back.empty .rpc-col { fill: #fcfcfd; } .rpc-back.empty .rpc-col-t { fill: #cbd5e1; }
     .ovt-eq { grid-template-columns: 1fr 1fr; }
     .ovt-list { display: grid; gap: 6px; margin-top: 6px; }
@@ -2151,6 +2171,7 @@
     // ---------- overview: one summary line + one interactive table (Zerodha Console style) ----------
     let OV_TAB = 'subs';          // 'subs' | 'open'
     let OV_CHART = 'all';         // overview profit graph: 'all' | 'individual' | 'basket'
+         // overview profit graph: 'all' | 'individual' | 'basket'
     let OV_FILTER = 'all';        // 'all' | 'individual' | 'basket' | 'action'
     let OV_SORT = { key: '', dir: -1 };
     let OV_Q = '';
@@ -3081,7 +3102,7 @@
       const endX = run ? x(run.a) : x(lastDone.b);
       const area = `${d}L${f1(endX)},${f1(y(lo))}L${f1(x(t0))},${f1(y(lo))}Z`;
       const ticks = [0, 1, 2, 3, 4].map(i => lo + (hiRaw - lo) * i / 4);
-      const grid = ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${f1(y(v))}" y2="${f1(y(v))}" class="rpc-grid"/><text x="${L - 12}" y="${f1(y(v) + 4)}" text-anchor="end" class="rpc-ax">${esc(shortInr(v))}</text>`).join('');
+      const grid = ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${f1(y(v))}" y2="${f1(y(v))}" class="rpc-grid"/><text x="${L - 12}" y="${f1(y(v) + 4)}" text-anchor="end" class="rpc-ax">${v < -.005 ? '−' : ''}${esc(shortInr(v))}</text>`).join('');
       const mt = []; for (let m = new Date(new Date(t0).getFullYear(), new Date(t0).getMonth() + 1, 1); +m <= t1; m.setMonth(m.getMonth() + 1)) mt.push(new Date(m));
       const xt = mt.map(m => `<line x1="${f1(x(+m))}" x2="${f1(x(+m))}" y1="${T}" y2="${T + ph}" class="rpc-vgrid"/><text x="${f1(x(+m))}" y="${H - 10}" text-anchor="middle" class="rpc-ax">${m.toLocaleDateString('en-IN', { month: 'short' })}${m.getMonth() === 0 ? ' ' + m.getFullYear() : ''}</text>`).join('');
       const colOf = g => !g.r.done ? '#94a3b8' : (g.r.net || 0) < 0 ? '#ef4444' : '#16a34a';
@@ -3162,6 +3183,7 @@
     // Overview graph: booked net profit adding up over time, for everything, or only individual, or only basket.
     // One dot per day something was sold; hover a day for what was sold and how much each stock made.
     const OVC = {};
+    const OVK_COL = { all: '#16a34a', individual: '#4f46e5', basket: '#d97706' };   // Overall = green, Individual = indigo, Basket = amber, on the graph and in its hover box
     function ovProfitChart() {
       const kinds = { all: 'Overall', individual: 'Individual', basket: 'Basket' };
       const has = k => k === 'all' ? TRADES.length : TRADES.some(t => t.kind === k);
@@ -3176,18 +3198,26 @@
       const byDay = new Map();
       sold.slice().sort((a, b) => new Date(a.sell_date) - new Date(b.sell_date)).forEach(t => {
         const d = new Date(t.sell_date); d.setHours(12, 0, 0, 0);
-        if (!byDay.has(+d)) byDay.set(+d, { t: +d, v: 0, ind: 0, bsk: 0, list: [] });
+        if (!byDay.has(+d)) byDay.set(+d, { t: +d, v: 0, ind: 0, bsk: 0, list: [], byS: {} });
         const p = byDay.get(+d); p.v += +t.net_profit; p[t.kind === 'individual' ? 'ind' : 'bsk'] += +t.net_profit; p.list.push(t);
+        p.byS[t.strategy] = (p.byS[t.strategy] || 0) + +t.net_profit;
       });
-      let ci = 0, cb = 0;
-      const pts = [...byDay.values()].map(p => { ci += p.ind; cb += p.bsk; return { ...p, cum: ci + cb, cInd: ci, cBsk: cb }; });
+      let ci = 0, cb = 0; const cs = {};
+      const pts = [...byDay.values()].map(p => { ci += p.ind; cb += p.bsk; for (const k in p.byS) cs[k] = (cs[k] || 0) + p.byS[k]; return { ...p, cum: ci + cb, cInd: ci, cBsk: cb, cs: { ...cs } }; });
+      // Every subscription with a sale: individual ones first, then baskets; each keeps one colour everywhere.
+      const kindOf = new Map(TRADES.map(t => [t.strategy, t.kind === 'individual' ? 'individual' : 'basket']));
+      const order = (a, b) => (kindOf.get(a) === 'individual' ? 0 : 1) - (kindOf.get(b) === 'individual' ? 0 : 1) || a.localeCompare(b, 'en', { numeric: true });
+      const SUBS = [...new Set(trades.map(t => t.strategy))].sort(order);   // used by the hover box
       const today = +new Date(DATA?.as_of || Date.now());
       const t0 = Math.min(...trades.map(t => +new Date(t.buy_date)).filter(isFinite), pts[0].t), t1 = Math.max(today, pts.at(-1).t);
-      const both = mode === 'all' && TRADES.some(t => t.kind === 'individual' && t.sell_date) && TRADES.some(t => t.kind !== 'individual' && t.sell_date);
-      const allV = pts.flatMap(p => both ? [p.cum, p.cInd, p.cBsk] : [p.cum]);
-      const lo = Math.min(0, ...allV), hiRaw = Math.max(1, ...allV), hi = hiRaw * 1.18;
-      const W = 1600, L = 84, R = 28, B = 40, T = 22, H = 390, pw = W - L - R, ph = H - T - B;
-      const x = t => L + (t - t0) / ((t1 - t0) || 1) * pw, y = v => T + (hi - v) / ((hi - lo) || 1) * ph, f1 = v => v.toFixed(1);
+      // Lines: one for Individual, one for Basket (each in its own colour everywhere); one line when only one kind is shown.
+      const hasK = k => TRADES.some(t => (t.kind === 'individual' ? 'individual' : 'basket') === k);
+      const both = mode === 'all' && hasK('individual') && hasK('basket');
+      const oneK = mode !== 'all' ? mode : hasK('individual') ? 'individual' : 'basket';
+      const SER = both ? [{ key: 'cum', kind: 'all' }, { key: 'cInd', kind: 'individual' }, { key: 'cBsk', kind: 'basket' }] : [{ key: 'cum', kind: oneK }];
+      SER.forEach(s => { s.col = OVK_COL[s.kind]; s.name = kinds[s.kind]; });
+      const W = 1600, L = 96, R = 28, B = 40, T = 22, GAP = 40, pw = W - L - R, f1 = v => v.toFixed(1);
+      const x = t => L + (t - t0) / ((t1 - t0) || 1) * pw;
       const months = Math.max(1, (t1 - t0) / (30.4 * 864e5)), step = months > 24 ? 3 : months > 12 ? 2 : 1;
       // Columns behind the line, like the basket graph's rotations: one per month (quarter or year on long histories).
       const unit = months <= 18 ? 1 : months <= 60 ? 3 : 12;
@@ -3200,16 +3230,40 @@
         const name = unit === 1 ? b.toLocaleDateString('en-IN', { month: 'short' }) + (b.getMonth() === 0 || !buckets.length ? ' ' + String(b.getFullYear()).slice(2) : '')
           : unit === 3 ? `Q${Math.floor(b.getMonth() / 3) + 1} ${String(b.getFullYear()).slice(2)}` : String(b.getFullYear());
         const long = unit === 1 ? b.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) : unit === 3 ? `${name.replace(' ', ' 20')} · ${b.toLocaleDateString('en-IN', { month: 'short' })}–${new Date(b.getFullYear(), b.getMonth() + 2, 1).toLocaleDateString('en-IN', { month: 'short' })}` : `Year ${b.getFullYear()}`;
-        buckets.push({ a, b: e, from, to: from + sum, sum, pts: inB, name, long });
+        const endP = inB.at(-1) || prev;
+        buckets.push({ a, b: e, from, to: from + sum, sum, pts: inB, name, long, endCs: endP?.cs || {}, end: { cum: endP?.cum || 0, cInd: endP?.cInd || 0, cBsk: endP?.cBsk || 0 } });
       }
-      const path = key => `M${f1(x(t0))},${f1(y(0))}` + pts.map(p => `L${f1(x(p.t))},${f1(y(p[key]))}`).join('') + `L${f1(x(t1))},${f1(y(pts.at(-1)[key]))}`;
-      const d = path('cum'), area = `${d}L${f1(x(t1))},${f1(y(lo))}L${f1(x(t0))},${f1(y(lo))}Z`;
-      const ticks = [0, 1, 2, 3, 4].map(i => lo + (hiRaw - lo) * i / 4);
-      const grid = ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${f1(y(v))}" y2="${f1(y(v))}" class="rpc-grid"/><text x="${L - 12}" y="${f1(y(v) + 4)}" text-anchor="end" class="rpc-ax">${esc(shortInr(v))}</text>`).join('');
+      // Smooth line through ₹0 at the start and every sale day's total (no overshoot), flat to the end.
+      // Each line starts on its own first buy (a basket started in 2026 is not drawn at ₹0 from 2019).
+      SER.forEach(s => { s.t0 = s.key === 'cum' ? t0 : Math.max(t0, Math.min(...trades.filter(t => (t.kind === 'individual' ? 'individual' : 'basket') === s.kind).map(t => +new Date(t.buy_date)).filter(isFinite))); });
+      // Panes, like a trading chart: Overall on top, then Individual and Basket, one time axis, each pane on its own ₹ scale.
+      const hs = both ? [250, 128, 128] : [348];
+      let top = T; SER.forEach((s, i) => { if (i) top += GAP; s.top = top; s.h = hs[i]; top += s.h; });
+      const H = top + B, ph = top - T;
+      SER.forEach(s => {
+        const v = pts.filter(p => p.t >= s.t0).map(p => p[s.key]);
+        s.lo = Math.min(0, ...v); s.hiRaw = Math.max(1, ...v); s.hi = s.hiRaw + (s.hiRaw - s.lo) * (s.h > 200 ? .18 : .3);
+        s.y = v => s.top + (s.hi - v) / ((s.hi - s.lo) || 1) * s.h;
+      });
+      // Smooth line through ₹0 on its first buy and every sale day's total (no overshoot), flat to the end.
+      const path = s => {
+        const P = [];
+        [[x(s.t0), s.y(0)], ...pts.filter(p => p.t >= s.t0).map(p => [x(p.t), s.y(p[s.key])]), [x(t1), s.y(pts.at(-1)[s.key])]].forEach(q => { const l = P.at(-1); if (l && q[0] - l[0] < .5) l[1] = q[1]; else P.push(q); });
+        return smoothPath(P);
+      };
+      SER.forEach(s => { s.d = path(s); });
+      const grid = SER.map((s, si) => {
+        const n = s.h > 200 ? 4 : 2; let tk = Array.from({ length: n + 1 }, (_, i) => s.lo + (s.hiRaw - s.lo) * i / n);
+        if (s.lo < 0) tk = [0, ...tk.filter(v => Math.abs(s.y(v) - s.y(0)) > 16)];
+        const ttl = both && si ? `<text x="${L}" y="${f1(s.top - 13)}" class="ovc-pane-t" style="fill:${s.col}">${esc(s.name)}<tspan dx="10" class="v">${esc(signedMoney(pts.at(-1)[s.key]))}</tspan></text>` : '';
+        const gapW = x(s.t0) - L, none = s.t0 > t0 && gapW > 220 ? `<text x="${f1(L + gapW / 2)}" y="${f1(s.top + s.h / 2 + 4)}" text-anchor="middle" class="ovc-none">No ${esc(s.name.toLowerCase())} yet · first buy ${new Date(s.t0).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</text>` : '';
+        return ttl + none + (si ? `<line x1="${L}" x2="${W - R}" y1="${f1(s.top - GAP / 2 + 6)}" y2="${f1(s.top - GAP / 2 + 6)}" class="ovc-sep"/>` : '')
+          + tk.map(v => `<line x1="${L}" x2="${W - R}" y1="${f1(s.y(v))}" y2="${f1(s.y(v))}" class="rpc-grid"/><text x="${L - 12}" y="${f1(s.y(v) + 4)}" text-anchor="end" class="rpc-ax">${v < -.005 ? '−' : ''}${esc(shortInr(v))}</text>`).join('');
+      }).join('');
       const mt = []; for (let m = new Date(new Date(t0).getFullYear(), new Date(t0).getMonth() + 1, 1); +m <= t1; m.setMonth(m.getMonth() + step)) mt.push(new Date(m));
       const xt = mt.map(m => `<line x1="${f1(x(+m))}" x2="${f1(x(+m))}" y1="${T}" y2="${T + ph}" class="rpc-vgrid"/><text x="${f1(x(+m))}" y="${H - 10}" text-anchor="middle" class="rpc-ax">${m.toLocaleDateString('en-IN', { month: 'short' })}${m.getMonth() < step ? ' ' + m.getFullYear() : ''}</text>`).join('');
       const back = [], parts = buckets.map((g, i) => {
-        const x1 = x(g.a), x2 = Math.max(x(g.b), x1 + 2), w = x2 - x1, cx = (x1 + x2) / 2, empty = !g.pts.length, col = g.sum < 0 ? '#ef4444' : '#16a34a';
+        const x1 = x(g.a), x2 = Math.max(x(g.b), x1 + 2), w = x2 - x1, cx = (x1 + x2) / 2, empty = !g.pts.length;
         const lbl = empty ? g.name : `${g.name} · ${signedMoney(g.sum)}`, fits = lbl.length * 6.3 + 12 <= w, short = g.name, up = !fits && short.length * 6.6 + 10 > w;
         const text = fits ? lbl : short, st = `--d:${Math.round(i / buckets.length * 900 + 200)}ms`;
         back.push(`<g class="rpc-back ${i % 2 ? 'odd' : ''} ${empty ? 'empty' : ''}" data-k="${i}" style="${st}">
@@ -3217,18 +3271,24 @@
           <line class="rpc-edge" x1="${f1(x1)}" x2="${f1(x1)}" y1="${T}" y2="${T + ph}"/>
           ${up ? (w >= 12 ? `<g transform="translate(${f1(cx - 4)},${T + 10}) rotate(90)"><text class="rpc-col-t">${text}</text></g>` : '')
             : `<text class="rpc-col-t" x="${f1(cx)}" y="${T + 18}" text-anchor="middle">${text}</text>`}</g>`);
-        const lp = `M${f1(x(g.a))},${f1(y(g.from))}` + g.pts.map(p => `L${f1(x(p.t))},${f1(y(p.cum))}`).join('') + `L${f1(x2)},${f1(y(g.to))}`;
+        // Hover highlight: each line, cut to this period's column, plus a dot where each line ends the period.
         return `<g class="rpc-seg" data-k="${i}" style="${st}">
-          ${empty ? '' : `<path class="rpc-lseg" d="${lp}" stroke="${col}"/>`}
-          ${empty ? '' : `<circle class="rpc-dot" cx="${f1(x(g.pts.at(-1).t))}" cy="${f1(y(g.to))}" r="${buckets.length > 40 ? 3.5 : 5}" fill="#fff" stroke="${col}"/>`}
+          ${empty ? '' : `<clipPath id="ovc-cp${i}"><rect x="${f1(x1)}" y="0" width="${f1(w)}" height="${H}"/></clipPath>${SER.filter(s => g.b >= s.t0).map(s => `<path class="rpc-lseg" data-s="${s.kind}" d="${s.d}" stroke="${s.col}" style="color:${s.col};stroke-width:7" clip-path="url(#ovc-cp${i})"/>`).join('')}`}
+          ${empty ? '' : SER.filter(s => g.pts.at(-1).t >= s.t0).map(s => `<circle class="rpc-dot" data-s="${s.kind}" cx="${f1(x(g.pts.at(-1).t))}" cy="${f1(s.y(g.end[s.key]))}" r="${buckets.length > 40 ? 3.5 : 5}" fill="#fff" stroke="${s.col}"/>`).join('')}
           <rect class="rpc-hit" x="${f1(x1)}" y="${T - 22}" width="${f1(w)}" height="${ph + 22}" fill="transparent"/></g>`;
       }).join('');
-      const kindLines = both ? `<path class="ovc-kl ind" d="${path('cInd')}" pathLength="1"/><path class="ovc-kl bsk" d="${path('cBsk')}" pathLength="1"/>` : '';
-      const last = pts.at(-1), ex = x(last.t), ey = y(last.cum), right = ex > W - 260;
-      const endLbl = `<g class="rpc-end"><circle class="rpc-pulse" cx="${f1(ex)}" cy="${f1(ey)}" r="7"/><circle class="rpc-enddot" cx="${f1(ex)}" cy="${f1(ey)}" r="6"/>
-        <rect x="${f1(right ? ex - 158 : ex + 14)}" y="${f1(ey - 36)}" width="144" height="28" rx="14" class="rpc-pill"/>
-        <text x="${f1(right ? ex - 86 : ex + 86)}" y="${f1(ey - 17.5)}" text-anchor="middle" class="rpc-pill-t">${esc(signedMoney(last.cum))}</text></g>`;
-      OVC.buckets = buckets; OVC.unit = unit; OVC.pts = pts; OVC.geo = { L, pw, T, ph, t0, t1, x, y }; OVC.both = both;
+      // Lines (area + line per kind) and, at each line's end, a pill with its total; pills pushed apart when they would overlap.
+      const lines = SER.map((s, si) => `<path class="rpc-area" data-s="${s.kind}" d="${s.d}L${f1(x(t1))},${f1(s.top + s.h)}L${f1(x(s.t0))},${f1(s.top + s.h)}Z" fill="url(#ovc-a${si})"/>`).join('')
+        + SER.map(s => `<path class="rpc-line ovc-ln" data-s="${s.kind}" d="${s.d}" pathLength="1" ${s.kind === 'all' || !both ? 'filter="url(#ovc-glow)"' : ''} style="stroke:${s.col};stroke-width:${s.h > 200 ? 3.2 : 2.6}"/>`).join('');
+      const last = pts.at(-1), ex = x(last.t), right = ex > W - 300;
+      // At each line's end, a pill with its total, kept inside its pane.
+      const endLbl = SER.map(s => {
+        const ey = s.y(last[s.key]), txt = signedMoney(last[s.key]), w = Math.round(txt.length * 7.6 + 28), py = Math.max(s.top + 2, Math.min(s.top + s.h - 16, ey - 22));
+        return `<g class="rpc-end" data-s="${s.kind}"><circle class="rpc-pulse" cx="${f1(ex)}" cy="${f1(ey)}" r="7" style="fill:${s.col}"/><circle class="rpc-enddot" cx="${f1(ex)}" cy="${f1(ey)}" r="6" style="fill:${s.col}"/>
+        <rect x="${f1(right ? ex - 14 - w : ex + 14)}" y="${f1(py - 14)}" width="${w}" height="28" rx="14" class="rpc-pill" style="fill:${s.col}"/>
+        <text x="${f1(right ? ex - 14 - w / 2 : ex + 14 + w / 2)}" y="${f1(py + 4.5)}" text-anchor="middle" class="rpc-pill-t" style="fill:#fff">${esc(txt)}</text></g>`;
+      }).join('');
+      OVC.buckets = buckets; OVC.unit = unit; OVC.pts = pts; OVC.geo = { L, pw, T, ph, t0, t1, x, GAP }; OVC.both = both; OVC.subs = SUBS; OVC.kindOf = kindOf; OVC.ser = SER; OVC.mode = mode;
       const total = last.cum, cap = subRows().filter(r => mode === 'all' || r.type === mode).reduce((a, r) => a + (r.capital || 0), 0);
       const wins = sold.filter(t => +t.net_profit > 0).length;
       const best = pts.reduce((b, p) => p.v > b.v ? p : b, pts[0]), worst = pts.reduce((b, p) => p.v < b.v ? p : b, pts[0]);
@@ -3256,62 +3316,99 @@
                 ${rpcStat('Per month', signedMoney(perMonth), '', cls(perMonth))}
               </div></div>
           </div>
-          <svg class="rpc ovc" viewBox="0 0 ${W} ${H}" role="img" aria-label="Booked net profit adding up over time">
+          <svg class="rpc ovc ${both ? 'panes' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Booked net profit adding up over time">
             <defs>
-              <linearGradient id="ovc-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22c55e" stop-opacity=".22"/><stop offset=".7" stop-color="#22c55e" stop-opacity=".04"/><stop offset="1" stop-color="#10b981" stop-opacity="0"/></linearGradient>
-              <linearGradient id="ovc-line" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22c55e"/><stop offset="1" stop-color="#15803d"/></linearGradient>
+              ${SER.map((s, si) => `<linearGradient id="ovc-a${si}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.col}" stop-opacity="${both ? .14 : .2}"/><stop offset=".75" stop-color="${s.col}" stop-opacity=".03"/><stop offset="1" stop-color="${s.col}" stop-opacity="0"/></linearGradient>`).join('')}
               <filter id="ovc-glow" x="-5%" y="-30%" width="110%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
             </defs>
             ${back.join('')}${grid}${xt}
-            <path class="rpc-area" d="${area}" fill="url(#ovc-area)"/>
-            ${kindLines}
-            <path class="rpc-line" d="${d}" pathLength="1" filter="url(#ovc-glow)" style="stroke:url(#ovc-line)"/>
+            ${lines}
             ${parts}${endLbl}
-            <g class="rpc-cross"><line class="rpc-cl" x1="0" x2="0" y1="${T}" y2="${T + ph}"/><circle class="rpc-cdot" r="5"/>
-              <g class="rpc-ctag"><rect rx="8" height="26" y="-13"/><text y="5" text-anchor="middle"></text></g>
+            <g class="rpc-cross"><line class="rpc-cl" x1="0" x2="0" y1="${T}" y2="${T + ph}"/>
+              ${SER.map((s, si) => `<circle class="rpc-cdot" data-s="${si}" data-k="${s.kind}" r="5" style="stroke:${s.col}"/>`).join('')}
+              ${SER.map((s, si) => `<g class="rpc-ctag" data-s="${si}" data-k="${s.kind}"><rect rx="8" height="26" y="-13" style="fill:${s.col}"/><text y="5" text-anchor="middle"></text></g>`).join('')}
               <g class="rpc-dtag"><rect rx="6" height="22" y="${T + ph - 24}"/><text y="${T + ph - 9}" text-anchor="middle"></text></g></g>
           </svg>
-          <div class="rpc-legend"><span><i class="pos"></i>${both ? 'Overall' : kinds[mode]} — booked net profit, adding up</span>
-            ${both ? '<span><i class="ind"></i>Individual</span><span><i class="bsk"></i>Basket</span>' : ''}
+          <div class="rpc-legend">${SER.map(s => `<span class="ovc-lg"><i style="background:${s.col}"></i>${esc(s.name)} <b class="${cls(last[s.key])}">${esc(signedMoney(last[s.key]))}</b></span>`).join('')}
+            <span>Booked net profit, adding up</span>
             <span><i class="col"></i>One column = one ${unit === 1 ? 'month' : unit === 3 ? 'quarter' : 'year'}</span>
-            <span class="rpc-hint">Hover a ${unit === 1 ? 'month' : unit === 3 ? 'quarter' : 'year'} for its sales · click to open the subscription</span></div>
+            <span class="rpc-hint">${both ? 'Each pane has its own ₹ scale · hover a pane for only its sales' : `Hover a ${unit === 1 ? 'month' : unit === 3 ? 'quarter' : 'year'} for its sales`} · click to open the subscription</span></div>
         </div>`;
     }
     // Hover on the overview graph: snap to the nearest sale day; crosshair + a card with what was sold that day.
-    function ovcTip(B, i) {
-      const p = { t: B.a, v: B.sum, cum: B.to, list: B.pts.flatMap(q => q.list) };
-      const last = B.pts.at(-1) || { cInd: 0, cBsk: 0 }; p.cInd = last.cInd; p.cBsk = last.cBsk;
-      const prevB = i > 0 ? OVC.buckets[i - 1] : null;
-      const g = new Map();
-      p.list.forEach(t => { const k = t.strategy + '|' + t.stock_name; const o = g.get(k) || { name: t.stock_name, strat: t.strategy, v: 0 }; o.v += +t.net_profit; g.set(k, o); });
-      const items = [...g.values()].sort((a, b) => b.v - a.v), shown = items.slice(0, 10), max = Math.max(1, ...shown.map(i => Math.abs(i.v)));
-      const strats = new Set(items.map(i => i.strat)).size > 1;
-      return `<div class="rtp ovt">
-        <div class="rtp-h"><b>${esc(B.long)}</b><em class="${p.v < 0 ? 'run' : 'sold'}" style="${p.v < 0 ? 'color:#be123c;background:#ffe4e6' : !items.length ? 'color:#64748b;background:#f1f5f9' : ''}">${items.length ? `${plain(p.list.length)} sold` : 'No sales'}</em></div>
-        <div class="rtp-d">${plain(B.pts.length)} day${B.pts.length === 1 ? '' : 's'} with sales${prevB && items.length ? ` · ${prevB.sum ? `${p.v >= prevB.sum ? '▲' : '▼'} vs ${esc(prevB.name)} (${signedMoney(prevB.sum)})` : ''}` : ''}</div>
+    // sel = the line under the mouse: 'individual' or 'basket' shows only that kind's sales; 'all' (Overall) shows both.
+    function ovcTip(B, i, sel = 'all') {
+      const per = OVC.unit === 1 ? 'month' : OVC.unit === 3 ? 'quarter' : 'year';
+      const kOfT = t => t.kind === 'individual' ? 'individual' : 'basket', only = OVC.both && sel !== 'all' ? sel : null;
+      const pick = Bx => Bx.pts.flatMap(q => q.list).filter(t => !only || kOfT(t) === only);
+      const list = pick(B), prevB = i > 0 ? OVC.buckets[i - 1] : null;
+      const selS = OVC.ser.find(s => s.kind === (only || 'all')) || OVC.ser[0];
+      const bSum = list.reduce((a, t) => a + +t.net_profit, 0), pSumPrev = prevB ? pick(prevB).reduce((a, t) => a + +t.net_profit, 0) : 0;
+      const days = new Set(list.map(t => new Date(t.sell_date).toDateString())).size, after = B.end[only ? (only === 'individual' ? 'cInd' : 'cBsk') : 'cum'];
+      // What each strategy sold in this period: its stocks and their net P&L.
+      const byS = new Map();
+      list.forEach(t => {
+        let o = byS.get(t.strategy); if (!o) byS.set(t.strategy, o = { name: t.strategy, v: 0, n: 0, st: new Map() });
+        o.v += +t.net_profit; o.n++; o.st.set(t.stock_name, (o.st.get(t.stock_name) || 0) + +t.net_profit);
+      });
+      const max = Math.max(1, ...[...byS.values()].flatMap(o => [...o.st.values()].map(Math.abs)));
+      const stratCap = 3, shownS = OVC.ser.filter(s => s.kind !== 'all' && (!only || s.kind === only)).reduce((n, s) => n + Math.min(stratCap, [...byS.values()].filter(o => OVC.kindOf.get(o.name) === s.kind).length), 0);
+      const stockCap = Math.max(1, Math.min(8, Math.floor(9 / Math.max(1, shownS))));   // about 9 stock rows in all, so the box stays short with many strategies
+      const sumOf = a => a.reduce((s, v) => s + v, 0);
+      const stock = ([n, v], k) => `<div class="ovt-row" style="--d:${k * 40}ms"><span class="n">${esc(n)}</span>
+        <span class="bar"><i class="${v < 0 ? 'neg' : 'pos'}" style="width:${Math.max(3, Math.abs(v) / max * 100).toFixed(1)}%"></i></span><b class="${cls(v)}">${signedMoney(v)}</b></div>`;
+      const strat = o => {
+        const st = [...o.st.entries()], up = st.filter(e => e[1] > 0).length, dn = st.filter(e => e[1] < 0).length;
+        const top = st.slice().sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])), shown = top.slice(0, stockCap).sort((a, b) => b[1] - a[1]), rest = top.slice(stockCap);
+        return `<div class="ovk-s"><span class="n">${esc(o.name)}</span><small>${plain(st.length)} sold${up ? ` · <em class="pos">▲ ${plain(up)}</em>` : ''}${dn ? ` · <em class="neg">▼ ${plain(dn)}</em>` : ''}</small><b class="${cls(o.v)}">${signedMoney(o.v)}</b></div>
+          <div class="ovt-list">${shown.map(stock).join('')}${rest.length ? `<div class="ovk-more">+ ${plain(rest.length)} more stock${rest.length > 1 ? 's' : ''} <b class="${cls(sumOf(rest.map(e => e[1])))}">${signedMoney(sumOf(rest.map(e => e[1])))}</b></div>` : ''}</div>`;
+      };
+      // One section per kind: what it booked (profit and loss apart), its total so far, then its strategies that sold.
+      const sec = s => {
+        const kd = s.kind, all = OVC.subs.filter(n => OVC.kindOf.get(n) === kd);
+        const ss = [...byS.values()].filter(o => OVC.kindOf.get(o.name) === kd).sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
+        const vals = ss.flatMap(o => [...o.st.values()]), pv = vals.filter(v => v > 0), lv = vals.filter(v => v < 0);
+        const pSum = sumOf(ss.map(o => o.v)), tot = B.end[kd === 'individual' ? 'cInd' : 'cBsk'], rest = ss.slice(stratCap);
+        return `<div class="ovk" style="--k:${s.col}">
+          <div class="ovk-h"><i></i><b>${esc(s.name)}</b><span>${plain(ss.length)} of ${plain(all.length)} ${all.length === 1 ? 'strategy' : 'strategies'} sold</span><strong class="${ss.length ? cls(pSum) : ''}">${ss.length ? signedMoney(pSum) : '—'}</strong></div>
+          <div class="ovk-pl">${ss.length ? `${pv.length ? `<span class="pos">▲ Profit ${signedMoney(sumOf(pv))} <small>· ${plain(pv.length)} stock${pv.length === 1 ? '' : 's'}</small></span>` : ''}${lv.length ? `<span class="neg">▼ Loss ${signedMoney(sumOf(lv))} <small>· ${plain(lv.length)} stock${lv.length === 1 ? '' : 's'}</small></span>` : ''}`
+              : B.b < s.t0 ? `<span class="none">Not started yet · first buy ${new Date(s.t0).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>` : `<span class="none">Nothing sold this ${per}</span>`}
+            <span class="tot">Total so far <b class="${cls(tot)}">${signedMoney(tot)}</b></span></div>
+          ${ss.slice(0, stratCap).map(strat).join('')}
+          ${rest.length ? `<div class="ovk-more">+ ${plain(rest.length)} more ${rest.length > 1 ? 'strategies' : 'strategy'} <b class="${cls(sumOf(rest.map(o => o.v)))}">${signedMoney(sumOf(rest.map(o => o.v)))}</b></div>` : ''}</div>`;
+      };
+      return `<div class="rtp ovt" style="--k:${selS.col}">
+        <div class="rtp-h"><b>${OVC.both ? `<span class="ovt-who"><i></i>${esc(selS.name)}</span>` : ''}${esc(B.long)}</b><em class="${bSum < 0 ? 'run' : 'sold'}" style="${bSum < 0 ? 'color:#be123c;background:#ffe4e6' : !list.length ? 'color:#64748b;background:#f1f5f9' : ''}">${list.length ? `${plain(list.length)} sold` : 'No sales'}</em></div>
+        <div class="rtp-d">${plain(days)} day${days === 1 ? '' : 's'} with sales${prevB && list.length && pSumPrev ? ` · ${bSum >= pSumPrev ? '▲' : '▼'} vs ${esc(prevB.name)} (${signedMoney(pSumPrev)})` : ''}</div>
         <div class="rtp-hero" style="padding:10px 14px">
-          <div class="rtp-main"><small>Booked in this ${OVC.unit === 1 ? 'month' : OVC.unit === 3 ? 'quarter' : 'year'}</small>
-            <b class="rtp-big ${cls(p.v) || 'pos'}" data-count="${p.v}">${signedMoney(p.v)}</b>
-            <div class="rtp-tags"><span class="rtp-soft">Total after ${signedMoney(p.cum)}</span>
-              ${items.length ? `<span class="rtp-pill">${plain(items.filter(i => i.v > 0).length)} up</span><span class="rtp-pill neg">${plain(items.filter(i => i.v < 0).length)} down</span>` : ''}</div></div>
+          <div class="rtp-main"><small>${only ? esc(selS.name) + ' booked' : 'Booked'} in this ${per}</small>
+            <b class="rtp-big ${cls(bSum) || 'pos'}" data-count="${bSum}">${signedMoney(bSum)}</b>
+            <div class="rtp-tags"><span class="rtp-soft">${only ? esc(selS.name) + ' total' : 'Total'} after ${signedMoney(after)}</span></div></div>
         </div>
-        ${OVC.both && items.length ? `<div class="rtp-eq ovt-eq"><div><small>Individual · total</small><b class="${cls(p.cInd)}">${signedMoney(p.cInd)}</b></div><div><small>Basket · total</small><b class="${cls(p.cBsk)}">${signedMoney(p.cBsk)}</b></div></div>` : ''}
-        ${items.length ? '<div class="rtc-tag"><i></i>Net P&amp;L per stock</div>' : '<div class="rtp-d" style="margin-top:10px">Nothing was sold in this period — the total stays where it was.</div>'}
-        <div class="ovt-list">${shown.map((i, k) => `<div class="ovt-row" style="--d:${k * 50}ms"><span class="n">${esc(i.name)}${strats ? `<small>${esc(i.strat)}</small>` : ''}</span>
-          <span class="bar"><i class="${i.v < 0 ? 'neg' : 'pos'}" style="width:${Math.max(3, Math.abs(i.v) / max * 100).toFixed(1)}%"></i></span><b class="${cls(i.v)}">${signedMoney(i.v)}</b></div>`).join('')}
-          ${items.length > shown.length ? `<div class="sub2" style="font-size:11.5px">+ ${plain(items.length - shown.length)} more</div>` : ''}</div></div>`;
+        ${OVC.ser.filter(s => s.kind !== 'all' && (!only || s.kind === only)).map(sec).join('')}
+        ${OVC.both ? `<div class="ovt-hint">${only ? `${esc(selS.name)} pane · move up to Overall for both kinds` : 'Overall pane · move down to Individual or Basket for only that kind'}</div>` : ''}</div>`;
     }
     document.addEventListener('pointermove', e => {
       const svg = e.target.closest?.('svg.ovc'); if (!svg || !OVC.pts) return;
       const G = OVC.geo, pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
       const q = pt.matrixTransform(svg.getScreenCTM().inverse());
       const p = OVC.pts.reduce((b, c) => Math.abs(G.x(c.t) - q.x) < Math.abs(G.x(b.t) - q.x) ? c : b, OVC.pts[0]);
-      const cx = G.x(p.t), cy = G.y(p.cum), cr = svg.querySelector('.rpc-cross'); cr.classList.add('on'); svg.classList.add('hovering');
+      const cx = G.x(p.t), cr = svg.querySelector('.rpc-cross'); cr.classList.add('on'); svg.classList.add('hovering');
       cr.querySelector('.rpc-cl').setAttribute('x1', cx); cr.querySelector('.rpc-cl').setAttribute('x2', cx);
-      const dot = cr.querySelector('.rpc-cdot'); dot.setAttribute('cx', cx); dot.setAttribute('cy', cy);
-      const tag = cr.querySelector('.rpc-ctag'), txt = tag.querySelector('text'); txt.textContent = signedMoney(p.cum);
-      const tw = Math.max(90, txt.getComputedTextLength() + 22); tag.querySelector('rect').setAttribute('width', tw); tag.querySelector('rect').setAttribute('x', -tw / 2);
-      tag.setAttribute('transform', `translate(${Math.min(G.L + G.pw - tw / 2, Math.max(G.L + tw / 2, cx))},${Math.max(G.T + 14, cy - 24)})`);
+      // One dot and one value tag per pane, kept inside its pane; the pane under the mouse picks what the hover box shows.
+      OVC.ser.forEach((s, si) => {
+        const cy = s.y(p[s.key]), dot = cr.querySelector(`.rpc-cdot[data-s="${si}"]`), tag = cr.querySelector(`.rpc-ctag[data-s="${si}"]`);
+        const live = p.t >= s.t0; dot.style.display = tag.style.display = live ? '' : 'none'; if (!live) return;
+        dot.setAttribute('cx', cx); dot.setAttribute('cy', cy);
+        const txt = tag.querySelector('text'); txt.textContent = signedMoney(p[s.key]);
+        const tw = Math.max(90, txt.getComputedTextLength() + 22); tag.querySelector('rect').setAttribute('width', tw); tag.querySelector('rect').setAttribute('x', -tw / 2);
+        tag.setAttribute('transform', `translate(${Math.min(G.L + G.pw - tw / 2, Math.max(G.L + tw / 2, cx))},${Math.min(s.top + s.h - 14, Math.max(s.top + 14, cy - 24))})`);
+      });
+      let sel = 'all';
+      if (OVC.both) {
+        const pane = OVC.ser.find(s => q.y < s.top + s.h + G.GAP / 2) || OVC.ser.at(-1); sel = pane.kind;
+        ['all', 'individual', 'basket'].forEach(z => svg.classList.toggle('pick-' + z, z === sel));
+      }
       const dt = cr.querySelector('.rpc-dtag'), dtx = dt.querySelector('text'); dtx.textContent = new Date(p.t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
       const dw = dtx.getComputedTextLength() + 18; dt.querySelector('rect').setAttribute('width', dw); dt.querySelector('rect').setAttribute('x', -dw / 2);
       dt.setAttribute('transform', `translate(${Math.min(G.L + G.pw - dw / 2, Math.max(G.L + dw / 2, cx))},0)`);
@@ -3319,7 +3416,7 @@
       let k = OVC.buckets.findIndex(b => qt >= b.a && qt <= b.b); if (k < 0) k = OVC.buckets.length - 1;
       const seg = svg.querySelector(`.rpc-seg[data-k="${k}"]`);
       if (seg && !seg.classList.contains('on')) { svg.querySelectorAll('.rpc-seg.on, .rpc-back.on').forEach(z => z.classList.remove('on')); seg.classList.add('on'); svg.querySelector(`.rpc-back[data-k="${k}"]`)?.classList.add('on'); }
-      if (tip.dataset.rk !== 'ov' + k || tip.style.display !== 'block') { showTip(ovcTip(OVC.buckets[k], k), e.clientX + 14, e.clientY + 10); tip.dataset.rk = 'ov' + k; tip.querySelectorAll('.rtp-big[data-count]').forEach(el => countUp(el)); }
+      if (tip.dataset.rk !== 'ov' + k + sel || tip.style.display !== 'block') { showTip(ovcTip(OVC.buckets[k], k, sel), e.clientX + 14, e.clientY + 10); tip.dataset.rk = 'ov' + k + sel; tip.querySelectorAll('.rtp-big[data-count]').forEach(el => countUp(el)); }
       else placeTip(e.clientX + 14, e.clientY + 10);
     });
     document.addEventListener('pointerout', e => {
