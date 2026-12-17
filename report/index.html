@@ -537,6 +537,9 @@
     .rpc-area { opacity: 0; animation: rpcFade .9s .5s ease forwards; }
     .rpc-line { fill: none; stroke: url(#rpc-line); stroke-width: 3.2; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: rpcDraw 1.5s .15s cubic-bezier(.65,0,.35,1) forwards; transition: opacity .25s; }
     .rpc-lseg { fill: none; stroke-width: 7; stroke-linecap: round; opacity: 0; transition: opacity .2s; pointer-events: none; filter: drop-shadow(0 0 8px currentColor); }
+    .ovc-held { pointer-events: none; } .ovc-held rect { opacity: .85; } .ovc-held-e { stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 4 4; }
+    .ovc-held-t { font-size: 13px; font-weight: 800; fill: #64748b; paint-order: stroke; stroke: #fff; stroke-width: 4px; } .ovc-held-s { font-size: 12.5px; font-weight: 700; fill: #94a3b8; paint-order: stroke; stroke: #fff; stroke-width: 4px; }
+    .ovc-held-s.neg { fill: #be123c; } .ovc-held-s.pos { fill: #15803d; }
     .rpc-run { stroke: #94a3b8; stroke-width: 2.5; stroke-dasharray: 6 7; animation: rpcDash 1.2s linear infinite; }
     .rpc-col { fill: #f8fafc; opacity: 0; animation: rpcFade .5s var(--d) ease forwards; transition: fill .2s; }
     .rpc-back.odd .rpc-col { fill: #f1f5f9; }
@@ -3332,10 +3335,14 @@
         s.lo = Math.min(0, ...v); s.hiRaw = Math.max(1, ...v); s.hi = s.hiRaw + (s.hiRaw - s.lo) * (s.h > 200 ? .18 : .3);
         s.y = v => s.top + (s.hi - v) / ((s.hi - s.lo) || 1) * s.h;
       });
-      // Smooth line through ₹0 on its first buy and every sale day's total (no overshoot), flat to the end.
+      // Subscription page with stocks still held: like a basket's running rotation, the time after the last sale is grey
+      // (striped column + dashed flat line): those stocks are not sold, so nothing is booked for them yet.
+      const held = only ? trades.filter(t => t.open && t.buy_date) : [];
+      const runT = held.length && t1 - pts.at(-1).t > 864e5 ? pts.at(-1).t : null;
+      // Smooth line through ₹0 on its first buy and every sale day's total (no overshoot), flat to the end (or to the last sale).
       const path = s => {
         const P = [];
-        [[x(s.t0), s.y(0)], ...pts.filter(p => p.t >= s.t0).map(p => [x(p.t), s.y(p[s.key])]), [x(t1), s.y(pts.at(-1)[s.key])]].forEach(q => { const l = P.at(-1); if (l && q[0] - l[0] < .5) l[1] = q[1]; else P.push(q); });
+        [[x(s.t0), s.y(0)], ...pts.filter(p => p.t >= s.t0).map(p => [x(p.t), s.y(p[s.key])]), ...(runT ? [] : [[x(t1), s.y(pts.at(-1)[s.key])]])].forEach(q => { const l = P.at(-1); if (l && q[0] - l[0] < .5) l[1] = q[1]; else P.push(q); });
         return smoothPath(P);
       };
       SER.forEach(s => { s.d = path(s); });
@@ -3365,8 +3372,18 @@
           <rect class="rpc-hit" x="${f1(x1)}" y="${T - 22}" width="${f1(w)}" height="${ph + 22}" fill="transparent"/></g>`;
       }).join('');
       // Lines (area + line per kind) and, at each line's end, a pill with its total; pills pushed apart when they would overlap.
-      const lines = SER.map((s, si) => `<path class="rpc-area" data-s="${s.kind}" d="${s.d}L${f1(x(t1))},${f1(s.top + s.h)}L${f1(x(s.t0))},${f1(s.top + s.h)}Z" fill="url(#ovc-a${si})"/>`).join('')
+      const lines = SER.map((s, si) => `<path class="rpc-area" data-s="${s.kind}" d="${s.d}L${f1(x(runT ?? t1))},${f1(s.top + s.h)}L${f1(x(s.t0))},${f1(s.top + s.h)}Z" fill="url(#ovc-a${si})"/>`).join('')
         + SER.map(s => `<path class="rpc-line ovc-ln" data-s="${s.kind}" d="${s.d}" pathLength="1" ${s.kind === 'all' || !both ? 'filter="url(#ovc-glow)"' : ''} style="stroke:${s.col};stroke-width:${s.h > 200 ? 3.2 : 2.6}"/>`).join('');
+      let runBand = '', runLine = '';
+      if (runT) {
+        const s0 = SER[0], hx = x(runT), hw = x(t1) - hx, held$ = held.map(applyPrice), unr = held$.reduce((a, t) => a + (t.unrealized ?? 0), 0);
+        const txt = `${plain(held.length)} stock${held.length === 1 ? '' : 's'} held · not booked yet`, sub = `${signedMoney(unr)} if sold now`;
+        runBand = `<g class="ovc-held"><rect x="${f1(hx)}" y="${T}" width="${f1(hw)}" height="${ph}" fill="url(#ovc-run)"/>
+          <line x1="${f1(hx)}" x2="${f1(hx)}" y1="${T}" y2="${T + ph}" class="ovc-held-e"/>
+          ${(() => { const wide = hw > 240, tx = wide ? hx + hw / 2 : hx - 12, an = wide ? 'middle' : 'end', ty = s0.y(pts.at(-1)[s0.key]) + 46;
+            return `<text x="${f1(tx)}" y="${f1(ty)}" text-anchor="${an}" class="ovc-held-t">${esc(txt)}</text><text x="${f1(tx)}" y="${f1(ty + 18)}" text-anchor="${an}" class="ovc-held-s ${cls(unr)}">${esc(sub)}</text>`; })()}</g>`;
+        runLine = `<line class="rpc-run" x1="${f1(hx)}" x2="${f1(x(t1))}" y1="${f1(s0.y(pts.at(-1)[s0.key]))}" y2="${f1(s0.y(pts.at(-1)[s0.key]))}"/>`;
+      }
       const last = pts.at(-1), ex = x(last.t), right = ex > W - 300;
       // At each line's end, a pill with its total, kept inside its pane.
       const endLbl = SER.map(s => {
@@ -3406,10 +3423,11 @@
           <svg class="rpc ovc ${both ? 'panes' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Booked net profit adding up over time">
             <defs>
               ${SER.map((s, si) => `<linearGradient id="ovc-a${si}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.col}" stop-opacity="${both ? .14 : .2}"/><stop offset=".75" stop-color="${s.col}" stop-opacity=".03"/><stop offset="1" stop-color="${s.col}" stop-opacity="0"/></linearGradient>`).join('')}
+              <pattern id="ovc-run" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#f1f5f9"/><rect width="4" height="10" fill="#e2e8f0"/></pattern>
               <filter id="ovc-glow" x="-5%" y="-30%" width="110%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
             </defs>
-            ${back.join('')}${grid}${xt}
-            ${lines}
+            ${back.join('')}${runBand}${grid}${xt}
+            ${lines}${runLine}
             ${parts}${endLbl}
             <g class="rpc-cross"><line class="rpc-cl" x1="0" x2="0" y1="${T}" y2="${T + ph}"/>
               ${SER.map((s, si) => `<circle class="rpc-cdot" data-s="${si}" data-k="${s.kind}" r="5" style="stroke:${s.col}"/>`).join('')}
@@ -3418,7 +3436,7 @@
           </svg>
           <div class="rpc-legend">${SER.map(s => `<span class="ovc-lg"><i style="background:${s.col}"></i>${esc(s.name)} <b class="${cls(last[s.key])}">${esc(signedMoney(last[s.key]))}</b></span>`).join('')}
             <span>Booked net profit, adding up</span>
-            <span><i class="col"></i>One column = one ${unit === 1 ? 'month' : unit === 3 ? 'quarter' : 'year'}</span>
+            <span><i class="col"></i>One column = one ${unit === 1 ? 'month' : unit === 3 ? 'quarter' : 'year'}</span>${runT ? '<span><i class="run"></i>Holding now — not booked yet</span>' : ''}
             <span class="rpc-hint">${both ? 'Each pane has its own ₹ scale · hover a pane for only its sales' : `Hover a ${unit === 1 ? 'month' : unit === 3 ? 'quarter' : 'year'} for its sales`} · click to open the subscription</span></div>
         </div>`;
     }
