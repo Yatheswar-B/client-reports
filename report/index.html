@@ -382,6 +382,13 @@
     tr.group-row td { background: #f3f4f6; font-weight: 600; font-size: 13px; }
     tr.group-row:hover td { background: #e5e7eb; }
     .g-meta { font-weight: 400; color: var(--muted); margin-left: 10px; }
+    tr.g-hide { display: none; }
+    .g-chev { display: inline-block; width: 8px; height: 8px; margin: 0 10px 2px 2px; border-right: 2px solid #64748b; border-bottom: 2px solid #64748b; transform: rotate(45deg); transition: transform .18s; vertical-align: middle; }
+    tr.group-row.shut .g-chev { transform: rotate(-45deg); margin-bottom: 0; }
+    tr.group-row td { position: relative; } tr.group-row { user-select: none; }
+    .g-open { float: right; font-weight: 600; font-size: 12.5px; color: #4f46e5; text-decoration: none; padding: 0 4px; opacity: .75; } .g-open:hover { opacity: 1; text-decoration: underline; }
+    .ov-fold-all { font: inherit; font-size: 12.5px; font-weight: 600; color: #334155; background: #fff; border: 1px solid #e2e8f0; border-radius: 999px; padding: 5px 14px; cursor: pointer; margin-left: auto; } .ov-fold-all:hover { background: #eef2ff; border-color: #c7d2fe; color: #4338ca; }
+    .ov-fold-all + .search { margin-left: 0; }
     .seg { display: inline-flex; gap: 4px; padding: 4px; margin: 0 0 18px; background: #f3f4f6; border: 1px solid var(--border, #e5e7eb); border-radius: 10px; }
     .seg button { font: inherit; font-size: 14px; font-weight: 600; color: #4b5563; background: none; border: 0; border-radius: 7px; padding: 8px 16px; cursor: pointer; }
     .seg button:hover { color: #111827; }
@@ -2215,9 +2222,10 @@
         const inv = rows.reduce((s, [r]) => s + r.invested, 0);
         const unr = rows.reduce((s, [r]) => s + (r.unrealized || 0), 0);
         const go = `data-go="${esc(slug(f.strategy))}"`;
-        return `<tr class="group-row clickable" ${go} data-group="${esc(f.group)}" data-stock="">
-            <td colspan="${cols.length}">${esc(f.strategy)}<span class="g-meta">${typeName(f.kind)}${f.group ? ' · ' + esc(f.groupLabel || f.group) : ''} · ${rows.length} stock${rows.length === 1 ? '' : 's'} · ${short(inv).replace(/^\+/, '')} invested${live ? ` · now <span data-gunr="${esc(key)}">${signed(unr)}</span>` : ''}</span></td>
-          </tr>` + rows.map(([r, i]) => `<tr class="clickable ${pnlRowClass(r.unrealized)}" ${go} data-k="${i}" data-stock="${esc(r.stock_name)}" data-group="${esc(r.group)}">` +
+        const shut = OV_FOLD.has(key) && !OV_Q;   // a search shows every match
+        return `<tr class="group-row clickable ${shut ? 'shut' : ''}" data-gtog="${esc(key)}" aria-expanded="${!shut}" title="${shut ? 'Show' : 'Hide'} this subscription's stocks">
+            <td colspan="${cols.length}"><span class="g-chev" aria-hidden="true"></span>${esc(f.strategy)}<a class="g-open" href="#${esc(slug(f.strategy))}">Open subscription ›</a><span class="g-meta">${typeName(f.kind)}${f.group ? ' · ' + esc(f.groupLabel || f.group) : ''} · ${rows.length} stock${rows.length === 1 ? '' : 's'} · ${short(inv).replace(/^\+/, '')} invested${live ? ` · now <span data-gunr="${esc(key)}">${signed(unr)}</span>` : ''}</span></td>
+          </tr>` + rows.map(([r, i]) => `<tr class="clickable ${pnlRowClass(r.unrealized)} ${shut ? 'g-hide' : ''}" data-gk="${esc(key)}" ${go} data-k="${i}" data-stock="${esc(r.stock_name)}" data-group="${esc(r.group)}">` +
             cols.map(c => `<td class="${c[3] ? 'num' : ''}" ${liveKeys[c[1]] ? `data-c="${liveKeys[c[1]]}" data-v="${r[c[1]] ?? ''}"` : ''}>${c[2](r[c[1]], r)}</td>`).join('') + '</tr>').join('');
       }).join('');
       // Totals row: sums of invested, current value and unrealized P&L (kept live by updateLiveDom).
@@ -2281,6 +2289,7 @@
 
     // ---------- overview: one summary line + one interactive table (Zerodha Console style) ----------
     let OV_TAB = 'subs';          // 'subs' | 'open'
+    const OV_FOLD = new Set();    // open positions: subscriptions folded away (key = strategy|group)
     let OV_CHART = 'all';         // overview profit graph: 'all' | 'individual' | 'basket' | 'open'
          // overview profit graph: 'all' | 'individual' | 'basket'
     let OV_FILTER = 'all';        // 'all' | 'individual' | 'basket' | 'action'
@@ -2582,15 +2591,17 @@
         <div class="toolbar">
           <div class="seg seg-top" role="tablist">${tab('subs', 'Subscriptions', all.length)}${tab('open', 'Open positions', HOLDINGS.length)}</div>
           <div class="pills">${pill('all', 'All')}${pill('individual', 'Individual')}${pill('basket', 'Basket')}${pill('action', '⚑ Needs attention')}</div>
+          ${OV_TAB === 'open' ? `<button type="button" class="ov-fold-all" data-gall>${ovFoldLabel()}</button>` : ''}
           <input class="search" type="search" placeholder="Search subscription or stock" value="${esc(OV_Q)}" aria-label="Search">
         </div>
         <div class="scroll-table" id="ov-table">${OV_TAB === 'subs' ? subsTableHtml() : (openList().length ? holdingsTable(openList()) : '<div class="empty">No open positions match.</div>')}</div>
-        <div class="table-hint">${OV_TAB === 'subs' ? 'Click a row to see its trades, top-ups and money in &amp; out. Click a column name to sort.' : 'Click a stock to open its subscription.'}</div>`;
+        <div class="table-hint">${OV_TAB === 'subs' ? 'Click a row to see its trades, top-ups and money in &amp; out. Click a column name to sort.' : 'Click a subscription row to show or hide its stocks · click a stock to open its subscription.'}</div>`;
       const bindRows = () => main.querySelectorAll('[data-go]').forEach(tr => tr.addEventListener('click', () => {
         pendingFocus = tr.dataset.stock || tr.dataset.group ? { stock: tr.dataset.stock || '', group: tr.dataset.group || '' } : null;
         location.hash = tr.dataset.go;
       }));
       bindRows();
+      ovTableFit();
       bindSummaryTips();
       main.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { OV_TAB = b.dataset.tab; renderOverview(); }));
       main.querySelectorAll('[data-filter]').forEach(b => b.addEventListener('click', () => { OV_FILTER = b.dataset.filter; renderOverview(); }));
@@ -2604,10 +2615,38 @@
         OV_Q = q.value;
         const box = document.getElementById('ov-table');
         box.innerHTML = OV_TAB === 'subs' ? subsTableHtml() : (openList().length ? holdingsTable(openList()) : '<div class="empty">No open positions match.</div>');
-        bindRows();
+        bindRows(); ovTableFit();
         box.querySelectorAll('[data-sort]').forEach(th => th.addEventListener('click', () => { const k = th.dataset.sort; OV_SORT = OV_SORT.key === k ? (OV_SORT.dir === -1 ? { key: k, dir: 1 } : { key: '', dir: -1 }) : { key: k, dir: k === 'name' ? 1 : -1 }; renderOverview(); }));
       });
     }
+
+    // Open positions table: click a subscription's row to fold its stocks away or show them again; one button folds or opens all.
+    const ovFoldKeys = () => [...document.querySelectorAll('#ov-table [data-gtog]')].map(tr => tr.dataset.gtog);
+    const ovFoldLabel = () => { const k = HOLDINGS.map(h => h.strategy + '|' + h.group); return k.length && k.every(x => OV_FOLD.has(x)) ? 'Expand all' : 'Collapse all'; };
+    function ovFoldApply() {
+      document.querySelectorAll('#ov-table [data-gtog]').forEach(tr => { const shut = OV_FOLD.has(tr.dataset.gtog) && !OV_Q; tr.classList.toggle('shut', shut); tr.setAttribute('aria-expanded', !shut); tr.title = `${shut ? 'Show' : 'Hide'} this subscription's stocks`; });
+      document.querySelectorAll('#ov-table [data-gk]').forEach(tr => tr.classList.toggle('g-hide', OV_FOLD.has(tr.dataset.gk) && !OV_Q));
+      const b = document.querySelector('[data-gall]'); if (b) b.textContent = ovFoldLabel();
+      ovTableFit();
+    }
+    document.addEventListener('click', e => {
+      const all = e.target.closest?.('[data-gall]');
+      if (all) { const keys = HOLDINGS.map(h => h.strategy + '|' + h.group); if (keys.every(k => OV_FOLD.has(k))) OV_FOLD.clear(); else keys.forEach(k => OV_FOLD.add(k)); ovFoldApply(); return; }
+      const g = e.target.closest?.('#ov-table [data-gtog]'); if (!g || e.target.closest('a')) return;
+      const k = g.dataset.gtog; OV_FOLD.has(k) ? OV_FOLD.delete(k) : OV_FOLD.add(k); ovFoldApply();
+    });
+
+    // Overview table: tall enough for at least 15 rows (header and total row included), then it scrolls.
+    function ovTableFit() {
+      const box = document.getElementById('ov-table'); if (!box || !box.getClientRects().length) return;   // hidden: measure when shown
+      box.style.maxHeight = ''; box.style.minHeight = '';
+      const rows = [...box.querySelectorAll('tbody tr')].filter(tr => tr.getClientRects().length); if (rows.length <= 15) { box.style.maxHeight = 'none'; return; }   // all fit: no inner scroll
+      const top = box.getBoundingClientRect().top - box.scrollTop, foot = box.querySelector('tfoot')?.getBoundingClientRect().height || 0;
+      const k = box.offsetHeight / (box.getBoundingClientRect().height || 1);   // page zoom: screen px → CSS px
+      const need = Math.ceil((rows[14].getBoundingClientRect().bottom - top + foot) * k + 2);
+      box.style.minHeight = need + 'px';   // min-height wins over the CSS max-height, whatever the screen height
+    }
+    addEventListener('resize', () => ovTableFit());
 
     // Live tick: refresh the numbers in the summary line and the subscriptions table in place.
     function updateOverviewLive() {
@@ -3095,7 +3134,7 @@
     // Show one rotation's panel on a basket strategy page and hide the others.
     // ---------- basket rotations: list (compare) → one rotation (full page) → side-by-side compare ----------
     // No nested tables: the list is flat and sortable; a rotation opens as its own view with older / newer arrows.
-    const ROT = { graph: true, body: 'list', s: null, mode: 'list', i: 0, sel: new Set(), f: 'all', q: '', sort: 'n', dir: -1 };
+    const ROT = { graph: true, body: 'list', s: null, mode: 'list', i: 0, sel: new Set(), f: 'all', q: '', sort: 'n', dir: 1 };
     const rotRows = s => (s.baskets || []).map((b, i) => {
       const o = b.overview || {}, st = b.stocks || [], done = isSold(b);
       const end = done ? new Date(o.sell_date) : new Date(DATA?.as_of || Date.now());
@@ -3106,6 +3145,7 @@
         net: dash(o.net_profit) ? null : +o.net_profit,
         ret: !dash(o.net_profit) && o.invested ? o.net_profit / o.invested * 100 : null };
     });
+    const rotOrder = (a, b) => (a.done - b.done) || a.n - b.n;   // running rotation first, then 1, 2, 3 …
     const daysText = d => d === null ? '—' : d < 1 ? 'Same day' : `${Math.round(d)} day${Math.round(d) === 1 ? '' : 's'}`;
     const pctText = v => v === null ? '—' : `<span class="${cls(v)}">${v > 0 ? '+' : ''}${v.toFixed(2)}%</span>`;
     const stocksText = r => r.done ? plain(r.st.filter(x => !x.replaces).length) : `${plain(r.held)}<small class="sub2"> of ${plain(r.o.units || r.st.length)}</small>`;
@@ -3136,7 +3176,7 @@
       const running = all.filter(r => !r.done).length, sold = all.length - running;
       let rows = all.filter(r => (ROT.f === 'all' || (ROT.f === 'sold') === r.done) && (!ROT.q || r.st.some(x => x.stock_name.toUpperCase().includes(ROT.q))));
       const key = { n: r => r.n, buy: r => +new Date(r.o.buy_date || 0), days: r => r.days ?? -1, inv: r => r.o.invested || 0, net: r => r.net ?? -Infinity, ret: r => r.ret ?? -Infinity }[ROT.sort];
-      rows = rows.sort((a, b) => (key(a) - key(b)) * ROT.dir);
+      rows = rows.sort((a, b) => (ROT.sort === 'n' ? (a.done - b.done) : 0) || (key(a) - key(b)) * ROT.dir);   // by number: running first, then 1, 2, 3 …
       const maxRet = Math.max(0.01, ...all.map(r => Math.abs(r.ret || 0)));
       const net = all.reduce((a, r) => a + (r.net || 0), 0);
       const gross = all.reduce((a, r) => a + (r.net === null ? 0 : +r.o.pandl || 0), 0);
@@ -3807,8 +3847,9 @@
       card?.querySelector('[data-ovkn="1"]')?.toggleAttribute('disabled', sc.scrollLeft + sc.clientWidth >= sc.scrollWidth - 4);
     }
     new MutationObserver(() => document.querySelectorAll('.obk-scroll:not([data-on])').forEach(sc => {
+      if (!sc.clientWidth) return;   // hidden: wired up when it is drawn on screen
       sc.dataset.on = 1; sc.addEventListener('scroll', () => ovkEdges(sc), { passive: true }); ovkEdges(sc);
-      if (Math.abs(sc.clientWidth - OVK_FIT) > 8) { OVK_FIT = sc.clientWidth; const svg = sc.querySelector('svg'); if (svg && +svg.getAttribute('width') < OVK_FIT - 8) { const el = sc.closest('.ovo-chart'); if (el) { el.outerHTML = ovProfitChart(OVO_ONLY); return; } } }
+      if (sc.clientWidth && Math.abs(sc.clientWidth - OVK_FIT) > 8) { OVK_FIT = sc.clientWidth; const svg = sc.querySelector('svg'); if (svg && +svg.getAttribute('width') < OVK_FIT - 8) { const el = sc.closest('.ovo-chart'); if (el) { el.outerHTML = ovProfitChart(OVO_ONLY); return; } } }
       // drag to scroll (a click without movement still opens the stock)
       let down = null;
       sc.addEventListener('pointerdown', e => { if (e.button === 0) down = { x: e.clientX, l: sc.scrollLeft, moved: false }; });
@@ -4109,7 +4150,7 @@
         const dw = dtx.getComputedTextLength() + 18; dt.querySelector('rect').setAttribute('width', dw); dt.querySelector('rect').setAttribute('x', -dw / 2);
         dt.setAttribute('transform', `translate(${Math.min(G.L + G.pw - dw / 2, Math.max(G.L + dw / 2, cx))},0)`);
       }
-      const g = e.target.closest?.('.rpc-seg'); if (!g || !ROT.chart) return;
+      const g = svg && e.target.closest('.rpc-seg'); if (!g || !ROT.chart) return;   // only the rotation graph's own columns (the overview graph has .rpc-seg too)
       if (!g.classList.contains('on')) { svg.querySelectorAll('.rpc-seg.on, .rpc-back.on').forEach(x => x.classList.remove('on')); g.classList.add('on'); svg.querySelector(`.rpc-back[data-k="${g.dataset.k}"]`)?.classList.add('on'); svg.classList.add('hovering'); }
       // Build the card once per rotation (so its bars grow in once), then just follow the pointer.
       if (tip.dataset.rk !== g.dataset.k || tip.style.display !== 'block') { showTip(rotTipHtml(ROT.chart[+g.dataset.k]), e.clientX + 14, e.clientY + 10); tip.dataset.rk = g.dataset.k; tip.querySelectorAll('.rtp-big[data-count]').forEach(el => countUp(el)); }
@@ -4118,7 +4159,7 @@
     document.addEventListener('pointerout', e => {
       const svg = e.target.closest?.('svg.rpc:not(.ovc):not(.ovo):not(.ovl):not(.obk)');
       if (svg && !svg.contains(e.relatedTarget)) { svg.querySelector('.rpc-cross')?.classList.remove('on'); svg.classList.remove('hovering'); svg.querySelectorAll('.rpc-seg.on, .rpc-back.on').forEach(x => x.classList.remove('on')); hideTip(); return; }
-      const g = e.target.closest?.('.rpc-seg'); if (!g || e.relatedTarget?.closest?.('.rpc-seg') === g) return;
+      const g = svg && e.target.closest('.rpc-seg'); if (!g || e.relatedTarget?.closest?.('.rpc-seg') === g) return;
       g.classList.remove('on'); g.closest('svg')?.querySelector(`.rpc-back[data-k="${g.dataset.k}"]`)?.classList.remove('on'); if (!e.relatedTarget?.closest?.('.rpc-seg')) { g.closest('svg')?.classList.remove('hovering'); hideTip(); }
     });
     // Compare graph: hover a column (or its card below) → the others fade, its full card follows the pointer; click → open it.
@@ -4148,7 +4189,7 @@
       hideTip(); ROT.mode = 'detail'; ROT.i = x.r.i; renderRotPane();
     });
     document.addEventListener('click', e => {
-      const g = e.target.closest?.('.rpc-seg'); if (!g) return;
+      const g = e.target.closest?.('svg.rpc:not(.ovc):not(.ovo):not(.ovl):not(.obk) .rpc-seg'); if (!g) return;   // rotation graph only
       hideTip();
       const sec = document.getElementById('rot-' + g.dataset.rot);
       if (sec) { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); sec.classList.remove('rot-flash'); void sec.offsetWidth; sec.classList.add('rot-flash'); }
@@ -4218,7 +4259,7 @@
       const all = rotRows(ROT.s);
       const running = all.filter(r => !r.done).length, sold = all.length - running;
       const rows = all.filter(r => (ROT.f === 'all' || (ROT.f === 'sold') === r.done) && (!ROT.q || r.st.some(x => x.stock_name.toUpperCase().includes(ROT.q))))
-        .sort((a, b) => b.n - a.n);
+        .sort(rotOrder);   // running rotation first, then 1, 2, 3 …
       const pill = (id, label, c) => `<button type="button" data-rf="${id}" aria-pressed="${ROT.f === id}">${label} <span class="seg-count">${c}</span></button>`;
       const sec = rotSecHtml;
       return `<div class="rot-tools">
@@ -4258,7 +4299,7 @@
       // Picker that scales to any number of rotations: picked ones as removable tags, the rest in a searchable dropdown.
       const canDrop = ROT.sel.size > 2, full = ROT.sel.size >= 6;
       const tags = pick.map(r => `<span class="cmp-tag">Rotation ${plain(r.n)}${r.done ? '' : ' <em>running</em>'}<button type="button" data-rpick="${r.i}" ${canDrop ? '' : 'disabled'} aria-label="Remove Rotation ${plain(r.n)}" title="${canDrop ? 'Remove' : 'Keep at least 2'}">×</button></span>`).join('');
-      const rowsHtml = all.slice().reverse().map(r => {
+      const rowsHtml = all.slice().sort(rotOrder).map(r => {
         const on = ROT.sel.has(r.i), q = `r${r.n} rotation ${r.n} ${r.b.basket_id || ''} ${r.st.map(x => x.stock_name).join(' ')}`.toLowerCase();
         return `<button type="button" class="cmp-opt" role="option" data-rpick="${r.i}" data-q="${esc(q)}" aria-selected="${on}" ${!on && full ? 'disabled' : ''}>
           <i class="cmp-box"></i>
@@ -4463,7 +4504,7 @@
         if (!el) return;
         e.preventDefault();
         if (el.dataset.rf) { ROT.f = el.dataset.rf; renderRotPane(); }
-        else if ('rsort' in el.dataset) { const k = el.dataset.rsort; ROT.dir = ROT.sort === k ? -ROT.dir : -1; ROT.sort = k; renderRotPane(); }
+        else if ('rsort' in el.dataset) { const k = el.dataset.rsort; ROT.dir = ROT.sort === k ? -ROT.dir : k === 'n' ? 1 : -1; ROT.sort = k; renderRotPane(); }
         else if ('rcompare' in el.dataset) { go('compare'); document.querySelector('[data-rcmp]')?.setAttribute('aria-pressed', 'true'); }
         else if ('rclear' in el.dataset) { ROT.sel.clear(); renderRotPane(); }
         else if ('rback' in el.dataset) { go(rotModeFor()); document.querySelector('[data-rcmp]')?.setAttribute('aria-pressed', 'false'); }
@@ -4548,7 +4589,7 @@
     let LAST_HASH = null;
     function route() {
       if (!DATA) return;
-      if (location.hash !== LAST_HASH) { LAST_HASH = location.hash; RPC_PLAYED.clear(); INTRO_PLAYED.clear(); CMP_PLAYED = ''; }   // opening a page plays its animations again
+      if (location.hash !== LAST_HASH) { LAST_HASH = location.hash; RPC_PLAYED.clear(); INTRO_PLAYED.clear(); CMP_PLAYED = ''; OVO_PICK = 'all'; }   // opening a page plays its animations again
       cleanups.forEach(f => f()); cleanups = []; hideTip();
       const hash = location.hash.slice(1) || 'activity';
       const s0 = STRATEGIES.find(x => slug(x.strategy) === hash);
@@ -4567,9 +4608,12 @@
       if (window.lucide) lucide.createIcons();
       document.querySelectorAll('aside a:not([data-basket])').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + hash));
       const s = STRATEGIES.find(x => slug(x.strategy) === hash);
-      if (!s) renderOverview();
+      // Only the page on screen keeps its DOM: a hidden copy of the other page's graphs and tables would be found by
+      // document-wide lookups (live prices, zoom, hover) and get the wrong data, or be measured at zero size.
+      if (s) main.innerHTML = ''; else { dbody.innerHTML = ''; renderOverview(); }
       const dr = document.getElementById('drawer');
       dr.hidden = !s; main.hidden = !!s;
+      if (!s) ovTableFit();   // measured now that the overview is visible
       renderPicker(s);
       if (s) {
         renderStrategy(s);
@@ -4823,7 +4867,7 @@
           pAmt(rr.reduce((a, x) => a + x.charges, 0)), rr.some(x => x.net !== null) ? pPl(rr.reduce((a, x) => a + (x.net || 0), 0)) : '—', ''], undefined,
           x => x.done ? ((x.net || 0) < 0 ? 'row-loss' : 'row-profit') : partSold(x.b) || String(x.b.status_label).startsWith('Partially') ? 'row-partial' : '');
         h += pLegend([['#fff', 'Running'], ['#dcfce7', 'Sold in profit'], ['#fee2e2', 'Sold in loss'], ['#fef3c7', 'Partially sold']]);
-        rr.slice().reverse().forEach((x, k) => {
+        rr.slice().sort(rotOrder).forEach((x, k) => {
           h += `<div class="rot" id="${esc(id)}-r${x.i}"><h3>${no}.${k + 2} Rotation ${x.n} <small>${esc(x.b.basket_id || '')} · ${pDay(x.o.buy_date)} to ${x.done ? pDay(x.o.sell_date) : 'running'} · ${esc(x.b.status_label || '')} · unit ${pRs(x.b.unit_size)}</small></h3>`;
           const rows = x.st.map(y => {
             const sold = isSold(y), ltp = pLtp(y.stock_name) ?? y.ltp, held = y.held_qty ?? y.buy_qty;
