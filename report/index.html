@@ -246,6 +246,7 @@
     .dt-toolbar .seg-sub { margin: 0; }
     .view-sw { margin-left: auto; display: inline-flex; padding: 3px; gap: 2px; background: #f1f3f7; border-radius: 10px; }
     .view-sw[hidden] { display: none; }
+    .view-sw button[disabled] { opacity: .45; cursor: default; } .st-sw .seg-count { margin-left: 2px; }
     .view-sep { width: 1px; align-self: stretch; margin: 4px 3px; background: #d8dde6; }
     .view-sw button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 6px 11px; border-radius: 7px; font: inherit; font-size: 12.5px; font-weight: 600; color: #64748b; cursor: pointer; transition: background .15s, color .15s; }
     .view-sw button:hover { color: #334155; }
@@ -651,6 +652,15 @@
     .ovt-hint { margin-top: 10px; font-size: 11px; color: #94a3b8; text-align: center; }
     .ovc-pane-t { font-size: 13px; font-weight: 800; } .ovc-pane-t .v { font-weight: 700; fill: #475569; font-variant-numeric: tabular-nums; }
     .ovc-sep { stroke: #e2e8f0; stroke-width: 1; }
+    .ovc-zoom { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 14px 0 4px; }
+    .ovc-zp, .ovc-zs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: #f1f5f9; }
+    .ovc-zoom button { font: inherit; font-size: 12px; font-weight: 700; color: #475569; border: 0; background: transparent; min-width: 34px; height: 26px; padding: 0 10px; border-radius: 999px; cursor: pointer; transition: background .15s, color .15s, box-shadow .15s; }
+    .ovc-zoom button:hover:not([disabled]):not(.on) { background: #fff; color: #0f172a; }
+    .ovc-zoom button.on { background: #fff; color: #4338ca; box-shadow: 0 1px 3px rgba(15,23,42,.12); }
+    .ovc-zoom button[disabled] { opacity: .35; cursor: default; } .ovc-zs button { font-size: 16px; padding: 0; width: 30px; min-width: 0; }
+    .ovc-zr { font-size: 12.5px; font-weight: 600; color: #94a3b8; font-variant-numeric: tabular-nums; } .ovc-zr.on { color: #4338ca; }
+    .ovc-zh { margin-left: auto; font-size: 12px; color: #9ca3af; }
+    svg.ovc { touch-action: pan-y; } svg.ovc.zoomed { cursor: grab; } body.ovc-dragging, body.ovc-dragging svg.ovc { cursor: grabbing; user-select: none; }
     .ovc-none { font-size: 12.5px; fill: #94a3b8; font-weight: 500; }
     .ovl-pick { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 14px 0 6px; }
     .ovp-lbl { font-size: 11.5px; color: #64748b; font-weight: 600; margin-right: 4px; }
@@ -2129,7 +2139,7 @@
     function updateLiveDom() {
       updateOverviewLive();
       // Open positions graph follows live prices (no replay of its intro).
-      const ovo = document.querySelector('.ovo-chart'); if (ovo && OV_CHART === 'open') { if (tip.dataset.rk?.startsWith('ovo')) hideTip(); ovo.outerHTML = ovProfitChart(); }
+      const ovo = document.querySelector('.ovo-chart'); if (ovo && (OV_CHART === 'open' || OVO_ONLY)) { if (tip.dataset.rk?.startsWith('ovo')) hideTip(); ovo.outerHTML = ovProfitChart(OVO_ONLY); }
       document.querySelectorAll('[id^="k-rinv-"]').forEach(el => {
         const b = (ROT.s?.baskets || []).find(x => x.basket === el.id.slice(7)); if (b) el.outerHTML = rotInvestedCard(b);
       });
@@ -2967,7 +2977,8 @@
     }
 
     function tradesSection(s, { heading = true } = {}) {
-      const trades = s.trades || [];
+      // Individual pages: newest first, the whole list upside down (last row on top).
+      const trades = s.type === 'individual' || !s.baskets ? (s.trades || []).slice().reverse() : s.trades || [];
       const inv = s.investments || [];
       const showInv = s.type !== 'individual' && !s.capital_history;   // individual strategies don't show the investments table
       return `
@@ -2997,7 +3008,7 @@
         tops.length ? ['topups', 'Top-ups', tops.length] : null,
         hist.length ? ['money', 'Money in &amp; out', hist.length] : null].filter(Boolean);
       body = `<div class="toolbar dt-toolbar"><div class="seg seg-sub seg-top" role="tablist" aria-label="Sections">${stabs.map(([id, label, n], i) =>
-          `<button type="button" role="tab" data-stab="${id}" aria-selected="${i === 0}" data-help="${esc({ main: s.baskets ? HELP.rotation : 'Every stock bought and sold in this subscription.', topups: HELP.topups, money: HELP.money }[id])}">${label} <span class="seg-count">${n}</span></button>`).join('')}</div>${s.baskets && s.baskets.length ? rotViewSwitch() : ''}</div>
+          `<button type="button" role="tab" data-stab="${id}" aria-selected="${i === 0}" data-help="${esc({ main: s.baskets ? HELP.rotation : 'Every stock bought and sold in this subscription.', topups: HELP.topups, money: HELP.money }[id])}">${label} <span class="seg-count">${n}</span></button>`).join('')}</div>${s.baskets && s.baskets.length ? rotViewSwitch() : s.baskets ? '' : stChartSwitch(s.strategy)}</div>
         <div class="stab-panel" data-stab="main">${body}</div>
         ${tops.length ? `<div class="stab-panel" data-stab="topups" hidden>${topUpsTable(s)}</div>` : ''}
         ${hist.length ? `<div class="stab-panel" data-stab="money" hidden>${moneyTable(s)}</div>` : ''}`;
@@ -3283,6 +3294,93 @@
     // Overview graph: booked net profit adding up over time, for everything, or only individual, or only basket.
     // One dot per day something was sold; hover a day for what was sold and how much each stock made.
     const OVC = {};
+    const ST_CHART = {};   // subscription page graph: 'open' shows its open positions, else booked profit
+    let OVO_ONLY = null;   // the subscription the open-positions graph on screen belongs to (null = all, on the overview)
+    const stHeldN = st => TRADES.filter(t => t.strategy === st && t.open && t.buy_date && t.buy_price).length;
+    // Overall | Open positions, on the right of the Trades / Top-ups / Money in & out buttons (individual subscription pages).
+    const stChartSwitch = st => { const n = stHeldN(st), open = ST_CHART[st] === 'open' && n;
+      return `<div class="view-sw st-sw" role="group" aria-label="Graph">
+        <button type="button" data-stc="booked" data-sts="${esc(st)}" aria-pressed="${!open}" data-help="Booked net profit: stocks already sold, adding up over time">Overall</button>
+        <button type="button" data-stc="open" data-sts="${esc(st)}" aria-pressed="${!!open}" ${n ? '' : 'disabled'} data-help="${n ? 'Stocks still held in this subscription: what was paid, what they sell for now and their target' : 'Nothing held right now'}">Open positions <span class="seg-count">${plain(n)}</span></button></div>`; };
+    document.addEventListener('click', e => {
+      const b = e.target.closest?.('[data-stc]'); if (!b || b.disabled || b.getAttribute('aria-pressed') === 'true') return;
+      const st = b.dataset.sts; ST_CHART[st] = b.dataset.stc; OVO_PICK = 'all'; hideTip();
+      RPC_PLAYED.delete('st:' + st); RPC_PLAYED.delete('sto:' + st);
+      b.parentElement.querySelectorAll('[data-stc]').forEach(x => x.setAttribute('aria-pressed', x === b));
+      const el = document.querySelector('.stab-panel[data-stab="main"] .ov-chart'); if (el) el.outerHTML = ovProfitChart(st);
+    });
+    // ── Zoom on the overview graph (Overall / Individual / Basket), like a share-market chart ──
+    // Pinch or Ctrl/⌘ + scroll zooms around the mouse · drag or swipe sideways moves · preset ranges and − / + buttons above.
+    const OVC_ZOOM = {}, OVC_DAY = 864e5, OVC_MIN = 14 * OVC_DAY;
+    const OVC_PRESETS = [['1M', 30], ['3M', 91], ['6M', 182], ['1Y', 365], ['3Y', 1095]];
+    function ovcZoomBar(zk, t0, t1, va, vb, zoomed) {
+      const span = t1 - t0, Z = OVC_ZOOM[zk], dS = t => new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+      const pre = OVC_PRESETS.filter(([, d]) => d * OVC_DAY < span - OVC_DAY)
+        .map(([l, d]) => `<button type="button" data-ovz="${d}" class="${zoomed && Z?.preset === d ? 'on' : ''}">${l}</button>`).join('');
+      return `<div class="ovc-zoom">
+          <div class="ovc-zp">${pre}<button type="button" data-ovz="0" class="${zoomed ? '' : 'on'}">All</button></div>
+          <div class="ovc-zs"><button type="button" data-ovzs="-1" aria-label="Zoom out" ${zoomed ? '' : 'disabled'}>−</button><button type="button" data-ovzs="1" aria-label="Zoom in" ${vb - va <= OVC_MIN + OVC_DAY ? 'disabled' : ''}>+</button></div>
+          <span class="ovc-zr ${zoomed ? 'on' : ''}">${dS(va)} – ${dS(vb)}</span>
+          <span class="ovc-zh">Pinch or Ctrl + scroll to zoom · drag to move</span>
+        </div>`;
+    }
+    const ovcView = () => OVC_ZOOM[OVC.key] || { a: OVC.full.t0, b: OVC.full.t1 };
+    function ovcSetZoom(a, b, preset) {
+      const F = OVC.full; if (!F) return;
+      const span = F.t1 - F.t0, w = Math.max(Math.min(OVC_MIN, span), Math.min(span, b - a));
+      a = Math.max(F.t0, Math.min(a, F.t1 - w));
+      if (w >= span - OVC_DAY / 2) delete OVC_ZOOM[OVC.key]; else OVC_ZOOM[OVC.key] = { a, b: a + w, preset };
+      ovcRedraw();
+    }
+    let ovcRAF = 0;
+    function ovcRedraw() {
+      if (ovcRAF) return;
+      ovcRAF = requestAnimationFrame(() => {
+        ovcRAF = 0; const el = document.querySelector('.ov-chart:not(.ovo-chart)'); if (!el || !OVC.full) return;
+        hideTip(); RPC_PLAYED.set(OVC.key, performance.now() - 1e5);   // redraw without replaying the intro
+        el.outerHTML = ovProfitChart(OVC.only);
+      });
+    }
+    const ovcFrac = (svg, clientX) => { const r = svg.getBoundingClientRect(), G = OVC.geo, sx = (clientX - r.left) / r.width * G.W; return Math.max(0, Math.min(1, (sx - G.L) / G.pw)); };
+    const ovcPxPerT = svg => svg.getBoundingClientRect().width * (OVC.geo.pw / OVC.geo.W) / ((ovcView().b - ovcView().a) || 1);
+    // zoom by factor k (<1 = in) keeping the date under fraction f of the plot in place
+    function ovcZoomAt(f, k) { const v = ovcView(), sp = v.b - v.a, at = v.a + f * sp, ns = sp * k; ovcSetZoom(at - f * ns, at - f * ns + ns); }
+    document.addEventListener('wheel', e => {
+      const svg = e.target.closest?.('svg.ovc'); if (!svg || !OVC.full) return;
+      const zoom = e.ctrlKey || e.metaKey, pan = !zoom && Math.abs(e.deltaX) > Math.abs(e.deltaY) && OVC_ZOOM[OVC.key];
+      if (!zoom && !pan) return;   // plain up/down scrolling still scrolls the page
+      e.preventDefault();
+      const d = e.deltaMode === 1 ? 16 : 1;
+      if (zoom) ovcZoomAt(ovcFrac(svg, e.clientX), Math.exp(Math.max(-60, Math.min(60, e.deltaY * d)) * .01));
+      else { const v = ovcView(), dt = e.deltaX * d / ovcPxPerT(svg); ovcSetZoom(v.a + dt, v.b + dt, v.preset); }
+    }, { passive: false });
+    // Drag to move (when zoomed); two fingers pinch to zoom.
+    let ovcDrag = null, ovcDragged = false; const ovcTouch = new Map();
+    document.addEventListener('pointerdown', e => {
+      const svg = e.target.closest?.('svg.ovc'); if (!svg || !OVC.full) return;
+      if (e.pointerType === 'touch') { ovcTouch.set(e.pointerId, e.clientX); if (ovcTouch.size === 2) { const [p, q] = [...ovcTouch.values()]; ovcDrag = { pinch: Math.abs(p - q) || 1, f: ovcFrac(svg, (p + q) / 2), v: ovcView() }; return; } }
+      if (e.button !== 0 || !OVC_ZOOM[OVC.key]) return;
+      ovcDrag = { x: e.clientX, v: ovcView(), ppt: ovcPxPerT(svg), moved: false };
+    });
+    document.addEventListener('pointermove', e => {
+      if (!ovcDrag) return;
+      if (ovcDrag.pinch) {
+        if (!ovcTouch.has(e.pointerId)) return; ovcTouch.set(e.pointerId, e.clientX); if (ovcTouch.size < 2) return;
+        const [p, q] = [...ovcTouch.values()], k = ovcDrag.pinch / (Math.abs(p - q) || 1), v = ovcDrag.v, sp = v.b - v.a, at = v.a + ovcDrag.f * sp, ns = sp * k;
+        ovcSetZoom(at - ovcDrag.f * ns, at - ovcDrag.f * ns + ns); return;
+      }
+      const dx = e.clientX - ovcDrag.x; if (!ovcDrag.moved && Math.abs(dx) < 5) return;
+      if (!ovcDrag.moved) { ovcDrag.moved = true; document.body.classList.add('ovc-dragging'); hideTip(); }
+      const dt = -dx / ovcDrag.ppt; ovcSetZoom(ovcDrag.v.a + dt, ovcDrag.v.b + dt, ovcDrag.v.preset);
+    });
+    const ovcEnd = e => { ovcTouch.delete(e.pointerId); if (!ovcDrag) return; if (ovcDrag.moved) { ovcDragged = true; setTimeout(() => { ovcDragged = false; }, 0); } if (!ovcDrag.pinch || ovcTouch.size < 2) ovcDrag = null; document.body.classList.remove('ovc-dragging'); };
+    addEventListener('pointerup', ovcEnd); addEventListener('pointercancel', ovcEnd);
+    addEventListener('click', e => { if (ovcDragged && e.target.closest?.('svg.ovc')) { e.stopPropagation(); e.preventDefault(); ovcDragged = false; } }, true);   // a drag is not a click
+    document.addEventListener('click', e => {
+      const z = e.target.closest?.('[data-ovz]'), zs = e.target.closest?.('[data-ovzs]'); if ((!z && !zs) || !OVC.full) return;
+      if (z) { const d = +z.dataset.ovz; if (!d) { delete OVC_ZOOM[OVC.key]; ovcRedraw(); } else ovcSetZoom(OVC.full.t1 - d * OVC_DAY, OVC.full.t1, d); return; }
+      if (!zs.disabled) ovcZoomAt(.5, +zs.dataset.ovzs > 0 ? .6 : 1 / .6);
+    });
     const OVK_COL = { all: '#16a34a', individual: '#4f46e5', basket: '#d97706' };   // Overall = green, Individual = indigo, Basket = amber, on the graph and in its hover box
     // only = a subscription name: the same graph for that one subscription (its own page), without the overview's pills.
     function ovProfitChart(only = null) {
@@ -3298,6 +3396,8 @@
       let pills = `<div class="pills ovc-pills">${Object.entries(kinds).map(([k, l]) => `<button type="button" data-ovc="${k}" aria-pressed="${mode === k}" ${has(k) ? '' : 'disabled'}>${l} <span>${subsN(k)}</span></button>`).join('')}<button type="button" data-ovc="open" aria-pressed="${mode === 'open'}" ${nOpen ? '' : 'disabled'}>Open positions <span>${plain(nOpen)}</span></button></div>`;
       if (only) pills = '';
       if (mode === 'open') return ovOpenChart(pills);
+      // Subscription page: the Overall | Open positions switch next to Trades / Top-ups / Money in & out picks the graph.
+      if (only && ST_CHART[only] === 'open' && stHeldN(only)) return ovOpenChart('', only);
       if (!sold.length) return `<div class="rot-chart ov-chart"><div class="rpc-hero"><div class="rpc-title"><span class="rpc-eyebrow">Booked net profit · ${only ? esc(only) : kinds[mode]}</span>
         <div class="sub2" style="margin-top:8px">Nothing sold yet${mode === 'all' ? '' : ` in ${kinds[mode].toLowerCase()} subscriptions`}.</div></div>${pills}</div></div>`;
       // one point per sale day, with the running total for each kind
@@ -3316,6 +3416,9 @@
       const SUBS = [...new Set(trades.map(t => t.strategy))].sort(order);   // used by the hover box
       const today = +new Date(DATA?.as_of || Date.now());
       const t0 = Math.min(...trades.map(t => +new Date(t.buy_date)).filter(isFinite), pts[0].t), t1 = Math.max(today, pts.at(-1).t);
+      // Zoom, like a trading chart: the graph shows the window va…vb of the full t0…t1 (pinch, Ctrl + scroll, drag, or a preset range).
+      const zkey = only ? 'st:' + only : 'ov:' + mode, Z = OVC_ZOOM[zkey];
+      const va = Z ? Math.max(t0, Z.a) : t0, vb = Z ? Math.min(t1, Z.b) : t1, zoomed = !!Z && (va > t0 + 864e5 || vb < t1 - 864e5);
       // Lines: one for Individual, one for Basket (each in its own colour everywhere); one line when only one kind is shown.
       const hasK = k => TRADES.some(t => (t.kind === 'individual' ? 'individual' : 'basket') === k);
       const both = mode === 'all' && hasK('individual') && hasK('basket');
@@ -3323,15 +3426,15 @@
       const SER = both ? [{ key: 'cum', kind: 'all' }, { key: 'cInd', kind: 'individual' }, { key: 'cBsk', kind: 'basket' }] : [{ key: 'cum', kind: oneK }];
       SER.forEach(s => { s.col = OVK_COL[s.kind]; s.name = kinds[s.kind]; });
       const W = 1600, L = 96, R = 28, B = 40, T = 22, GAP = 40, pw = W - L - R, f1 = v => v.toFixed(1);
-      const x = t => L + (t - t0) / ((t1 - t0) || 1) * pw;
-      const months = Math.max(1, (t1 - t0) / (30.4 * 864e5)), step = months > 24 ? 3 : months > 12 ? 2 : 1;
+      const x = t => L + (t - va) / ((vb - va) || 1) * pw;
+      const months = Math.max(1, (vb - va) / (30.4 * 864e5)), step = months > 24 ? 3 : months > 12 ? 2 : 1;
       // Columns behind the line, like the basket graph's rotations: one per month (quarter or year on long histories).
       const unit = months <= 18 ? 1 : months <= 60 ? 3 : 12;
       const bStart = t => { const d = new Date(t); return new Date(d.getFullYear(), unit === 12 ? 0 : Math.floor(d.getMonth() / unit) * unit, 1); };
       const buckets = [];
-      for (let b = bStart(t0); +b <= t1; b = new Date(b.getFullYear(), b.getMonth() + unit, 1)) {
-        const a = Math.max(+b, t0), e = Math.min(+new Date(b.getFullYear(), b.getMonth() + unit, 1), t1), inB = pts.filter(p => p.t >= +b && p.t < e + (e === t1 ? 1 : 0));
-        const prev = pts.filter(p => p.t < +b).at(-1);
+      for (let b = bStart(va); +b <= vb; b = new Date(b.getFullYear(), b.getMonth() + unit, 1)) {
+        const a = Math.max(+b, va), e = Math.min(+new Date(b.getFullYear(), b.getMonth() + unit, 1), vb), inB = pts.filter(p => p.t >= a && p.t < e + (e === vb ? 1 : 0));
+        const prev = pts.filter(p => p.t < a).at(-1);
         const from = prev ? prev.cum : 0, sum = inB.reduce((s_, p) => s_ + p.v, 0);
         const name = unit === 1 ? b.toLocaleDateString('en-IN', { month: 'short' }) + (b.getMonth() === 0 || !buckets.length ? ' ' + String(b.getFullYear()).slice(2) : '')
           : unit === 3 ? `Q${Math.floor(b.getMonth() / 3) + 1} ${String(b.getFullYear()).slice(2)}` : String(b.getFullYear());
@@ -3347,8 +3450,10 @@
       let top = T; SER.forEach((s, i) => { if (i) top += GAP; s.top = top; s.h = hs[i]; top += s.h; });
       const H = top + B, ph = top - T;
       SER.forEach(s => {
-        const v = pts.filter(p => p.t >= s.t0).map(p => p[s.key]);
-        s.lo = Math.min(0, ...v); s.hiRaw = Math.max(1, ...v); s.hi = s.hiRaw + (s.hiRaw - s.lo) * (s.h > 200 ? .18 : .3);
+        const inV = pts.filter(p => p.t >= s.t0 && p.t >= va && p.t <= vb), before = pts.filter(p => p.t >= s.t0 && p.t < va).at(-1), after = pts.find(p => p.t > vb);
+        const v = [...(before ? [before] : []), ...inV, ...(after ? [after] : [])].map(p => p[s.key]);   // the sales just outside the window too: the line runs to them if (!v.length || s.t0 >= va) v.push(0);
+        if (zoomed) { const lo = Math.min(...v), hi = Math.max(...v), pad = Math.max((hi - lo) * .08, Math.abs(hi) * .02, 1); s.lo = lo - (lo < 0 || lo - pad > 0 ? pad : lo); s.hiRaw = Math.max(s.lo + 1, hi); }
+        else { s.lo = Math.min(0, ...v); s.hiRaw = Math.max(1, ...v); } s.hi = s.hiRaw + (s.hiRaw - s.lo) * (s.h > 200 ? .18 : .3);
         s.y = v => s.top + (s.hi - v) / ((s.hi - s.lo) || 1) * s.h;
       });
       // Subscription page with stocks still held: like a basket's running rotation, the time after the last sale is grey
@@ -3363,15 +3468,17 @@
       };
       SER.forEach(s => { s.d = path(s); });
       const grid = SER.map((s, si) => {
-        const n = s.h > 200 ? 4 : 2; let tk = Array.from({ length: n + 1 }, (_, i) => s.lo + (s.hiRaw - s.lo) * i / n);
-        if (s.lo < 0) tk = [0, ...tk.filter(v => Math.abs(s.y(v) - s.y(0)) > 16)];
+        const n = s.h > 200 ? 4 : 2, empty = s.t0 > vb; let tk = Array.from({ length: n + 1 }, (_, i) => s.lo + (s.hiRaw - s.lo) * i / n);
+        if (zoomed) { const st = niceStep((s.hiRaw - s.lo) / n); tk = []; for (let v = Math.ceil(s.lo / st) * st; v <= s.hi + 1e-6; v += st) if (s.y(v) >= s.top + 8) tk.push(v); }
+        if (empty) tk = [];
+        if (s.lo < 0 && s.hiRaw > 0) tk = [0, ...tk.filter(v => Math.abs(s.y(v) - s.y(0)) > 16)];
         const ttl = both && si ? `<text x="${L}" y="${f1(s.top - 13)}" class="ovc-pane-t" style="fill:${s.col}">${esc(s.name)}<tspan dx="10" class="v">${esc(signedMoney(pts.at(-1)[s.key]))}</tspan></text>` : '';
-        const gapW = x(s.t0) - L, none = s.t0 > t0 && gapW > 220 ? `<text x="${f1(L + gapW / 2)}" y="${f1(s.top + s.h / 2 + 4)}" text-anchor="middle" class="ovc-none">No ${esc(s.name.toLowerCase())} yet · first buy ${new Date(s.t0).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</text>` : '';
+        const gapW = Math.min(x(s.t0), L + pw) - L, none = s.t0 > va && gapW > 220 ? `<text x="${f1(L + gapW / 2)}" y="${f1(s.top + s.h / 2 + 4)}" text-anchor="middle" class="ovc-none">No ${esc(s.name.toLowerCase())} yet · first buy ${new Date(s.t0).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</text>` : '';
         return ttl + none + (si ? `<line x1="${L}" x2="${W - R}" y1="${f1(s.top - GAP / 2 + 6)}" y2="${f1(s.top - GAP / 2 + 6)}" class="ovc-sep"/>` : '')
           + tk.map(v => `<line x1="${L}" x2="${W - R}" y1="${f1(s.y(v))}" y2="${f1(s.y(v))}" class="rpc-grid"/><text x="${L - 12}" y="${f1(s.y(v) + 4)}" text-anchor="end" class="rpc-ax">${v < -.005 ? '−' : ''}${esc(shortInr(v))}</text>`).join('');
       }).join('');
-      const mt = []; for (let m = new Date(new Date(t0).getFullYear(), new Date(t0).getMonth() + 1, 1); +m <= t1; m.setMonth(m.getMonth() + step)) mt.push(new Date(m));
-      const xt = mt.map(m => `<line x1="${f1(x(+m))}" x2="${f1(x(+m))}" y1="${T}" y2="${T + ph}" class="rpc-vgrid"/><text x="${f1(x(+m))}" y="${H - 10}" text-anchor="middle" class="rpc-ax">${m.toLocaleDateString('en-IN', { month: 'short' })}${m.getMonth() < step ? ' ' + m.getFullYear() : ''}</text>`).join('');
+      const mt = []; for (let m = new Date(new Date(va).getFullYear(), new Date(va).getMonth() + 1, 1); +m <= vb; m.setMonth(m.getMonth() + step)) mt.push([+m, m.toLocaleDateString('en-IN', { month: 'short' }) + (m.getMonth() < step ? ' ' + m.getFullYear() : '')]);
+      const xt = (vb - va < 120 * 864e5 ? dateTicks(va, vb) : mt).map(([m, l]) => `<line x1="${f1(x(m))}" x2="${f1(x(m))}" y1="${T}" y2="${T + ph}" class="rpc-vgrid"/><text x="${f1(x(m))}" y="${H - 10}" text-anchor="middle" class="rpc-ax">${l}</text>`).join('');
       const back = [], parts = buckets.map((g, i) => {
         const x1 = x(g.a), x2 = Math.max(x(g.b), x1 + 2), w = x2 - x1, cx = (x1 + x2) / 2, empty = !g.pts.length;
         const lbl = empty ? g.name : `${g.name} · ${signedMoney(g.sum)}`, fits = lbl.length * 6.3 + 12 <= w, short = g.name, up = !fits && short.length * 6.6 + 10 > w;
@@ -3396,19 +3503,19 @@
         const txt = `${plain(held.length)} stock${held.length === 1 ? '' : 's'} held · not booked yet`, sub = `${signedMoney(unr)} if sold now`;
         runBand = `<g class="ovc-held"><rect x="${f1(hx)}" y="${T}" width="${f1(hw)}" height="${ph}" fill="url(#ovc-run)"/>
           <line x1="${f1(hx)}" x2="${f1(hx)}" y1="${T}" y2="${T + ph}" class="ovc-held-e"/>
-          ${(() => { const wide = hw > 240, tx = wide ? hx + hw / 2 : hx - 12, an = wide ? 'middle' : 'end', ty = s0.y(pts.at(-1)[s0.key]) + 46;
+          ${(() => { const hv = Math.max(hx, L), wv = x(t1) - hv, wide = wv > 240, tx = wide ? hv + Math.min(wv, L + pw - hv) / 2 : hx - 12, an = wide ? 'middle' : 'end', ty = s0.y(pts.at(-1)[s0.key]) + 46;
             return `<text x="${f1(tx)}" y="${f1(ty)}" text-anchor="${an}" class="ovc-held-t">${esc(txt)}</text><text x="${f1(tx)}" y="${f1(ty + 18)}" text-anchor="${an}" class="ovc-held-s ${cls(unr)}">${esc(sub)}</text>`; })()}</g>`;
         runLine = `<line class="rpc-run" x1="${f1(hx)}" x2="${f1(x(t1))}" y1="${f1(s0.y(pts.at(-1)[s0.key]))}" y2="${f1(s0.y(pts.at(-1)[s0.key]))}"/>`;
       }
       const last = pts.at(-1), ex = x(last.t), right = ex > W - 300;
       // At each line's end, a pill with its total, kept inside its pane.
-      const endLbl = SER.map(s => {
+      const endLbl = last.t < va || last.t > vb ? '' : SER.map(s => {
         const ey = s.y(last[s.key]), txt = signedMoney(last[s.key]), w = Math.round(txt.length * 7.6 + 28), py = Math.max(s.top + 2, Math.min(s.top + s.h - 16, ey - 22));
         return `<g class="rpc-end" data-s="${s.kind}"><circle class="rpc-pulse" cx="${f1(ex)}" cy="${f1(ey)}" r="7" style="fill:${s.col}"/><circle class="rpc-enddot" cx="${f1(ex)}" cy="${f1(ey)}" r="6" style="fill:${s.col}"/>
         <rect x="${f1(right ? ex - 14 - w : ex + 14)}" y="${f1(py - 14)}" width="${w}" height="28" rx="14" class="rpc-pill" style="fill:${s.col}"/>
         <text x="${f1(right ? ex - 14 - w / 2 : ex + 14 + w / 2)}" y="${f1(py + 4.5)}" text-anchor="middle" class="rpc-pill-t" style="fill:#fff">${esc(txt)}</text></g>`;
       }).join('');
-      OVC.buckets = buckets; OVC.unit = unit; OVC.pts = pts; OVC.geo = { L, pw, T, ph, t0, t1, x, GAP }; OVC.both = both; OVC.subs = SUBS; OVC.kindOf = kindOf; OVC.ser = SER; OVC.mode = mode;
+      OVC.buckets = buckets; OVC.unit = unit; OVC.pts = pts; OVC.geo = { L, pw, T, ph, t0: va, t1: vb, x, GAP, W }; OVC.full = { t0, t1 }; OVC.key = zkey; OVC.only = only; OVC.both = both; OVC.subs = SUBS; OVC.kindOf = kindOf; OVC.ser = SER; OVC.mode = mode;
       const total = last.cum, cap = subRows().filter(r => only ? r.name === only : mode === 'all' || r.type === mode).reduce((a, r) => a + (r.capital || 0), 0);
       const wins = sold.filter(t => +t.net_profit > 0).length;
       const best = pts.reduce((b, p) => p.v > b.v ? p : b, pts[0]), worst = pts.reduce((b, p) => p.v < b.v ? p : b, pts[0]);
@@ -3436,15 +3543,17 @@
                 ${rpcStat('Per month', signedMoney(perMonth), '', cls(perMonth))}
               </div></div>
           </div>
-          <svg class="rpc ovc ${both ? 'panes' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Booked net profit adding up over time">
+          ${ovcZoomBar(zkey, t0, t1, va, vb, zoomed)}
+          <svg class="rpc ovc ${both ? 'panes' : ''} ${zoomed ? 'zoomed' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Booked net profit adding up over time">
             <defs>
               ${SER.map((s, si) => `<linearGradient id="ovc-a${si}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.col}" stop-opacity="${both ? .14 : .2}"/><stop offset=".75" stop-color="${s.col}" stop-opacity=".03"/><stop offset="1" stop-color="${s.col}" stop-opacity="0"/></linearGradient>`).join('')}
               <pattern id="ovc-run" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#f1f5f9"/><rect width="4" height="10" fill="#e2e8f0"/></pattern>
               <filter id="ovc-glow" x="-5%" y="-30%" width="110%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              <clipPath id="ovc-clip"><rect x="${L}" y="0" width="${pw}" height="${H}"/></clipPath>
             </defs>
-            ${back.join('')}${runBand}${grid}${xt}
-            ${lines}${runLine}
-            ${parts}${endLbl}
+            <g clip-path="url(#ovc-clip)">${back.join('')}${runBand}</g>${grid}${xt}
+            <g clip-path="url(#ovc-clip)">${lines}${runLine}
+            ${parts}</g>${endLbl}
             <g class="rpc-cross"><line class="rpc-cl" x1="0" x2="0" y1="${T}" y2="${T + ph}"/>
               ${SER.map((s, si) => `<circle class="rpc-cdot" data-s="${si}" data-k="${s.kind}" r="5" style="stroke:${s.col}"/>`).join('')}
               ${SER.map((s, si) => `<g class="rpc-ctag" data-s="${si}" data-k="${s.kind}"><rect rx="8" height="26" y="-13" style="fill:${s.col}"/><text y="5" text-anchor="middle"></text></g>`).join('')}
@@ -3480,7 +3589,7 @@
         }
         if (HIST_STATE === 'loading') HIST_STATE = 'done';
       } catch { need.forEach(n => { HIST[n] ||= { range, pts: [] }; }); HIST_STATE = 'done'; }
-      const el = document.querySelector('.ovo-chart'); if (el && OV_CHART === 'open') el.outerHTML = ovProfitChart();
+      const el = document.querySelector('.ovo-chart'); if (el && (OV_CHART === 'open' || OVO_ONLY)) el.outerHTML = ovProfitChart(OVO_ONLY);
     }
     // Closing price on day t (the last close on or before it), or null before the history starts.
     function closeAt(pts, t) {
@@ -3511,8 +3620,9 @@
         <path d="M${fwd.join(' L')} L${back.join(' L')}Z" class="ovl-band pos" clip-path="url(#${id}-up)"/>
         <path d="M${fwd.join(' L')} L${back.join(' L')}Z" class="ovl-band neg" clip-path="url(#${id}-dn)"/>`;
     }
-    function ovOpenChart(pills) {
-      const open = TRADES.filter(t => t.open && t.buy_date && t.buy_price).map(applyPrice);
+    function ovOpenChart(pills, only = null) {
+      OVO_ONLY = only;
+      const open = TRADES.filter(t => t.open && t.buy_date && t.buy_price && (!only || t.strategy === only)).map(applyPrice);
       const now = Date.now();
       const S = open.map(p => {
         const ltp = p.ltp_now, live = ltp !== undefined, qty = p.held_qty || 0, cost = p.invested || 0;
@@ -3535,7 +3645,7 @@
       const priced = S.filter(s => s.live), wins = priced.filter(s => s.pnl > 0).length;
       const best = priced.reduce((b, s) => !b || s.pct > b.pct ? s : b, null), worst = priced.reduce((b, s) => !b || s.pct < b.pct ? s : b, null);
       const pctS = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${num.format(+Math.abs(v).toFixed(2))}%`;
-      const key = 'ov:open', p0 = RPC_PLAYED.get(key), ago = p0 === undefined ? 0 : performance.now() - p0, still = ago > 2600;
+      const key = only ? 'sto:' + only : 'ov:open', p0 = RPC_PLAYED.get(key), ago = p0 === undefined ? 0 : performance.now() - p0, still = ago > 2600;
       if (p0 === undefined) RPC_PLAYED.set(key, performance.now());
       if (!still) setTimeout(() => document.querySelectorAll('.ovo-chart .rpc-big[data-count]:not(.counted)').forEach(el => countUp(el, ago)), 0);
       const nK = k => S.filter(s => s.kind === k).length, kinds = [['all', 'All stocks', S.length], ['Individual', 'Individual', nK('Individual')], ['Basket', 'Basket', nK('Basket')]];
@@ -3548,11 +3658,11 @@
           const g = S.filter(s => s.p.strategy === k), pl = g.reduce((a, s) => a + (s.pnl ?? 0), 0);
           return `<option value="${esc(k)}" ${OVO_SUB === k ? 'selected' : ''}>${esc(k)} · ${g[0].kind} · ${plain(g.length)} stock${g.length === 1 ? '' : 's'} · ${esc(signedMoney(pl))}</option>`; }).join('')}</select>`;
       const byGroup = true;   // bars grouped by subscription (3.5% I1, 25% I1, 3.5% B1 …): individual ones first, then baskets; each group by buy date
-      const list = S.filter(s => (OVO_KIND === 'all' || s.kind === OVO_KIND) && (OVO_SUB === 'all' || s.p.strategy === OVO_SUB))
+      const list = S.filter(s => only || ((OVO_KIND === 'all' || s.kind === OVO_KIND) && (OVO_SUB === 'all' || s.p.strategy === OVO_SUB)))
         .sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'Individual' ? -1 : 1) || a.p.strategy.localeCompare(b.p.strategy, 'en', { numeric: true }) || a.t - b.t || a.name.localeCompare(b.name));
       const picker = `<div class="ovl-pick">
           ${sel ? `<button data-ovf="${OVO_KIND}" class="ovl-back">‹ Back to all stocks</button><span class="ovl-src">${HIST_STATE === 'loading' ? 'Loading price history…' : HIST_STATE === 'off' ? 'Price history needs the updated price worker (/history)' : 'Daily closing prices · Yahoo Finance (NSE) · today at live price'}</span>`
-            : kinds.map(([k, l, n]) => `<button data-ovf="${k}" class="${OVO_KIND === k ? 'on' : ''}" ${n ? '' : 'disabled'}>${l} <span>${plain(n)}</span></button>`).join('') + subSel + (list.length ? '<div class="obk-nav"><button data-ovkn="-1" aria-label="Scroll left">‹</button><button data-ovkn="1" aria-label="Scroll right">›</button></div>' : '')}
+            : (only ? '' : kinds.map(([k, l, n]) => `<button data-ovf="${k}" class="${OVO_KIND === k ? 'on' : ''}" ${n ? '' : 'disabled'}>${l} <span>${plain(n)}</span></button>`).join('') + subSel) + (list.length ? '<div class="obk-nav"><button data-ovkn="-1" aria-label="Scroll left">‹</button><button data-ovkn="1" aria-label="Scroll right">›</button></div>' : '')}
         </div>`;
       const body = sel ? ovoOneChart(sel, still) : ovoBars(list, byGroup);
       return `<div class="rot-chart ov-chart ovo-chart ${still ? 'rpc-still' : ''}">
@@ -3698,7 +3808,7 @@
     }
     new MutationObserver(() => document.querySelectorAll('.obk-scroll:not([data-on])').forEach(sc => {
       sc.dataset.on = 1; sc.addEventListener('scroll', () => ovkEdges(sc), { passive: true }); ovkEdges(sc);
-      if (Math.abs(sc.clientWidth - OVK_FIT) > 8) { OVK_FIT = sc.clientWidth; const svg = sc.querySelector('svg'); if (svg && +svg.getAttribute('width') < OVK_FIT - 8) { const el = sc.closest('.ovo-chart'); if (el) { el.outerHTML = ovProfitChart(); return; } } }
+      if (Math.abs(sc.clientWidth - OVK_FIT) > 8) { OVK_FIT = sc.clientWidth; const svg = sc.querySelector('svg'); if (svg && +svg.getAttribute('width') < OVK_FIT - 8) { const el = sc.closest('.ovo-chart'); if (el) { el.outerHTML = ovProfitChart(OVO_ONLY); return; } } }
       // drag to scroll (a click without movement still opens the stock)
       let down = null;
       sc.addEventListener('pointerdown', e => { if (e.button === 0) down = { x: e.clientX, l: sc.scrollLeft, moved: false }; });
@@ -3819,7 +3929,7 @@
       const svg = e.target.closest?.('svg.ovl');
       if (svg && !svg.contains(e.relatedTarget)) { svg.querySelector('.ovl-x')?.classList.remove('on'); hideTip(); }
     });
-    const ovoRedraw = () => { const el = document.querySelector('.ovo-chart'); if (el) { hideTip(); RPC_PLAYED.delete('ov:open'); el.outerHTML = ovProfitChart(); } };
+    const ovoRedraw = () => { const el = document.querySelector('.ovo-chart'); if (el) { hideTip(); RPC_PLAYED.delete(OVO_ONLY ? 'sto:' + OVO_ONLY : 'ov:open'); el.outerHTML = ovProfitChart(OVO_ONLY); } };
     document.addEventListener('click', e => {
       const f = e.target.closest?.('[data-ovf]'); if (!f || f.disabled) return;
       OVO_KIND = f.dataset.ovf; OVO_PICK = 'all'; ovoRedraw();
@@ -3879,10 +3989,11 @@
         ${OVC.both ? `<div class="ovt-hint">${only ? `${esc(selS.name)} pane · move up to Overall for both kinds` : 'Overall pane · move down to Individual or Basket for only that kind'}</div>` : ''}</div>`;
     }
     document.addEventListener('pointermove', e => {
-      const svg = e.target.closest?.('svg.ovc'); if (!svg || !OVC.pts) return;
+      const svg = e.target.closest?.('svg.ovc'); if (!svg || !OVC.pts || ovcDrag?.moved || ovcDrag?.pinch) return;
       const G = OVC.geo, pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
       const q = pt.matrixTransform(svg.getScreenCTM().inverse());
-      const p = OVC.pts.reduce((b, c) => Math.abs(G.x(c.t) - q.x) < Math.abs(G.x(b.t) - q.x) ? c : b, OVC.pts[0]);
+      const PV = OVC.pts.filter(c => c.t >= G.t0 && c.t <= G.t1), PP = PV.length ? PV : OVC.pts;
+      const p = PP.reduce((b, c) => Math.abs(G.x(c.t) - q.x) < Math.abs(G.x(b.t) - q.x) ? c : b, PP[0]);
       const cx = G.x(p.t), cr = svg.querySelector('.rpc-cross'); cr.classList.add('on'); svg.classList.add('hovering');
       cr.querySelector('.rpc-cl').setAttribute('x1', cx); cr.querySelector('.rpc-cl').setAttribute('x2', cx);
       // One dot and one value tag per pane, kept inside its pane; the pane under the mouse picks what the hover box shows.
