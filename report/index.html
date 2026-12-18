@@ -386,7 +386,6 @@
     .g-chev { display: inline-block; width: 8px; height: 8px; margin: 0 10px 2px 2px; border-right: 2px solid #64748b; border-bottom: 2px solid #64748b; transform: rotate(45deg); transition: transform .18s; vertical-align: middle; }
     tr.group-row.shut .g-chev { transform: rotate(-45deg); margin-bottom: 0; }
     tr.group-row td { position: relative; } tr.group-row { user-select: none; }
-    .g-open { float: right; font-weight: 600; font-size: 12.5px; color: #4f46e5; text-decoration: none; padding: 0 4px; opacity: .75; } .g-open:hover { opacity: 1; text-decoration: underline; }
     .ov-fold-all { font: inherit; font-size: 12.5px; font-weight: 600; color: #334155; background: #fff; border: 1px solid #e2e8f0; border-radius: 999px; padding: 5px 14px; cursor: pointer; margin-left: auto; } .ov-fold-all:hover { background: #eef2ff; border-color: #c7d2fe; color: #4338ca; }
     .ov-fold-all + .search { margin-left: 0; }
     .seg { display: inline-flex; gap: 4px; padding: 4px; margin: 0 0 18px; background: #f3f4f6; border: 1px solid var(--border, #e5e7eb); border-radius: 10px; }
@@ -443,6 +442,10 @@
 
     /* ---------- tables ---------- */
     .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+    /* trades table on a subscription page: 15 rows on screen, the rest scroll inside with the header kept on top */
+    .table-wrap.tr-cap { overflow: auto; }
+    .table-wrap.tr-cap table { border-collapse: separate; border-spacing: 0; }
+    .table-wrap.tr-cap thead th { position: sticky; top: 0; z-index: 2; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 8px 10px; text-align: left; white-space: nowrap; border-bottom: 1px solid #f0f0f0; }
     th { background: var(--soft); font-weight: 600; color: #4b5563; }
@@ -479,10 +482,11 @@
     /* Row colours follow the client's Excel sheet:
        open = white, closed in profit = green, closed in loss = red, intraday = blue. */
     tr.row-open td { background: #fff; }
-    tr.row-profit td { background: #dcfce7; }
-    tr.row-loss td { background: #fee2e2; }
-    tr.row-intraday td { background: #dbeafe; }
-    tr.row-partial td { background: #fef3c7; }
+    tr.row-profit td { background: #cff7dc; }
+    tr.row-loss td { background: #fdd6d6; }
+    tr.row-intraday td { background: #cfe3fd; }
+    tr.row-partial td { background: #fdecb3; }
+    tr.row-profit td, tr.row-loss td, tr.row-intraday td, tr.row-partial td { font-weight: 500; }   /* a touch bolder on the coloured rows */
     /* Baskets: every basket / rotation gets its own colour (set per basket via --bk-*). */
     .basket tfoot td { background: var(--soft); }
     .legend-note { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 8px; }
@@ -524,6 +528,28 @@
     .rpc-pct { padding: 3px 10px; border-radius: 999px; font-weight: 700; font-size: 12.5px; color: #15803d; background: #f0fdf4; border: 1px solid #bbf7d0; }
     .rpc-pct.neg { color: #be123c; background: #fff1f2; border-color: #fecdd3; }
     .rpc-title { min-width: 0; }
+    /* ---- Unit journey (compounding individual subscriptions): Journey = one lane per unit on a timeline, each stock it held
+       drawn from buy to sell and thicker as the unit's money grows · Overall = one bar per unit, how much it has grown ---- */
+    .uj-big { background: none; color: #0f172a; -webkit-text-fill-color: currentColor; font-size: 34px; }
+    .uj-big .uj-arrow { color: #94a3b8; font-weight: 500; margin: 0 10px; }
+    .uj-big .uj-to { color: #15803d; }
+    /* Overall: bars */
+    .ujb .obk-t { cursor: pointer; } .ujb.hovering .obk-t:not(.on) { opacity: .4; } .ujb .obk-t.sel .obk-n { fill: #4338ca; }
+    .ujb .ujb-fill { fill: url(#ujbG); } .ujb .ujb-rise { transform-box: fill-box; transform-origin: bottom; animation: obkRise 1s var(--d) cubic-bezier(.2,.8,.2,1) both; }
+    .uj-still .ujb-rise { animation: none; }
+    /* the opened unit */
+    .uj-pane { margin-top: 14px; padding-top: 14px; border-top: 1px solid #edf0f4; }
+    .uj-ph { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 6px; }
+    .uj-ph h3 { font-size: 15px; font-weight: 800; color: #0f172a; }
+    .uj-ph h3 small { display: block; margin-top: 3px; font-size: 12.5px; font-weight: 500; color: #64748b; }
+    .uj-mini { display: block; width: 100%; height: auto; margin: 4px 0 8px; }
+    .uj-mini .m-area { fill: url(#uj-m-area); } .uj-mini .m-line { fill: none; stroke: #16a34a; stroke-width: 2.2; stroke-linejoin: round; }
+    .uj-mini .m-dot { fill: #fff; stroke: #16a34a; stroke-width: 2; } .uj-mini .m-dot.sw { stroke: #e11d48; }
+    .uj-mini .m-ax { font-size: 10.5px; font-weight: 600; fill: #94a3b8; } .uj-mini .m-grid { stroke: #eef1f6; }
+    .uj-mini .m-end { font-size: 12px; font-weight: 800; fill: #15803d; }
+    .uj-pane .table-wrap td, .uj-pane .table-wrap th { white-space: nowrap; }
+    @media (prefers-reduced-motion: reduce) { .ujb .ujb-rise { animation: none; } }
+    .uj-still .rpc-stat { animation: none; }
     .rpc-stats { flex: none; display: flex; align-items: flex-start; }
     .rpc-stat { display: flex; flex-direction: column; gap: 3px; padding: 2px 20px; min-width: 0; animation: rpcFade .5s ease both; }
     .rpc-stat:last-child { padding-right: 0; }
@@ -1092,7 +1118,25 @@
     .sr-done { padding: 34px 18px; text-align: center; }
     .sr-done .ok { width: 46px; height: 46px; border-radius: 50%; background: #dcfce7; color: #15803d; display: inline-flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 10px; }
     .sr-done h4 { margin: 0 0 6px; font-size: 16px; } .sr-done p { margin: 0; color: #64748b; font-size: 13px; }
+    /* ---------- dark mode: the main column is drawn inverted with hues turned back, so every hard-coded colour,
+       chart and inline style follows; the sidebar is already dark and stays as is ---------- */
+    html[data-theme="dark"] body { background: #1D2128; }
+    html[data-theme="dark"] .app-col, html[data-theme="dark"] .sr-modal { filter: invert(.9) hue-rotate(180deg); }
+    html[data-theme="dark"] .sr-backdrop { background: rgba(0,0,0,.6); }
+    .theme-sw { position: relative; display: inline-flex; align-items: center; width: 58px; height: 30px; padding: 3px; border-radius: 999px; border: 1px solid #e2e8f0; background: #f1f5f9; cursor: pointer; flex-shrink: 0; }
+    .theme-sw:hover { border-color: #c7c2fb; }
+    .theme-sw:focus-visible { outline: 2px solid #564bf3; outline-offset: 2px; }
+    .theme-sw .ts-i { position: relative; z-index: 1; width: 24px; height: 22px; display: grid; place-items: center; color: #94a3b8; transition: color .2s; }
+    .theme-sw .ts-i svg { width: 14px; height: 14px; }
+    .theme-sw .ts-k { position: absolute; top: 3px; left: 3px; width: 24px; height: 22px; border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgba(15,23,42,.18); transition: transform .22s ease; }
+    .theme-sw .ts-sun { color: #f59e0b; }
+    html[data-theme="dark"] .theme-sw .ts-k { transform: translateX(28px); }
+    html[data-theme="dark"] .theme-sw .ts-sun { color: #94a3b8; }
+    html[data-theme="dark"] .theme-sw .ts-moon { color: #4f46e5; }
+    @media (prefers-reduced-motion: reduce) { .theme-sw .ts-k, .theme-sw .ts-i { transition: none; } }
+    @media print { html[data-theme="dark"] .app-col { filter: none; } }
   </style>
+  <script>try { if (localStorage.getItem('report-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
 </head>
 <body>
 <div id="root">
@@ -1125,6 +1169,7 @@
       <i data-lucide="panel-left-close" class="tg"></i><span class="sep"></span>
       <div class="crumbs"><i data-lucide="home" class="ic"></i><i data-lucide="chevron-right" class="chev"></i>Client Management<i data-lucide="chevron-right" class="chev"></i><span id="crumb-client"><b>Client Details</b></span></div>
       <div class="top-right">
+        <button type="button" class="theme-sw" id="theme-sw" role="switch" aria-checked="false" aria-label="Dark mode" title="Dark mode"><span class="ts-k"></span><span class="ts-i ts-sun"><i data-lucide="sun"></i></span><span class="ts-i ts-moon"><i data-lucide="moon"></i></span></button>
         <span class="live demo" id="live-pill"><i></i>Loading prices…</span>
         <span class="top-icon"><i data-lucide="shopping-bag" class="ic"></i></span>
         <span class="top-icon"><i data-lucide="bell" class="ic"></i><span class="badge-n">729</span></span>
@@ -1190,6 +1235,19 @@
 
 </div><!-- /#root -->
   <div id="tip" role="tooltip"></div>
+  <script>
+    (function () {
+      const b = document.getElementById('theme-sw'), root = document.documentElement;
+      const sync = () => { const d = root.dataset.theme === 'dark'; b.setAttribute('aria-checked', d); b.title = d ? 'Switch to light mode' : 'Switch to dark mode'; };
+      b.addEventListener('click', () => {
+        const d = root.dataset.theme !== 'dark';
+        if (d) root.dataset.theme = 'dark'; else delete root.dataset.theme;
+        try { localStorage.setItem('report-theme', d ? 'dark' : 'light'); } catch (e) {}
+        sync();
+      });
+      sync();
+    })();
+  </script>
   <div class="sr-backdrop" id="send-modal" hidden>
     <div class="sr-modal" role="dialog" aria-modal="true" aria-labelledby="sr-title">
       <div class="sr-head"><h3 id="sr-title">Send report to client</h3><span class="sub2" id="sr-sub"></span><button type="button" class="sr-x" data-sr="close" aria-label="Close">✕</button></div>
@@ -2224,7 +2282,7 @@
         const go = `data-go="${esc(slug(f.strategy))}"`;
         const shut = OV_FOLD.has(key) && !OV_Q;   // a search shows every match
         return `<tr class="group-row clickable ${shut ? 'shut' : ''}" data-gtog="${esc(key)}" aria-expanded="${!shut}" title="${shut ? 'Show' : 'Hide'} this subscription's stocks">
-            <td colspan="${cols.length}"><span class="g-chev" aria-hidden="true"></span>${esc(f.strategy)}<a class="g-open" href="#${esc(slug(f.strategy))}">Open subscription ›</a><span class="g-meta">${typeName(f.kind)}${f.group ? ' · ' + esc(f.groupLabel || f.group) : ''} · ${rows.length} stock${rows.length === 1 ? '' : 's'} · ${short(inv).replace(/^\+/, '')} invested${live ? ` · now <span data-gunr="${esc(key)}">${signed(unr)}</span>` : ''}</span></td>
+            <td colspan="${cols.length}"><span class="g-chev" aria-hidden="true"></span>${esc(f.strategy)}<span class="g-meta">${typeName(f.kind)}${f.group ? ' · ' + esc(f.groupLabel || f.group) : ''} · ${rows.length} stock${rows.length === 1 ? '' : 's'} · ${short(inv).replace(/^\+/, '')} invested${live ? ` · now <span data-gunr="${esc(key)}">${signed(unr)}</span>` : ''}</span></td>
           </tr>` + rows.map(([r, i]) => `<tr class="clickable ${pnlRowClass(r.unrealized)} ${shut ? 'g-hide' : ''}" data-gk="${esc(key)}" ${go} data-k="${i}" data-stock="${esc(r.stock_name)}" data-group="${esc(r.group)}">` +
             cols.map(c => `<td class="${c[3] ? 'num' : ''}" ${liveKeys[c[1]] ? `data-c="${liveKeys[c[1]]}" data-v="${r[c[1]] ?? ''}"` : ''}>${c[2](r[c[1]], r)}</td>`).join('') + '</tr>').join('');
       }).join('');
@@ -2239,7 +2297,7 @@
       const foot = `<tfoot><tr>${cols.map(c => `<td class="${c[3] ? 'num' : ''}">${footCell[c[1]] ?? ''}</td>`).join('')}</tr></tfoot>`;
       return `<div class="table-wrap" id="holdings"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody>${foot}</table></div>
         ${live
-          ? rowLegend([['#dcfce7', 'In profit'], ['#fee2e2', 'In loss']])
+          ? rowLegend([['#cff7dc', 'In profit'], ['#fdd6d6', 'In loss']])
           : '<div class="legend-note">Current prices aren’t available yet — unrealized P&amp;L for open positions will appear here once live prices (LTP) are added.</div>'}`;
     }
 
@@ -2646,7 +2704,17 @@
       const need = Math.ceil((rows[14].getBoundingClientRect().bottom - top + foot) * k + 2);
       box.style.minHeight = need + 'px';   // min-height wins over the CSS max-height, whatever the screen height
     }
-    addEventListener('resize', () => ovTableFit());
+    addEventListener('resize', () => { ovTableFit(); trTableFit(); });
+    // Trades tables on a subscription page: as tall as their first 15 rows (rows differ in height), then scroll inside.
+    function trTableFit() {
+      document.querySelectorAll('#dbody .tr-cap').forEach(box => {
+        if (!box.getClientRects().length) return;   // in a hidden tab: measured when shown
+        box.style.maxHeight = '';
+        const rows = [...box.querySelectorAll('tbody tr')].filter(tr => tr.getClientRects().length); if (rows.length <= 15) return;
+        const k = box.offsetHeight / (box.getBoundingClientRect().height || 1);   // page zoom: screen px → CSS px
+        box.style.maxHeight = Math.ceil((rows[14].getBoundingClientRect().bottom - box.getBoundingClientRect().top + box.scrollTop) * k + 2) + 'px';
+      });
+    }
 
     // Live tick: refresh the numbers in the summary line and the subscriptions table in place.
     function updateOverviewLive() {
@@ -2849,7 +2917,7 @@
     ];
 
     const rowLegend = items => `<div class="legend-note">${items.map(([c, l]) => `<span><i style="background:${c}"></i>${l}</span>`).join('')}</div>`;
-    const TRADE_LEGEND = rowLegend([['#fff', 'Open — still held'], ['#dcfce7', 'Closed in profit'], ['#fee2e2', 'Closed in loss'], ['#dbeafe', 'Intraday — bought &amp; sold the same day'], ['#fef3c7', 'Partially sold']]);
+    const TRADE_LEGEND = rowLegend([['#fff', 'Open — still held'], ['#cff7dc', 'Closed in profit'], ['#fdd6d6', 'Closed in loss'], ['#cfe3fd', 'Intraday — bought &amp; sold the same day'], ['#fdecb3', 'Partially sold']]);
 
     // One rotation's numbers as a single strip: every cell = label, main value, one short line.
     // One rotation's numbers as cards, same style as the subscription cards above.
@@ -3023,7 +3091,7 @@
       return `
         ${heading ? `<h2>Trades <span style="color:var(--muted);font-weight:400">(${trades.length})</span></h2>` : ''}
         ${replWaitingBox(trades)}
-        ${trades.length ? table(tradeCols, trades, { rowAttrs: r => `data-stock="${esc(r.stock_name)}" data-open="${r.status === 'OPEN' || r.status === 'PARTIAL'}" class="${tradeRowClass(r)}"` }) + TRADE_LEGEND : '<div class="empty">No trades yet.</div>'}
+        ${trades.length ? table(tradeCols, trades, { rowAttrs: r => `data-stock="${esc(r.stock_name)}" data-open="${r.status === 'OPEN' || r.status === 'PARTIAL'}" class="${tradeRowClass(r)}"` }).replace('class="table-wrap"', 'class="table-wrap tr-cap"') + TRADE_LEGEND : '<div class="empty">No trades yet.</div>'}
         ${showInv ? `<h2>Investments</h2>
         ${inv.length ? table([['Date', 'invested_date', date], ['Amount', 'invested_amount', money, true]], inv) : '<div class="empty">No investments.</div>'}` : ''}`;
     }
@@ -3126,6 +3194,7 @@
       dbody.querySelector('.view-sw')?.toggleAttribute('hidden', id !== 'main');
       dbody.querySelectorAll('.seg-sub [data-stab]').forEach(b => b.setAttribute('aria-selected', b.dataset.stab === id));
       dbody.querySelectorAll('.stab-panel').forEach(p => p.hidden = p.dataset.stab !== id);
+      trTableFit();
     }
 
     // Scroll to a stock's row on a strategy page and flash it.
@@ -3338,10 +3407,156 @@
     let OVO_ONLY = null;   // the subscription the open-positions graph on screen belongs to (null = all, on the overview)
     const stHeldN = st => TRADES.filter(t => t.strategy === st && t.open && t.buy_date && t.buy_price).length;
     // Overall | Open positions, on the right of the Trades / Top-ups / Money in & out buttons (individual subscription pages).
-    const stChartSwitch = st => { const n = stHeldN(st), open = ST_CHART[st] === 'open' && n;
+    const stChartSwitch = st => { const n = stHeldN(st), open = ST_CHART[st] === 'open' && n, uj = unitJourney(st), units = ST_CHART[st] === 'units' && uj;
       return `<div class="view-sw st-sw" role="group" aria-label="Graph">
-        <button type="button" data-stc="booked" data-sts="${esc(st)}" aria-pressed="${!open}" data-help="Booked net profit: stocks already sold, adding up over time">Overall</button>
+        <button type="button" data-stc="booked" data-sts="${esc(st)}" aria-pressed="${!open && !units}" data-help="Booked net profit: stocks already sold, adding up over time">Overall</button>
+        ${uj ? `<button type="button" data-stc="units" data-sts="${esc(st)}" aria-pressed="${!!units}" data-help="Each unit's journey: the stock it started with, every sale and the stock the full amount rolled into, up to the stock it holds now">Unit journey <span class="seg-count">${plain(uj.units.length)}</span></button>` : ''}
         <button type="button" data-stc="open" data-sts="${esc(st)}" aria-pressed="${!!open}" ${n ? '' : 'disabled'} data-help="${n ? 'Stocks still held in this subscription: what was paid, what they sell for now and their target' : 'Nothing held right now'}">Open positions <span class="seg-count">${plain(n)}</span></button></div>`; };
+
+    // ── Unit journey: a compounding subscription's capital is split into units; each unit holds one stock, and when it is
+    // sold the full amount buys the next stock. Chains are followed through each sale's replaced_by. When two sales on the
+    // same day each bought a stock, the money is matched by amount (the bigger sale funded the bigger buy).
+    const UJ_CACHE = new Map();
+    function unitJourney(st) {
+      if (UJ_CACHE.has(st)) return UJ_CACHE.get(st);
+      const s = STRATEGIES.find(x => x.strategy === st); let out = null;
+      const T = s?.trades || [];
+      if (s && s.type === 'individual' && !s.baskets && String(s.payout_type || '').toLowerCase() === 'compounding' && T.length) {
+        const keyOf = t => t.stock_name + '|' + t.buy_date, pool = new Map();
+        T.forEach(t => { const k = keyOf(t); if (!pool.has(k)) pool.set(k, []); pool.get(k).push(t); });
+        const next = new Map();
+        T.forEach(t => { const r = t.replaced_by; if (!r) return; const c = pool.get(r.stock_name + '|' + r.buy_date); if (c) next.set(t, c.find(x => x.replaces) || c[0]); });
+        const sameDay = new Map(); next.forEach((n, t) => { const d = t.sell_date || ''; if (!sameDay.has(d)) sameDay.set(d, []); sameDay.get(d).push(t); });
+        sameDay.forEach(g => { if (g.length < 2) return;
+          const from = g.slice().sort((a, b) => (b.sell_amt || 0) - (a.sell_amt || 0)), to = g.map(t => next.get(t)).sort((a, b) => (b.buy_amt || 0) - (a.buy_amt || 0));
+          from.forEach((t, i) => next.set(t, to[i])); });
+        const starts = T.filter(t => !t.replaces), seen = new Set();
+        const today = new Date(DATA?.as_of || Date.now());
+        const units = starts.map((t0, i) => {
+          const chain = [t0]; seen.add(t0);
+          while (next.has(chain.at(-1)) && !seen.has(next.get(chain.at(-1)))) { const n = next.get(chain.at(-1)); seen.add(n); chain.push(n); }
+          const closed = chain.filter(t => t.status === 'CLOSED'), last = chain.at(-1), holding = last.status === 'OPEN' || last.status === 'PARTIAL';
+          const started = t0.buy_amt || 0, net = closed.reduce((a, t) => a + (+t.net_profit || 0), 0);
+          const now = holding ? (last.buy_amt || 0) : (last.sell_amt || 0) - (+last.total_charges || 0);
+          const yrs = (today - new Date(t0.buy_date)) / (365.25 * 864e5), grown = started ? now / started : 0;
+          const switches = closed.filter(t => /switch/i.test(t.sell_type || '')).length;
+          return { n: i + 1, chain, closed, last, holding, started, net, now, grown, yrs, cagr: yrs > 0 && grown > 0 ? (Math.pow(grown, 1 / yrs) - 1) * 100 : null, switches,
+            gross: closed.reduce((a, t) => a + (+t.pandl || 0), 0), charges: closed.reduce((a, t) => a + (+t.total_charges || 0), 0) };
+        });
+        // Only when every trade sits in exactly one unit's chain; otherwise the journey would leave something out.
+        if (units.length > 1 && seen.size === T.length) out = { s, units, today };
+      }
+      UJ_CACHE.set(st, out); return out;
+    }
+    const ujDay = v => dash(v) ? '—' : new Date(v).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: '2-digit' });
+    const ujX = v => `${v.toFixed(1)}x`;
+    const ujPct = v => dash(v) ? '—' : `${sign(v)}${Math.abs(v).toLocaleString('en-IN', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
+    const UJ_SEL = {};   // subscription → unit whose trades are open under the bars
+    const ujKind = t => t.status !== 'CLOSED' ? 'now' : /switch/i.test(t.sell_type || '') || (+t.net_profit || 0) < 0 ? 'sw' : 'win';
+    const ujDays = (t, today) => Math.max(0, Math.round(((t.sell_date ? new Date(t.sell_date) : today) - new Date(t.buy_date)) / 864e5));
+    const ujL = v => v >= 1e5 ? `₹${+(v / 1e5).toFixed(1)}L` : v ? `₹${Math.round(v / 1e3)}K` : '₹0';
+    // A unit's money over time: steps up at every sale (booked basis), one dot per sale.
+    function ujMini(u, today) {
+      const W = 1600, H = 140, L = 56, R = 140, T = 14, B = 22, pw = W - L - R, ph = H - T - B, f1 = v => v.toFixed(1);
+      const tA = +new Date(u.chain[0].buy_date), tB = +today, x = t => L + (+new Date(t) - tA) / ((tB - tA) || 1) * pw;
+      const pts = [[tA, u.chain[0].buy_amt]]; u.closed.forEach(t => pts.push([+new Date(t.sell_date), (t.buy_amt || 0) + (+t.net_profit || 0), ujKind(t)]));
+      const hi = Math.max(...pts.map(p => p[1])) * 1.08, y = v => T + ph - v / hi * ph;
+      let d = `M${f1(x(pts[0][0]))},${f1(y(pts[0][1]))}`; for (let i = 1; i < pts.length; i++) d += `H${f1(x(pts[i][0]))}V${f1(y(pts[i][1]))}`; d += `H${f1(x(tB))}`;
+      const st = niceStep(hi / 3), ticks = []; for (let v = 0; v <= hi; v += st) ticks.push(v);
+      const yrs = []; for (let yy = new Date(tA).getFullYear() + 1; yy <= new Date(tB).getFullYear(); yy++) yrs.push(+new Date(yy, 0, 1));
+      return `<svg class="uj-mini" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="uj-m-area" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#22c55e" stop-opacity=".22"/><stop offset="1" stop-color="#22c55e" stop-opacity="0"/></linearGradient></defs>
+        ${ticks.map(v => `<line class="m-grid" x1="${L}" x2="${W - R}" y1="${f1(y(v))}" y2="${f1(y(v))}"/><text class="m-ax" x="${L - 10}" y="${f1(y(v) + 4)}" text-anchor="end">${ujL(v)}</text>`).join('')}
+        ${yrs.map(t => `<text class="m-ax" x="${f1(x(t))}" y="${H - 5}" text-anchor="middle">${new Date(t).getFullYear()}</text>`).join('')}
+        <path class="m-area" d="${d}V${T + ph}H${f1(x(tA))}Z"/><path class="m-line" d="${d}"/>
+        ${pts.slice(1).map(p => `<circle class="m-dot ${p[2] === 'sw' ? 'sw' : ''}" cx="${f1(x(p[0]))}" cy="${f1(y(p[1]))}" r="3.4"/>`).join('')}
+        <text class="m-end" x="${f1(x(tB) + 10)}" y="${f1(y(pts.at(-1)[1]) + 4)}">${esc(rupees(u.now))}</text></svg>`;
+    }
+    // The opened unit's trades, as a normal table: one row per stock it held, the stock held now last.
+    function ujSteps(u, today) {
+      const rows = u.chain.map((t, i) => {
+        const k = ujKind(t), r = t.buy_amt ? (+t.net_profit || 0) / t.buy_amt * 100 : null;
+        if (k === 'now') {
+          const tgt = +t.exit_above || null, p = PRICES.get(t.stock_name) ?? t.ltp, live = dash(p) ? null : p * (t.held_qty || t.buy_qty || 0);
+          return `<tr><td>${i + 1}</td><td><b>${esc(t.stock_name)}</b> ${badge('OPEN')}</td><td>${ujDay(t.buy_date)}</td><td>—</td><td class="num">${plain(ujDays(t, today))}</td>
+            <td class="num">${rupees(t.buy_amt)}</td><td class="num">${live !== null ? `${rupees(live)}<small class="sub2" style="display:block">now · not booked</small>` : '—'}</td>
+            <td class="num">${tgt ? `Sells at ${rupees(tgt)}` : '—'}</td><td class="num">${tgt && t.buy_price ? ujPct((tgt / t.buy_price - 1) * 100) : '—'}</td></tr>`;
+        }
+        return `<tr class="${k === 'sw' ? 'row-loss' : 'row-profit'}"><td>${i + 1}</td><td><b>${esc(t.stock_name)}</b>${/switch/i.test(t.sell_type || '') ? ` <span class="sub2">· switch → ${esc(u.chain[i + 1]?.stock_name || '')}</span>` : ''}</td>
+          <td>${ujDay(t.buy_date)}</td><td>${ujDay(t.sell_date)}</td><td class="num">${plain(ujDays(t, today))}</td>
+          <td class="num">${rupees(t.buy_amt)}</td><td class="num">${rupees(t.sell_amt)}</td><td class="num">${signed(t.net_profit)}</td><td class="num">${pct(r === null ? null : +r.toFixed(1))}</td></tr>`;
+      }).join('');
+      return `<div class="table-wrap"><table><thead><tr><th>#</th><th>Stock</th><th>Bought</th><th>Sold</th><th class="num">Days</th><th class="num">Buy amount</th><th class="num">Sell amount</th><th class="num">Net profit</th><th class="num">Return</th></tr></thead>
+        <tbody>${rows}</tbody><tfoot><tr><td></td><td colspan="4">${plain(u.closed.length)} sold · charges ${rupees(u.charges)}</td><td class="num">${rupees(u.started)}</td><td class="num">${rupees(u.now)}</td><td class="num">${signed(u.net)}</td><td class="num">${pct(u.started ? +(u.net / u.started * 100).toFixed(1) : null)}</td></tr></tfoot></table></div>`;
+    }
+    // Overall: one bar per unit — the bar is the amount invested now, the dark line what it started with, the chip how many times it grew.
+    function ujBars(st, J) {
+      const U = J.units, N = U.length, SL = 132, bw = 64, AW = 70, W = N * SL + 24, T = 40, PH = 300, base = T + PH, H = base + 62, f1 = v => v.toFixed(1);
+      const hi0 = Math.max(...U.map(u => u.now), 1), stp = niceStep(hi0 / 5), yHi = Math.ceil(hi0 * 1.08 / stp) * stp, y = v => base - v / yHi * PH;
+      const ticks = []; for (let v = 0; v <= yHi + 1e-6; v += stp) ticks.push(v);
+      const topR = (x, yy, w, h, r) => { r = Math.min(r, w / 2, Math.max(0, h)); return `M${f1(x)},${f1(yy + h)} V${f1(yy + r)} Q${f1(x)},${f1(yy)} ${f1(x + r)},${f1(yy)} H${f1(x + w - r)} Q${f1(x + w)},${f1(yy)} ${f1(x + w)},${f1(yy + r)} V${f1(yy + h)}Z`; };
+      const bars = U.map((u, i) => {
+        const cx = 12 + SL * i + SL / 2, x = cx - bw / 2, yN = y(u.now), yP = y(u.started), topY = Math.min(yN, yP) - 12;
+        return `<g class="obk-t pos ${UJ_SEL[st] === u.n ? 'sel' : ''}" data-ujb="${i}" style="--d:${i * 45}ms">
+          <g class="ujb-rise"><path d="${topR(x, yN, bw, base - yN, 10)}" class="ujb-fill"/></g>
+          <g class="obk-buy"><line x1="${f1(x - 6)}" x2="${f1(x + bw + 6)}" y1="${f1(yP)}" y2="${f1(yP)}"/><circle cx="${f1(x - 6)}" cy="${f1(yP)}" r="3.2"/><circle cx="${f1(x + bw + 6)}" cy="${f1(yP)}" r="3.2"/></g>
+          <g class="obk-chip pos"><rect x="${f1(cx - 28)}" y="${f1(topY - 17)}" width="56" height="19" rx="9.5"/><text x="${f1(cx)}" y="${f1(topY - 3.5)}" text-anchor="middle">${esc(ujX(u.grown))}</text></g>
+          <rect x="${f1(x - 8)}" y="${f1(topY - 20)}" width="${bw + 16}" height="${f1(base - topY + 20)}" class="obk-hit"/>
+          <text x="${f1(cx)}" y="${base + 22}" text-anchor="middle" class="obk-n">Unit ${u.n}</text>
+          <text x="${f1(cx)}" y="${base + 40}" text-anchor="middle" class="obk-v ${cls(u.net)}">${esc(signedMoney(Math.round(u.net)))}</text>
+          <text x="${f1(cx)}" y="${base + 55}" text-anchor="middle" class="obk-k">${u.holding ? esc(u.last.stock_name) : 'cash'}</text></g>`;
+      }).join('');
+      const grid = ticks.map(v => `<line x1="0" x2="${W}" y1="${f1(y(v))}" y2="${f1(y(v))}" class="${v ? 'obk-grid' : 'obk-axis'}"/>`).join('');
+      const axis = ticks.map(v => `<text x="${AW - 8}" y="${f1(y(v) + 4)}" text-anchor="end" class="obk-ax">${ujL(v)}</text>`).join('');
+      return `<div class="obk-card"><div class="obk-wrap" style="--aw:${AW}px">
+          <svg class="obk-y" width="${AW}" height="${H}" viewBox="0 0 ${AW} ${H}" aria-hidden="true">${axis}</svg>
+          <div class="obk-scroll"><svg class="ujb" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="How much each unit has grown" data-ujst="${esc(st)}">
+            <defs><linearGradient id="ujbG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#15803d"/></linearGradient></defs>${grid}${bars}</svg></div></div>
+        <div class="rpc-legend"><span><i class="uj-k-pos"></i>Amount invested now (booked)</span><span><i class="ovl-lg inv" style="border-top:3px solid #0f172a"></i>Started with</span><span>Chip = times grown</span>
+          <span class="rpc-hint">Hover a unit for its numbers · click it to see its trades</span></div></div>`;
+    }
+    function unitJourneyHtml(st) {
+      const J = unitJourney(st); if (!J) return '';
+      const U = J.units, size0 = J.s.units?.unit_size, started = size0 ? size0 * U.length : U.reduce((a, u) => a + u.started, 0), net = U.reduce((a, u) => a + u.net, 0), now = U.reduce((a, u) => a + u.now, 0);
+      const trades = U.reduce((a, u) => a + u.closed.length, 0), sw = U.reduce((a, u) => a + u.switches, 0);
+      const t0 = U.map(u => new Date(u.chain[0].buy_date)).sort((a, b) => a - b)[0], yrs = (J.today - t0) / (365.25 * 864e5), grown = started ? now / started : 0, cagr = yrs > 0 && grown > 0 ? (Math.pow(grown, 1 / yrs) - 1) * 100 : null;
+      const best = U.slice().sort((a, b) => b.grown - a.grown)[0], most = U.slice().sort((a, b) => b.closed.length - a.closed.length)[0];
+      const sel = UJ_SEL[st], su = sel ? U.find(u => u.n === sel) : null;
+      const pane = su ? `<div class="uj-pane"><div class="uj-ph"><h3>Unit ${su.n}<small>${esc(su.chain.map(t => t.stock_name).join(' → '))}</small></h3>
+          <div class="rpc-stats">${rpcStat('Grew', `${esc(rupees(su.started))} → ${esc(rupees(su.now))}`)}${rpcStat('Net profit', esc(signedMoney(su.net)), '', cls(su.net))}${rpcStat('Times grown', esc(ujX(su.grown)))}${rpcStat('CAGR', ujPct(su.cagr).replace('+', ''))}</div></div>
+          ${ujMini(su, J.today)}${ujSteps(su, J.today)}</div>` : '';
+      const body = ujBars(st, J) + pane;
+      return `<div class="rot-chart ov-chart uj-chart" data-ujst="${esc(st)}">
+        <div class="rpc-hero">
+          <div class="rpc-title">
+            <span class="rpc-eyebrow">Unit journey · ${esc(st)} · booked basis</span>
+            <div class="rpc-big uj-big">${rupees(started)}<span class="uj-arrow">→</span><span class="uj-to">${rupees(now)}</span></div>
+            <div class="rpc-delta"><span class="rpc-pct ${net < 0 ? 'neg' : ''}">${net < 0 ? '▼' : '▲'} ${ujX(grown)} · ${ujPct(started ? net / started * 100 : null)}</span>
+              <span>${plain(U.length)} units${size0 ? ` of ${rupees(size0)}` : ''} · started ${day(t0)} · each sale's full amount buys the next stock</span></div>
+          </div>
+          <div class="rpc-stats">
+            ${rpcStat('Trades done', plain(trades), sw ? ` <small class="sub2">incl. ${plain(sw)} switch</small>` : '')}
+            ${rpcStat('CAGR', ujPct(cagr).replace('+', ''))}
+            ${rpcStat(`Best <small>· Unit ${best.n}</small>`, ujX(best.grown), '', 'pos')}
+            ${rpcStat(`Most trades <small>· Unit ${most.n}</small>`, plain(most.closed.length))}
+          </div>
+        </div>
+        ${body}
+      </div>`;
+    }
+    const ujRedraw = st => { const el = document.querySelector('.uj-chart'); if (!el) return; el.outerHTML = unitJourneyHtml(st); document.querySelector('.uj-chart')?.classList.add('uj-still'); };
+    // Overall bars: hover for the unit's numbers, click to open its journey
+    document.addEventListener('pointermove', e => {
+      const svg = e.target.closest?.('svg.ujb'), g = svg && e.target.closest('.obk-t');
+      document.querySelectorAll('svg.ujb .obk-t.on').forEach(x => x !== g && x.classList.remove('on'));
+      if (!g) { const h = document.querySelector('svg.ujb.hovering'); if (h) { h.classList.remove('hovering'); if (tip.dataset.rk === 'ujb') hideTip(); } return; }
+      g.classList.add('on'); svg.classList.add('hovering');
+      const J = unitJourney(svg.dataset.ujst), u = J.units[+g.dataset.ujb];
+      showTip(`<div class="t-date">Unit ${u.n} · ${plain(u.closed.length)} sold${u.switches ? ` · ${plain(u.switches)} switch` : ''}</div><div class="t-val">${esc(ujX(u.grown))} grown</div>
+        ${tipRow('Started with', rupees(u.started))}${tipRow('Invested now', rupees(u.now))}${tipRow('Net profit', `<b class="${tipCls(u.net)}">${signedMoney(u.net)}</b>`)}${tipRow('CAGR', ujPct(u.cagr).replace('+', ''))}${tipRow('Holding', u.holding ? esc(u.last.stock_name) : 'cash')}`, e.clientX, e.clientY);
+      tip.dataset.rk = 'ujb';
+    });
+    document.addEventListener('click', e => { const g = e.target.closest?.('svg.ujb .obk-t'); if (!g) return; const st = g.closest('svg').dataset.ujst, u = unitJourney(st).units[+g.dataset.ujb];
+      UJ_SEL[st] = UJ_SEL[st] === u.n ? null : u.n; hideTip(); ujRedraw(st); if (UJ_SEL[st]) document.querySelector('.uj-pane')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
     document.addEventListener('click', e => {
       const b = e.target.closest?.('[data-stc]'); if (!b || b.disabled || b.getAttribute('aria-pressed') === 'true') return;
       const st = b.dataset.sts; ST_CHART[st] = b.dataset.stc; OVO_PICK = 'all'; hideTip();
@@ -3376,7 +3591,7 @@
     function ovcRedraw() {
       if (ovcRAF) return;
       ovcRAF = requestAnimationFrame(() => {
-        ovcRAF = 0; const el = document.querySelector('.ov-chart:not(.ovo-chart)'); if (!el || !OVC.full) return;
+        ovcRAF = 0; const el = document.querySelector('.ov-chart:not(.ovo-chart):not(.uj-chart)'); if (!el || !OVC.full) return;
         hideTip(); RPC_PLAYED.set(OVC.key, performance.now() - 1e5);   // redraw without replaying the intro
         el.outerHTML = ovProfitChart(OVC.only);
       });
@@ -3438,6 +3653,7 @@
       if (mode === 'open') return ovOpenChart(pills);
       // Subscription page: the Overall | Open positions switch next to Trades / Top-ups / Money in & out picks the graph.
       if (only && ST_CHART[only] === 'open' && stHeldN(only)) return ovOpenChart('', only);
+      if (only && ST_CHART[only] === 'units' && unitJourney(only)) { OVO_ONLY = null; return unitJourneyHtml(only); }
       if (!sold.length) return `<div class="rot-chart ov-chart"><div class="rpc-hero"><div class="rpc-title"><span class="rpc-eyebrow">Booked net profit · ${only ? esc(only) : kinds[mode]}</span>
         <div class="sub2" style="margin-top:8px">Nothing sold yet${mode === 'all' ? '' : ` in ${kinds[mode].toLowerCase()} subscriptions`}.</div></div>${pills}</div></div>`;
       // one point per sale day, with the running total for each kind
@@ -4616,7 +4832,7 @@
       if (!s) ovTableFit();   // measured now that the overview is visible
       renderPicker(s);
       if (s) {
-        renderStrategy(s);
+        renderStrategy(s); trTableFit();
         document.getElementById('app-main').scrollTop = 0;
         if (pendingFocus) focusRow(pendingFocus);
       }
@@ -4837,8 +5053,8 @@
     ].filter(Boolean).join('; ') || '—';
     const pLtp = name => PRICES.get(name);
     const pLegend = items => `<div class="lg">${items.map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>`;
-    const P_TRADE_LG = pLegend([['#fff', 'Open: still held'], ['#dcfce7', 'Sold in profit'], ['#fee2e2', 'Sold in loss'], ['#dbeafe', 'Intraday: bought &amp; sold the same day'], ['#fef3c7', 'Partially sold']]);
-    const P_PNL_LG = pLegend([['#dcfce7', 'In profit'], ['#fee2e2', 'In loss']]);
+    const P_TRADE_LG = pLegend([['#fff', 'Open: still held'], ['#cff7dc', 'Sold in profit'], ['#fdd6d6', 'Sold in loss'], ['#cfe3fd', 'Intraday: bought &amp; sold the same day'], ['#fdecb3', 'Partially sold']]);
+    const P_PNL_LG = pLegend([['#cff7dc', 'In profit'], ['#fdd6d6', 'In loss']]);
 
     function pdfSubscription(r, no) {
       const s = rangeStrategy(r.s), sub = r.sub, id = slug(r.name), st = statusOf(s.status_label ? s : sub);
@@ -4866,7 +5082,7 @@
         ], rr, ['Total', '', '', '', '', pAmt(rr.reduce((a, x) => a + (+x.o.invested || 0), 0)), '', rr.some(x => x.done) ? pPl(rr.filter(x => x.done).reduce((a, x) => a + (+x.o.pandl || 0), 0)) : '—',
           pAmt(rr.reduce((a, x) => a + x.charges, 0)), rr.some(x => x.net !== null) ? pPl(rr.reduce((a, x) => a + (x.net || 0), 0)) : '—', ''], undefined,
           x => x.done ? ((x.net || 0) < 0 ? 'row-loss' : 'row-profit') : partSold(x.b) || String(x.b.status_label).startsWith('Partially') ? 'row-partial' : '');
-        h += pLegend([['#fff', 'Running'], ['#dcfce7', 'Sold in profit'], ['#fee2e2', 'Sold in loss'], ['#fef3c7', 'Partially sold']]);
+        h += pLegend([['#fff', 'Running'], ['#cff7dc', 'Sold in profit'], ['#fdd6d6', 'Sold in loss'], ['#fdecb3', 'Partially sold']]);
         rr.slice().sort(rotOrder).forEach((x, k) => {
           h += `<div class="rot" id="${esc(id)}-r${x.i}"><h3>${no}.${k + 2} Rotation ${x.n} <small>${esc(x.b.basket_id || '')} · ${pDay(x.o.buy_date)} to ${x.done ? pDay(x.o.sell_date) : 'running'} · ${esc(x.b.status_label || '')} · unit ${pRs(x.b.unit_size)}</small></h3>`;
           const rows = x.st.map(y => {
@@ -5053,8 +5269,8 @@
         .st th { background: #1e3a8a; color: #fff; font-weight: 500; text-align: left; padding: 4px 5px; border: 1px solid #1e3a8a; vertical-align: bottom; }
         .st td { padding: 3.5px 5px; border-bottom: 1px solid #e2e8f0; border-left: 1px solid #eef2f7; vertical-align: top; }
         .st tbody tr:nth-child(even) td { background: #f8fafc; }
-        .st tbody tr.row-profit td { background: #dcfce7; } .st tbody tr.row-loss td { background: #fee2e2; }
-        .st tbody tr.row-intraday td { background: #dbeafe; } .st tbody tr.row-open td { background: #fff; } .st tbody tr.row-partial td { background: #fef3c7; }
+        .st tbody tr.row-profit td { background: #cff7dc; } .st tbody tr.row-loss td { background: #fdd6d6; }
+        .st tbody tr.row-intraday td { background: #cfe3fd; } .st tbody tr.row-open td { background: #fff; } .st tbody tr.row-partial td { background: #fdecb3; } .st tbody tr.row-profit td, .st tbody tr.row-loss td, .st tbody tr.row-intraday td, .st tbody tr.row-partial td { font-weight: 500; }
         .st tbody tr[class^="row-"] td { border-bottom-color: #fff; }
         .lg { display: flex; flex-wrap: wrap; gap: 12px; margin: 4px 0 2px; font-size: 7pt; color: #475569; }
         .lg span { display: inline-flex; align-items: center; gap: 4px; } .lg i { width: 9px; height: 9px; border: 1px solid #cbd5e1; display: inline-block; }
