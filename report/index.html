@@ -536,17 +536,16 @@
     /* Overall: bars */
     .ujb .obk-t { cursor: pointer; } .ujb.hovering .obk-t:not(.on) { opacity: .4; } .ujb .obk-t.sel .obk-n { fill: #4338ca; }
     .ujb .ujb-fill { fill: url(#ujbG); } .ujb .ujb-rise { transform-box: fill-box; transform-origin: bottom; animation: obkRise 1s var(--d) cubic-bezier(.2,.8,.2,1) both; }
-    .uj-still .ujb-rise { animation: none; }
+    .uj-still .ujb .ujb-rise { animation: none; }
     /* the opened unit */
     .uj-pane { margin-top: 14px; padding-top: 14px; border-top: 1px solid #edf0f4; }
     .uj-ph { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 6px; }
     .uj-ph h3 { font-size: 15px; font-weight: 800; color: #0f172a; }
     .uj-ph h3 small { display: block; margin-top: 3px; font-size: 12.5px; font-weight: 500; color: #64748b; }
-    .uj-mini { display: block; width: 100%; height: auto; margin: 4px 0 8px; }
-    .uj-mini .m-area { fill: url(#uj-m-area); } .uj-mini .m-line { fill: none; stroke: #16a34a; stroke-width: 2.2; stroke-linejoin: round; }
-    .uj-mini .m-dot { fill: #fff; stroke: #16a34a; stroke-width: 2; } .uj-mini .m-dot.sw { stroke: #e11d48; }
-    .uj-mini .m-ax { font-size: 10.5px; font-weight: 600; fill: #94a3b8; } .uj-mini .m-grid { stroke: #eef1f6; }
-    .uj-mini .m-end { font-size: 12px; font-weight: 800; fill: #15803d; }
+    .uj-sw path { fill: none; stroke: #7c3aed; stroke-width: 2; stroke-dasharray: 5 4; } .uj-sw rect { fill: #f5f3ff; stroke: #c4b5fd; stroke-width: 1; } .uj-sw text { font-size: 11px; font-weight: 800; fill: #6d28d9; }
+    .uj-sw { animation: rpcFade .4s .9s ease both; } .rpc-legend i.ujk-sw { width: 18px; height: 0; border-radius: 0; background: none; border-top: 2px dashed #7c3aed; }
+    .uj-sbars { margin: 6px 0 12px; } .rpc-legend i.ujk-held { background: linear-gradient(90deg, rgba(74,222,128,.6) 50%, rgba(251,113,133,.6) 50%); }
+    .ujs .obk-t { cursor: default; } .ujs.hovering .obk-t:not(.on) { opacity: .4; } .ujs .ujb-rise { transform-box: fill-box; transform-origin: bottom; animation: obkRise .9s var(--d) cubic-bezier(.2,.8,.2,1) both; }
     .uj-pane .table-wrap td, .uj-pane .table-wrap th { white-space: nowrap; }
     @media (prefers-reduced-motion: reduce) { .ujb .ujb-rise { animation: none; } }
     .uj-still .rpc-stat { animation: none; }
@@ -3417,34 +3416,51 @@
     // sold the full amount buys the next stock. Chains are followed through each sale's replaced_by. When two sales on the
     // same day each bought a stock, the money is matched by amount (the bigger sale funded the bigger buy).
     const UJ_CACHE = new Map();
+    const ujHeld = t => t.status === 'OPEN' || t.status === 'PARTIAL' || !t.sell_date;   // still held (intraday and closed trades are sold)
     function unitJourney(st) {
       if (UJ_CACHE.has(st)) return UJ_CACHE.get(st);
       const s = STRATEGIES.find(x => x.strategy === st); let out = null;
-      const T = s?.trades || [];
-      if (s && s.type === 'individual' && !s.baskets && String(s.payout_type || '').toLowerCase() === 'compounding' && T.length) {
+      const T = (s?.trades || []).filter(t => t.buy_date);
+      if (s && s.type === 'individual' && !s.baskets && T.length) {
+        const comp = String(s.payout_type || '').toLowerCase() === 'compounding';
+        // 1) Links the data gives: a sale's replaced_by is the next stock in the same unit.
         const keyOf = t => t.stock_name + '|' + t.buy_date, pool = new Map();
         T.forEach(t => { const k = keyOf(t); if (!pool.has(k)) pool.set(k, []); pool.get(k).push(t); });
         const next = new Map();
         T.forEach(t => { const r = t.replaced_by; if (!r) return; const c = pool.get(r.stock_name + '|' + r.buy_date); if (c) next.set(t, c.find(x => x.replaces) || c[0]); });
+        // two sales on one day that each bought a stock: the bigger sale funded the bigger buy
         const sameDay = new Map(); next.forEach((n, t) => { const d = t.sell_date || ''; if (!sameDay.has(d)) sameDay.set(d, []); sameDay.get(d).push(t); });
         sameDay.forEach(g => { if (g.length < 2) return;
           const from = g.slice().sort((a, b) => (b.sell_amt || 0) - (a.sell_amt || 0)), to = g.map(t => next.get(t)).sort((a, b) => (b.buy_amt || 0) - (a.buy_amt || 0));
           from.forEach((t, i) => next.set(t, to[i])); });
-        const starts = T.filter(t => !t.replaces), seen = new Set();
+        const prev = new Map(); next.forEach((n, t) => { if (!prev.has(n)) prev.set(n, t); });
+        // 2) Walk the trades in buy order. A linked buy joins its seller's unit. Any other buy (payout subscriptions record
+        //    every buy as a new stock) takes the unit that was freed first by a sale on or before that day; none free = a new unit.
+        const order = T.map((t, i) => [t, i]).sort((a, b) => new Date(a[0].buy_date) - new Date(b[0].buy_date) || a[1] - b[1]).map(x => x[0]);
+        const unitOf = new Map(), lanes = [];
+        order.forEach(t => {
+          const p = prev.get(t); let L = p && unitOf.get(p);
+          if (!L) {
+            const bd = +new Date(t.buy_date);
+            const free = lanes.filter(l => { const z = l.chain.at(-1); return !ujHeld(z) && z.sell_date && +new Date(z.sell_date) <= bd && !next.has(z); })
+              .sort((a, b) => new Date(a.chain.at(-1).sell_date) - new Date(b.chain.at(-1).sell_date));
+            L = free[0] || (lanes.push({ chain: [] }), lanes.at(-1));
+          }
+          L.chain.push(t); unitOf.set(t, L);
+        });
         const today = new Date(DATA?.as_of || Date.now());
-        const units = starts.map((t0, i) => {
-          const chain = [t0]; seen.add(t0);
-          while (next.has(chain.at(-1)) && !seen.has(next.get(chain.at(-1)))) { const n = next.get(chain.at(-1)); seen.add(n); chain.push(n); }
-          const closed = chain.filter(t => t.status === 'CLOSED'), last = chain.at(-1), holding = last.status === 'OPEN' || last.status === 'PARTIAL';
+        const units = lanes.map((l, i) => {
+          const chain = l.chain, t0 = chain[0];
+          const closed = chain.filter(t => !ujHeld(t) && t.sell_date), last = chain.at(-1), holding = ujHeld(last);
           const started = t0.buy_amt || 0, net = closed.reduce((a, t) => a + (+t.net_profit || 0), 0);
-          const now = holding ? (last.buy_amt || 0) : (last.sell_amt || 0) - (+last.total_charges || 0);
+          // compounding: the amount in the unit now · payout: what it started with plus the profit it booked (paid out)
+          const now = comp ? (holding ? (last.buy_amt || 0) : (last.sell_amt || 0) - (+last.total_charges || 0)) : started + net;
           const yrs = (today - new Date(t0.buy_date)) / (365.25 * 864e5), grown = started ? now / started : 0;
           const switches = closed.filter(t => /switch/i.test(t.sell_type || '')).length;
-          return { n: i + 1, chain, closed, last, holding, started, net, now, grown, yrs, cagr: yrs > 0 && grown > 0 ? (Math.pow(grown, 1 / yrs) - 1) * 100 : null, switches,
+          return { n: i + 1, chain, closed, last, holding, started, net, now, grown, yrs, cagr: comp && yrs > 0 && grown > 0 ? (Math.pow(grown, 1 / yrs) - 1) * 100 : null, switches,
             gross: closed.reduce((a, t) => a + (+t.pandl || 0), 0), charges: closed.reduce((a, t) => a + (+t.total_charges || 0), 0) };
         });
-        // Only when every trade sits in exactly one unit's chain; otherwise the journey would leave something out.
-        if (units.length > 1 && seen.size === T.length) out = { s, units, today };
+        if (units.length) out = { s, units, today, comp };
       }
       UJ_CACHE.set(st, out); return out;
     }
@@ -3452,24 +3468,44 @@
     const ujX = v => `${v.toFixed(1)}x`;
     const ujPct = v => dash(v) ? '—' : `${sign(v)}${Math.abs(v).toLocaleString('en-IN', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
     const UJ_SEL = {};   // subscription → unit whose trades are open under the bars
-    const ujKind = t => t.status !== 'CLOSED' ? 'now' : /switch/i.test(t.sell_type || '') || (+t.net_profit || 0) < 0 ? 'sw' : 'win';
+    const ujKind = t => ujHeld(t) ? 'now' : /switch/i.test(t.sell_type || '') || (+t.net_profit || 0) < 0 ? 'sw' : 'win';
     const ujDays = (t, today) => Math.max(0, Math.round(((t.sell_date ? new Date(t.sell_date) : today) - new Date(t.buy_date)) / 864e5));
     const ujL = v => v >= 1e5 ? `₹${+(v / 1e5).toFixed(1)}L` : v ? `₹${Math.round(v / 1e3)}K` : '₹0';
-    // A unit's money over time: steps up at every sale (booked basis), one dot per sale.
-    function ujMini(u, today) {
-      const W = 1600, H = 140, L = 56, R = 140, T = 14, B = 22, pw = W - L - R, ph = H - T - B, f1 = v => v.toFixed(1);
-      const tA = +new Date(u.chain[0].buy_date), tB = +today, x = t => L + (+new Date(t) - tA) / ((tB - tA) || 1) * pw;
-      const pts = [[tA, u.chain[0].buy_amt]]; u.closed.forEach(t => pts.push([+new Date(t.sell_date), (t.buy_amt || 0) + (+t.net_profit || 0), ujKind(t)]));
-      const hi = Math.max(...pts.map(p => p[1])) * 1.08, y = v => T + ph - v / hi * ph;
-      let d = `M${f1(x(pts[0][0]))},${f1(y(pts[0][1]))}`; for (let i = 1; i < pts.length; i++) d += `H${f1(x(pts[i][0]))}V${f1(y(pts[i][1]))}`; d += `H${f1(x(tB))}`;
-      const st = niceStep(hi / 3), ticks = []; for (let v = 0; v <= hi; v += st) ticks.push(v);
-      const yrs = []; for (let yy = new Date(tA).getFullYear() + 1; yy <= new Date(tB).getFullYear(); yy++) yrs.push(+new Date(yy, 0, 1));
-      return `<svg class="uj-mini" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="uj-m-area" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#22c55e" stop-opacity=".22"/><stop offset="1" stop-color="#22c55e" stop-opacity="0"/></linearGradient></defs>
-        ${ticks.map(v => `<line class="m-grid" x1="${L}" x2="${W - R}" y1="${f1(y(v))}" y2="${f1(y(v))}"/><text class="m-ax" x="${L - 10}" y="${f1(y(v) + 4)}" text-anchor="end">${ujL(v)}</text>`).join('')}
-        ${yrs.map(t => `<text class="m-ax" x="${f1(x(t))}" y="${H - 5}" text-anchor="middle">${new Date(t).getFullYear()}</text>`).join('')}
-        <path class="m-area" d="${d}V${T + ph}H${f1(x(tA))}Z"/><path class="m-line" d="${d}"/>
-        ${pts.slice(1).map(p => `<circle class="m-dot ${p[2] === 'sw' ? 'sw' : ''}" cx="${f1(x(p[0]))}" cy="${f1(y(p[1]))}" r="3.4"/>`).join('')}
-        <text class="m-end" x="${f1(x(tB) + 10)}" y="${f1(y(pts.at(-1)[1]) + 4)}">${esc(rupees(u.now))}</text></svg>`;
+    // The opened unit, stock by stock: one bar per stock it held (oldest first). Bar = what it sold for (the stock held now: its
+    // value at today's price), dark line = what it was bought for, chip = return. Left to right shows the unit's money growing.
+    function ujStockBars(u, today, st) {
+      const C = u.chain, N = C.length, hasSw = C.some(t => /switch/i.test(t.sell_type || '')), SL = N > 30 ? 74 : 104, bw = N > 30 ? 38 : 56, AW = 70, W = N * SL + 24, T = hasSw ? 78 : 40, PH = 220, base = T + PH, H = base + 60, f1 = v => v.toFixed(1);
+      const R = C.map(t => { const held = ujHeld(t), p = held ? (PRICES.get(t.stock_name) ?? t.ltp) : null, out = held ? (dash(p) ? null : p * (t.held_qty || t.buy_qty || 0)) : +t.sell_amt || 0;
+        return { t, held, buy: +t.buy_amt || 0, out, pct: out !== null && t.buy_amt ? (out / t.buy_amt - 1) * 100 : null }; });
+      const hi0 = Math.max(1, ...R.flatMap(r => [r.buy, r.out ?? 0])), stp = niceStep(hi0 / 4), yHi = Math.ceil(hi0 * 1.08 / stp) * stp, y = v => base - v / yHi * PH;
+      const ticks = []; for (let v = 0; v <= yHi + 1e-6; v += stp) ticks.push(v);
+      const topR = (x, yy, w, h, r) => { r = Math.min(r, w / 2, Math.max(0, h)); return `M${f1(x)},${f1(yy + h)} V${f1(yy + r)} Q${f1(x)},${f1(yy)} ${f1(x + r)},${f1(yy)} H${f1(x + w - r)} Q${f1(x + w)},${f1(yy)} ${f1(x + w)},${f1(yy + r)} V${f1(yy + h)}Z`; };
+      const bars = R.map((r, i) => {
+        const cx = 12 + SL * i + SL / 2, x = cx - bw / 2, c = r.out === null ? 'na' : r.out >= r.buy ? 'pos' : 'neg', v = r.out ?? r.buy, yN = y(v), yP = y(r.buy), topY = Math.min(yN, yP) - 12;
+        const chip = r.pct !== null ? `<g class="obk-chip ${r.pct >= 0 ? 'pos' : 'neg'}"><rect x="${f1(cx - 27)}" y="${f1(topY - 17)}" width="54" height="19" rx="9.5"/><text x="${f1(cx)}" y="${f1(topY - 3.5)}" text-anchor="middle">${ujPct(r.pct)}</text></g>` : '';
+        return `<g class="obk-t ${c}" data-ujk="${i}" style="--d:${Math.min(i, 40) * 30}ms">
+          <g class="ujb-rise"><path d="${topR(x, yN, bw, base - yN, 8)}" fill="url(#ujsG${c})"${r.held ? ' opacity=".75"' : ''}/></g>
+          <g class="obk-buy"><line x1="${f1(x - 5)}" x2="${f1(x + bw + 5)}" y1="${f1(yP)}" y2="${f1(yP)}"/><circle cx="${f1(x - 5)}" cy="${f1(yP)}" r="3"/><circle cx="${f1(x + bw + 5)}" cy="${f1(yP)}" r="3"/></g>
+          ${chip}<rect x="${f1(x - 8)}" y="${f1(topY - 20)}" width="${bw + 16}" height="${f1(base - topY + 20)}" class="obk-hit"/>
+          <text x="${f1(cx)}" y="${base + 20}" text-anchor="middle" class="obk-n">${esc(r.t.stock_name.length > 11 && N > 30 ? r.t.stock_name.slice(0, 9) + '…' : r.t.stock_name)}</text>
+          <text x="${f1(cx)}" y="${base + 37}" text-anchor="middle" class="obk-v ${r.held ? (r.out === null ? '' : cls(r.out - r.buy)) : cls(r.t.net_profit)}">${r.held ? (r.out === null ? 'holding' : `${esc(signedMoney(Math.round(r.out - r.buy)))} now`) : esc(signedMoney(Math.round(+r.t.net_profit || 0)))}</text>
+          <text x="${f1(cx)}" y="${base + 52}" text-anchor="middle" class="obk-k">${ujDay(r.t.buy_date)}</text></g>`;
+      }).join('');
+      // a switch trade: dashed arrow from the switched stock over to the stock its money moved into
+      const topOf = i => { const r = R[i]; return Math.min(y(r.out ?? r.buy), y(r.buy)) - 12 - 19; };
+      const sw = R.map((r, i) => /switch/i.test(r.t.sell_type || '') && R[i + 1] ? (() => {
+        const x1 = 12 + SL * i + SL / 2, x2 = 12 + SL * (i + 1) + SL / 2, y1 = topOf(i) - 4, y2 = topOf(i + 1) - 4, cy = Math.max(14, Math.min(y1, y2) - 34), mx = (x1 + x2) / 2;
+        return `<g class="uj-sw"><path d="M${f1(x1)},${f1(y1)} Q${f1(mx)},${f1(cy)} ${f1(x2)},${f1(y2)}" marker-end="url(#ujsArr)"/>
+          <rect x="${f1(mx - 30)}" y="${f1((y1 + y2) / 4 + cy / 2 - 10)}" width="60" height="19" rx="9.5"/><text x="${f1(mx)}" y="${f1((y1 + y2) / 4 + cy / 2 + 3.5)}" text-anchor="middle">⇄ Switch</text></g>`; })() : '').join('');
+      const grid = ticks.map(v => `<line x1="0" x2="${W}" y1="${f1(y(v))}" y2="${f1(y(v))}" class="${v ? 'obk-grid' : 'obk-axis'}"/>`).join('');
+      const axis = ticks.map(v => `<text x="${AW - 8}" y="${f1(y(v) + 4)}" text-anchor="end" class="obk-ax">${ujL(v)}</text>`).join('');
+      const g = (id, a, b) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+      return `<div class="obk-card uj-sbars"><div class="obk-wrap" style="--aw:${AW}px">
+          <svg class="obk-y" width="${AW}" height="${H}" viewBox="0 0 ${AW} ${H}" aria-hidden="true">${axis}</svg>
+          <div class="obk-scroll"><svg class="ujs" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Every stock this unit held: bought for, sold for, return" data-ujst="${esc(st)}" data-uju="${u.n}">
+            <defs>${g('ujsGpos', '#4ade80', '#15803d')}${g('ujsGneg', '#fb7185', '#be123c')}${g('ujsGna', '#cbd5e1', '#94a3b8')}<marker id="ujsArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10z" fill="#7c3aed"/></marker></defs>${grid}${bars}${sw}</svg></div></div>
+        <div class="rpc-legend"><span><i class="uj-k-pos"></i>Sold for</span><span><i class="ovl-lg inv" style="border-top:3px solid #0f172a"></i>Bought for</span><span><i class="ujk-held"></i>Lighter = holding now, worth today (green up, red down) — not booked</span><span>Chip = return on that stock</span>${hasSw ? '<span><i class="ujk-sw"></i>Switch — sold below target, money moved to the next stock</span>' : ''}
+          <span class="rpc-hint">Hover a stock for its trade</span></div></div>`;
     }
     // The opened unit's trades, as a normal table: one row per stock it held, the stock held now last.
     function ujSteps(u, today) {
@@ -3486,7 +3522,7 @@
           <td class="num">${rupees(t.buy_amt)}</td><td class="num">${rupees(t.sell_amt)}</td><td class="num">${signed(t.net_profit)}</td><td class="num">${pct(r === null ? null : +r.toFixed(1))}</td></tr>`;
       }).join('');
       return `<div class="table-wrap"><table><thead><tr><th>#</th><th>Stock</th><th>Bought</th><th>Sold</th><th class="num">Days</th><th class="num">Buy amount</th><th class="num">Sell amount</th><th class="num">Net profit</th><th class="num">Return</th></tr></thead>
-        <tbody>${rows}</tbody><tfoot><tr><td></td><td colspan="4">${plain(u.closed.length)} sold · charges ${rupees(u.charges)}</td><td class="num">${rupees(u.started)}</td><td class="num">${rupees(u.now)}</td><td class="num">${signed(u.net)}</td><td class="num">${pct(u.started ? +(u.net / u.started * 100).toFixed(1) : null)}</td></tr></tfoot></table></div>`;
+        <tbody>${rows}</tbody><tfoot><tr><td></td><td colspan="4">${plain(u.closed.length)} sold · charges ${rupees(u.charges)}</td><td class="num">${rupees(u.started)}</td><td class="num">${u.now !== u.started + u.net ? rupees(u.now) : ''}</td><td class="num">${signed(u.net)}</td><td class="num">${pct(u.started ? +(u.net / u.started * 100).toFixed(1) : null)}</td></tr></tfoot></table></div>`;
     }
     // Overall: one bar per unit — the bar is the amount invested now, the dark line what it started with, the chip how many times it grew.
     function ujBars(st, J) {
@@ -3503,7 +3539,7 @@
           <rect x="${f1(x - 8)}" y="${f1(topY - 20)}" width="${bw + 16}" height="${f1(base - topY + 20)}" class="obk-hit"/>
           <text x="${f1(cx)}" y="${base + 22}" text-anchor="middle" class="obk-n">Unit ${u.n}</text>
           <text x="${f1(cx)}" y="${base + 40}" text-anchor="middle" class="obk-v ${cls(u.net)}">${esc(signedMoney(Math.round(u.net)))}</text>
-          <text x="${f1(cx)}" y="${base + 55}" text-anchor="middle" class="obk-k">${u.holding ? esc(u.last.stock_name) : 'cash'}</text></g>`;
+          <text x="${f1(cx)}" y="${base + 55}" text-anchor="middle" class="obk-k">${u.holding ? esc(u.last.stock_name) : J.comp ? 'cash' : 'ended'}</text></g>`;
       }).join('');
       const grid = ticks.map(v => `<line x1="0" x2="${W}" y1="${f1(y(v))}" y2="${f1(y(v))}" class="${v ? 'obk-grid' : 'obk-axis'}"/>`).join('');
       const axis = ticks.map(v => `<text x="${AW - 8}" y="${f1(y(v) + 4)}" text-anchor="end" class="obk-ax">${ujL(v)}</text>`).join('');
@@ -3511,31 +3547,34 @@
           <svg class="obk-y" width="${AW}" height="${H}" viewBox="0 0 ${AW} ${H}" aria-hidden="true">${axis}</svg>
           <div class="obk-scroll"><svg class="ujb" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="How much each unit has grown" data-ujst="${esc(st)}">
             <defs><linearGradient id="ujbG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#15803d"/></linearGradient></defs>${grid}${bars}</svg></div></div>
-        <div class="rpc-legend"><span><i class="uj-k-pos"></i>Amount invested now (booked)</span><span><i class="ovl-lg inv" style="border-top:3px solid #0f172a"></i>Started with</span><span>Chip = times grown</span>
+        <div class="rpc-legend"><span><i class="uj-k-pos"></i>${J.comp ? 'Amount invested now (booked)' : 'Started with + profit booked (paid out)'}</span><span><i class="ovl-lg inv" style="border-top:3px solid #0f172a"></i>Started with</span><span>Chip = times grown</span>
           <span class="rpc-hint">Hover a unit for its numbers · click it to see its trades</span></div></div>`;
     }
     function unitJourneyHtml(st) {
       const J = unitJourney(st); if (!J) return '';
-      const U = J.units, size0 = J.s.units?.unit_size, started = size0 ? size0 * U.length : U.reduce((a, u) => a + u.started, 0), net = U.reduce((a, u) => a + u.net, 0), now = U.reduce((a, u) => a + u.now, 0);
+      const U = J.units, C = J.comp, size0 = J.s.units?.unit_size, started = C && size0 && U.length === J.s.units?.total ? size0 * U.length : U.reduce((a, u) => a + u.started, 0), net = U.reduce((a, u) => a + u.net, 0), now = U.reduce((a, u) => a + u.now, 0);
       const trades = U.reduce((a, u) => a + u.closed.length, 0), sw = U.reduce((a, u) => a + u.switches, 0);
       const t0 = U.map(u => new Date(u.chain[0].buy_date)).sort((a, b) => a - b)[0], yrs = (J.today - t0) / (365.25 * 864e5), grown = started ? now / started : 0, cagr = yrs > 0 && grown > 0 ? (Math.pow(grown, 1 / yrs) - 1) * 100 : null;
       const best = U.slice().sort((a, b) => b.grown - a.grown)[0], most = U.slice().sort((a, b) => b.closed.length - a.closed.length)[0];
       const sel = UJ_SEL[st], su = sel ? U.find(u => u.n === sel) : null;
       const pane = su ? `<div class="uj-pane"><div class="uj-ph"><h3>Unit ${su.n}<small>${esc(su.chain.map(t => t.stock_name).join(' → '))}</small></h3>
-          <div class="rpc-stats">${rpcStat('Grew', `${esc(rupees(su.started))} → ${esc(rupees(su.now))}`)}${rpcStat('Net profit', esc(signedMoney(su.net)), '', cls(su.net))}${rpcStat('Times grown', esc(ujX(su.grown)))}${rpcStat('CAGR', ujPct(su.cagr).replace('+', ''))}</div></div>
-          ${ujMini(su, J.today)}${ujSteps(su, J.today)}</div>` : '';
+          <div class="rpc-stats">${rpcStat(C ? 'Grew' : 'Started with', C ? `${esc(rupees(su.started))} → ${esc(rupees(su.now))}` : esc(rupees(su.started)))}${rpcStat(C ? 'Net profit' : 'Profit booked', esc(signedMoney(su.net)), '', cls(su.net))}${rpcStat(C ? 'Times grown' : 'Return', C ? esc(ujX(su.grown)) : ujPct(su.started ? su.net / su.started * 100 : null))}${C ? rpcStat('CAGR', ujPct(su.cagr).replace('+', '')) : rpcStat('Holding', su.holding ? esc(su.last.stock_name) : 'cash')}</div></div>
+          ${ujStockBars(su, J.today, st)}${ujSteps(su, J.today)}</div>` : '';
       const body = ujBars(st, J) + pane;
       return `<div class="rot-chart ov-chart uj-chart" data-ujst="${esc(st)}">
         <div class="rpc-hero">
           <div class="rpc-title">
-            <span class="rpc-eyebrow">Unit journey · ${esc(st)} · booked basis</span>
-            <div class="rpc-big uj-big">${rupees(started)}<span class="uj-arrow">→</span><span class="uj-to">${rupees(now)}</span></div>
+            <span class="rpc-eyebrow">Unit journey · ${esc(st)} · booked basis${C ? '' : ' · profit paid out'}</span>
+            ${C ? `<div class="rpc-big uj-big">${rupees(started)}<span class="uj-arrow">→</span><span class="uj-to">${rupees(now)}</span></div>
             <div class="rpc-delta"><span class="rpc-pct ${net < 0 ? 'neg' : ''}">${net < 0 ? '▼' : '▲'} ${ujX(grown)} · ${ujPct(started ? net / started * 100 : null)}</span>
-              <span>${plain(U.length)} units${size0 ? ` of ${rupees(size0)}` : ''} · started ${day(t0)} · each sale's full amount buys the next stock</span></div>
+              <span>${plain(U.length)} units${size0 ? ` of ${rupees(size0)}` : ''} · started ${day(t0)} · each sale's full amount buys the next stock</span></div>`
+            : `<div class="rpc-big uj-big"><span class="${net < 0 ? 'neg' : 'uj-to'}">${signedMoney(net)}</span></div>
+            <div class="rpc-delta"><span class="rpc-pct ${net < 0 ? 'neg' : ''}">${plain(trades)} sales</span>
+              <span>profit booked by ${plain(U.length)} units over time · ${plain(U.filter(u => u.holding).length)} hold a stock now · started ${day(t0)} · profit from each sale is paid out, the unit buys the next stock</span></div>`}
           </div>
           <div class="rpc-stats">
             ${rpcStat('Trades done', plain(trades), sw ? ` <small class="sub2">incl. ${plain(sw)} switch</small>` : '')}
-            ${rpcStat('CAGR', ujPct(cagr).replace('+', ''))}
+            ${C ? rpcStat('CAGR', ujPct(cagr).replace('+', '')) : rpcStat('Units held now', `${plain(U.filter(u => u.holding).length)}<small class="sub2"> of ${plain(U.length)}</small>`)}
             ${rpcStat(`Best <small>· Unit ${best.n}</small>`, ujX(best.grown), '', 'pos')}
             ${rpcStat(`Most trades <small>· Unit ${most.n}</small>`, plain(most.closed.length))}
           </div>
@@ -3544,6 +3583,20 @@
       </div>`;
     }
     const ujRedraw = st => { const el = document.querySelector('.uj-chart'); if (!el) return; el.outerHTML = unitJourneyHtml(st); document.querySelector('.uj-chart')?.classList.add('uj-still'); };
+    document.addEventListener('pointermove', e => {
+      const svg = e.target.closest?.('svg.ujs'), g = svg && e.target.closest('.obk-t');
+      document.querySelectorAll('svg.ujs .obk-t.on').forEach(x => x !== g && x.classList.remove('on'));
+      if (!g) { const h = document.querySelector('svg.ujs.hovering'); if (h) { h.classList.remove('hovering'); if (tip.dataset.rk === 'ujs') hideTip(); } return; }
+      g.classList.add('on'); svg.classList.add('hovering');
+      const J = unitJourney(svg.dataset.ujst), u = J.units.find(x => x.n === +svg.dataset.uju), i = +g.dataset.ujk, t = u.chain[i];
+      const held = ujHeld(t), p = held ? (PRICES.get(t.stock_name) ?? t.ltp) : null, val = held && !dash(p) ? p * (t.held_qty || t.buy_qty || 0) : null;
+      showTip(`<div class="t-date">Unit ${u.n} · stock ${i + 1} of ${u.chain.length} · ${plain(ujDays(t, J.today))} days</div><div class="t-val">${esc(t.stock_name)}</div>
+        ${tipRow('Bought', `${ujDay(t.buy_date)} · ${plain(t.buy_qty)} × ${rupees(t.buy_price)} = ${rupees(t.buy_amt)}`)}
+        ${held ? tipRow('Worth now', val !== null ? `${rupees(val)} <span class="${tipCls(val - t.buy_amt)}">(${signedMoney(val - t.buy_amt)})</span>` : '—') + tipRow('Sells at', t.exit_above ? rupees(t.exit_above) : '—')
+          : tipRow('Sold', `${ujDay(t.sell_date)} · ${rupees(t.sell_price)} = ${rupees(t.sell_amt)}`) + tipRow('Charges', rupees(t.total_charges)) + tipRow('Net profit', `<b class="${tipCls(t.net_profit)}">${signedMoney(t.net_profit)}</b>`)}
+        ${/switch/i.test(t.sell_type || '') ? `<div class="t-list">Switch trade · moved to ${esc(u.chain[i + 1]?.stock_name || '')}</div>` : ''}`, e.clientX, e.clientY);
+      tip.dataset.rk = 'ujs';
+    });
     // Overall bars: hover for the unit's numbers, click to open its journey
     document.addEventListener('pointermove', e => {
       const svg = e.target.closest?.('svg.ujb'), g = svg && e.target.closest('.obk-t');
@@ -3552,7 +3605,7 @@
       g.classList.add('on'); svg.classList.add('hovering');
       const J = unitJourney(svg.dataset.ujst), u = J.units[+g.dataset.ujb];
       showTip(`<div class="t-date">Unit ${u.n} · ${plain(u.closed.length)} sold${u.switches ? ` · ${plain(u.switches)} switch` : ''}</div><div class="t-val">${esc(ujX(u.grown))} grown</div>
-        ${tipRow('Started with', rupees(u.started))}${tipRow('Invested now', rupees(u.now))}${tipRow('Net profit', `<b class="${tipCls(u.net)}">${signedMoney(u.net)}</b>`)}${tipRow('CAGR', ujPct(u.cagr).replace('+', ''))}${tipRow('Holding', u.holding ? esc(u.last.stock_name) : 'cash')}`, e.clientX, e.clientY);
+        ${tipRow('Started with', rupees(u.started))}${tipRow(J.comp ? 'Invested now' : 'With profit booked', rupees(u.now))}${tipRow('Net profit', `<b class="${tipCls(u.net)}">${signedMoney(u.net)}</b>`)}${J.comp ? tipRow('CAGR', ujPct(u.cagr).replace('+', '')) : ''}${tipRow('Holding', u.holding ? esc(u.last.stock_name) : 'cash')}`, e.clientX, e.clientY);
       tip.dataset.rk = 'ujb';
     });
     document.addEventListener('click', e => { const g = e.target.closest?.('svg.ujb .obk-t'); if (!g) return; const st = g.closest('svg').dataset.ujst, u = unitJourney(st).units[+g.dataset.ujb];
