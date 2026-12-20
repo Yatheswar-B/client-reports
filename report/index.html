@@ -3421,7 +3421,8 @@
       if (UJ_CACHE.has(st)) return UJ_CACHE.get(st);
       const s = STRATEGIES.find(x => x.strategy === st); let out = null;
       const T = (s?.trades || []).filter(t => t.buy_date);
-      if (s && s.type === 'individual' && !s.baskets && T.length) {
+      // payout subscriptions take the profit out, so units don't grow: no unit journey for them
+      if (s && s.type === 'individual' && !s.baskets && T.length && String(s.payout_type || '').toLowerCase() === 'compounding') {
         const comp = String(s.payout_type || '').toLowerCase() === 'compounding';
         // 1) Links the data gives: a sale's replaced_by is the next stock in the same unit.
         const keyOf = t => t.stock_name + '|' + t.buy_date, pool = new Map();
