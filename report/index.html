@@ -1094,7 +1094,10 @@
     .sr-subs { position: relative; }
     .sr-subs-btn { width: 100%; display: flex; align-items: center; gap: 8px; font: inherit; font-size: 13px; padding: 7px 10px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; cursor: pointer; text-align: left; color: #111827; }
     .sr-subs-btn .ic { margin-left: auto; width: 14px; height: 14px; color: #94a3b8; }
-    .sr-subs-panel { position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; box-shadow: 0 10px 30px rgba(15,23,42,.12); z-index: 5; max-height: 280px; overflow: auto; padding: 6px; }
+    .sr-subs-panel { position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; box-shadow: 0 10px 30px rgba(15,23,42,.12); z-index: 60; max-height: 280px; overflow: auto; padding: 6px; }
+    .sr-subs-panel.up { top: auto; bottom: calc(100% + 4px); }
+    .sr-modal.pop-open, .sr-modal.pop-open .sr-body { overflow: visible; }
+    .sr-modal.pop-open .sr-foot { border-radius: 0 0 14px 14px; }
     .sr-subs-panel[hidden] { display: none; }
     .sr-grp { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .04em; padding: 8px 8px 4px; display: flex; align-items: center; gap: 7px; }
     .sr-opt { display: flex; align-items: center; gap: 8px; padding: 5px 8px 5px 22px; border-radius: 6px; font-size: 13px; cursor: pointer; }
@@ -1107,6 +1110,25 @@
     .sr-kopt:hover { border-color: #c7c2fb; }
     .sr-kopt:has(input:checked) { border-color: #4f46e5; background: #f5f4ff; box-shadow: 0 0 0 1px #4f46e5; }
     .sr-kopt input { accent-color: #4f46e5; margin-top: 2px; }
+    .sr-per { display: flex; flex-wrap: wrap; gap: 6px; }
+    #sr-per-field.open { display: flex; flex-direction: column; } #sr-per-field.open .sr-cap { order: -1; margin-top: 0; } #sr-per-field.open #sr-per-box { margin-top: 10px; padding-left: 27px; }
+    .sr-per button { font: inherit; font-size: 12px; padding: 5px 11px; border: 1px solid #e2e8f0; border-radius: 999px; background: #fff; color: #334155; cursor: pointer; }
+    .sr-per button:hover { border-color: #c7c2fb; }
+    .sr-per button[aria-checked="true"] { border-color: #4f46e5; background: #f5f4ff; color: #3730a3; font-weight: 600; box-shadow: 0 0 0 1px #4f46e5; }
+    .sr-per select { width: auto; min-width: 0; height: auto; flex: 0 0 auto; margin: 0; font: inherit; font-size: 12px; padding: 5px 28px 5px 11px; border: 1px solid #e2e8f0; border-radius: 999px; color: #334155; cursor: pointer; appearance: none;
+      background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2364748b' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 11px center; }
+    .sr-per select:hover { border-color: #c7c2fb; }
+    .sr-per select.on { border-color: #4f46e5; background-color: #f5f4ff; color: #3730a3; font-weight: 600; box-shadow: 0 0 0 1px #4f46e5; }
+    html.dark .sr-per select { background-color: transparent; color: #cbd5e1; border-color: #334155; } html.dark .sr-per select.on { background-color: rgba(99,102,241,.18); color: #e0e7ff; }
+    .sr-cap { display: flex; align-items: flex-start; gap: 9px; margin-top: 10px; cursor: pointer; width: max-content; max-width: 100%; }
+    .sr-cap input { appearance: none; flex: 0 0 auto; width: 18px; height: 18px; margin: 1px 0 0; border: 1.5px solid #cbd5e1; border-radius: 50%; background: #fff; display: grid; place-content: center; cursor: pointer; transition: background .15s, border-color .15s; }
+    .sr-cap input::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #4f46e5; transform: scale(0); transition: transform .15s; }
+    .sr-cap input:checked { border: 2px solid #4f46e5; } .sr-cap input:checked::after { transform: scale(1); }
+    .sr-cap input:focus-visible { box-shadow: 0 0 0 3px rgba(79,70,229,.25); }
+    .sr-cap b { display: block; font-size: 13px; color: #111827; } .sr-cap small { display: block; font-size: 11.5px; color: #64748b; margin-top: 1px; }
+    .sr-per i { width: 1px; background: #e2e8f0; margin: 2px 3px; }
+    html.dark .sr-per button { background: transparent; color: #cbd5e1; border-color: #334155; }
+    html.dark .sr-per button[aria-checked="true"] { background: rgba(99,102,241,.18); color: #e0e7ff; }
     .sr-kopt b { display: block; font-size: 13px; color: #111827; } .sr-kopt small { display: block; font-size: 11.5px; color: #64748b; margin-top: 2px; line-height: 1.4; }
     .sr-ready { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; background: #f0fdf4; border: 1px solid #bbf7d0; font-size: 12.5px; color: #166534; }
     .sr-ready b { color: #14532d; }
@@ -1260,9 +1282,14 @@
         <div class="sr-body">
           <div class="sr-field"><label class="l">Report</label>
             <div class="sr-kind" role="radiogroup">
-              <label class="sr-kopt"><input type="radio" name="sr-kind" value="full" checked><span><b>Full statement</b><small>Summary; individual: stocks held and a profit graph (unit-wise for compounding); basket: profit graph and the running rotation</small></span></label>
-              <label class="sr-kopt"><input type="radio" name="sr-kind" value="open"><span><b>Only open positions</b><small>Stocks held today: invested, current value and unrealized P&amp;L</small></span></label>
+              <label class="sr-kopt"><input type="radio" name="sr-kind" value="full" checked><span><b>Full statement</b><small>Summary; individual: stocks held and a profit graph (unit-wise for compounding); basket: profit graph, all rotations and the running rotation's stocks</small></span></label>
+              <label class="sr-kopt"><input type="radio" name="sr-kind" value="open"><span><b>Only open positions</b><small>Overview, then each subscription: stocks held today and its profit graph (with the units table for compounding)</small></span></label>
             </div>
+          </div>
+          <div class="sr-field" id="sr-per-field"><label class="l" id="sr-per-l">Period</label>
+            <div id="sr-per-box"><div class="sr-per" id="sr-per" role="radiogroup"></div>
+            <div class="hint" id="sr-per-hint"></div></div>
+            <label class="sr-cap"><input type="checkbox" id="sr-cap" checked><span><b>Capital movement</b><small id="sr-cap-hint">Also add the top-ups and money in &amp; out (incl. profit paid out or reinvested) for this period</small></span></label>
           </div>
           <div class="sr-field"><label class="l">Subscriptions</label>
             <div class="sr-subs"><button type="button" class="sr-subs-btn" id="sr-subs-btn" aria-expanded="false"><span id="sr-subs-text">All subscriptions</span><i data-lucide="chevron-down" class="ic"></i></button>
@@ -1613,6 +1640,7 @@
           sell_date: st.sell_date, net_profit: st.net_profit,
           open: !['Sold', 'CLOSED'].includes(st.status), held_qty: st.held_qty ?? st.buy_qty, target: b.overview?.target, basket_tv: b.overview?.target_value ?? null,
           ltp: st.ltp ?? st.current_price ?? null, buy_charges: +st.buy_charges || 0,
+          replaced_by: st.replaced_by ?? null, replaces: st.replaces ?? null, replacement: st.replacement ?? null, moved_from: st.moved_from ?? null,
         })));
         (s.trades || []).forEach(t => out.push({
           kind: s.type, strategy: s.strategy, group: '',
@@ -1620,8 +1648,9 @@
           sell_date: t.sell_date, net_profit: t.net_profit,
           open: t.status === 'OPEN' || t.status === 'PARTIAL',
           held_qty: t.held_qty ?? (t.buy_qty || 0) - (t.sell_qty || 0), units: t.units,
-          target: dash(s.target_pct) ? null : s.target_pct * 100, exit_above: t.exit_above ?? null,
+          target: dash(s.target_pct) ? null : s.target_pct * 100, exit_above: t.exit_above ?? null, brokerage_incl_gst: t.brokerage_incl_gst ?? null, govt_and_other_charges: t.govt_and_other_charges ?? null, total_charges: t.total_charges ?? null,
           ltp: t.ltp ?? t.current_price ?? null, buy_charges: +t.buy_charges || 0,
+          replaced_by: t.replaced_by ?? null, replaces: t.replaces ?? null, replacement: t.replacement ?? null, moved_from: t.moved_from ?? null,
         }));
       });
       out.forEach(p => {
@@ -5129,16 +5158,23 @@
       const a = Math.floor(lo / st) * st, b = Math.ceil(hi / st) * st, t = []; for (let v = a; v <= b + st / 2; v += st) t.push(v); return { lo: a, hi: b, t }; };
     const pShort = v => { const a = Math.abs(v), sg = v < 0 ? '-' : ''; return a >= 1e7 ? `${sg}₹${+(a / 1e7).toFixed(2)}Cr` : a >= 1e5 ? `${sg}₹${+(a / 1e5).toFixed(1)}L` : a >= 1e3 ? `${sg}₹${+(a / 1e3).toFixed(0)}K` : `${sg}₹${Math.round(a)}`; };
     // Payout: profit booked, added up sale by sale, from the first buy to today.
-    function pProfitGraph(s) {
-      const T = (s.trades || []).filter(t => t.sell_date && !ujHeld(t) && !dash(t.net_profit)).sort((a, b) => new Date(a.sell_date) - new Date(b.sell_date));
-      if (!T.length) return '<p class="small">No profit booked yet.</p>';
-      const t0 = Math.min(...(s.trades || []).filter(t => t.buy_date).map(t => +new Date(t.buy_date)));
-      return pCumGraph(t0, T.map(t => [+new Date(t.sell_date), +t.net_profit]));
+    // Report period window: graphs start at the period's first day (or the first buy) and end at its last day (or today).
+    const pT1 = () => Math.min(+new Date(DATA.as_of || Date.now()), RANGE.to ? +RANGE.to : Infinity);
+    const pT0 = t0 => RANGE.from ? +RANGE.from : t0;
+    function pProfitGraph(s, capital = 0) {
+      const T = (s.trades || []).filter(t => t.sell_date && !ujHeld(t) && !dash(t.net_profit) && inRange(t.sell_date)).sort((a, b) => new Date(a.sell_date) - new Date(b.sell_date));
+      if (!T.length) return `<p class="small">No profit booked${rangeOn() ? ' in this period' : ' yet'}.</p>`;
+      const t0 = pT0(Math.min(...(s.trades || []).filter(t => t.buy_date).map(t => +new Date(t.buy_date))));
+      // A point at the last sale of each year (quarter or month for shorter spans): the profit booked in it and its % of capital.
+      const yrs = (pT1() - t0) / (365.25 * 864e5), key = d => yrs > 2.5 ? `${d.getFullYear()}` : yrs > 1 ? `Q${Math.floor(d.getMonth() / 3) + 1} ${String(d.getFullYear()).slice(2)}` : d.toLocaleDateString('en-GB', { month: 'short', year: '2-digit' });
+      const sum = new Map(); T.forEach(t => { const k = key(new Date(t.sell_date)); sum.set(k, (sum.get(k) || 0) + +t.net_profit); });
+      return pCumGraph(t0, T.map((t, i) => { const k = key(new Date(t.sell_date)), last = i === T.length - 1 || key(new Date(T[i + 1].sell_date)) !== k, v = sum.get(k);
+        return [+new Date(t.sell_date), +t.net_profit, last ? { t: `${k} ${v >= 0 ? '+' : ''}${pShort(v)}`, s: capital ? `${pPctTxt(v / capital * 100)} of capital` : '', neg: v < 0 } : undefined]; }));
     }
     // Profit booked, added up step by step: ev = [[time, profit booked then, label?]].
     let PG_N = 0;   // unique gradient ids inside one report
     function pCumGraph(t0, ev, H = 220) {
-      const t1 = +new Date(DATA.as_of || Date.now());
+      const t1 = pT1();
       let c = 0; const pts = [[t0, 0], ...ev.map(e => [e[0], c += e[1], e[2]]), [t1, c]];
       const W = 720, L = 58, R = 16, TP = 22, B = 26, gid = `pgf${++PG_N}`, sc = pNice(Math.min(0, ...pts.map(p => p[1])), Math.max(0, ...pts.map(p => p[1])));
       const x = t => L + (t - t0) / ((t1 - t0) || 1) * (W - L - R), y = v => TP + (sc.hi - v) / ((sc.hi - sc.lo) || 1) * (H - TP - B);
@@ -5169,25 +5205,90 @@
         <text x="${(ex - 6).toFixed(1)}" y="${(ey - 7).toFixed(1)}" text-anchor="end" font-size="9" font-weight="700" fill="${c < 0 ? '#b91c1c' : '#166534'}">${c < 0 ? '-' : '+'}₹${pAmt(Math.abs(c))}</text></svg>`;
     }
     // Overview: profit booked in each year / quarter / month, one bar each.
-    function pPeriodBars(t0, ev, H = 200) {
-      const t1 = +new Date(DATA.as_of || Date.now()), yrs = (t1 - t0) / (365.25 * 864e5), by = yrs > 2.5 ? 'y' : yrs > 1 ? 'q' : 'm';
+    // Profit booked per year / quarter / month (by how long the history is), shared by the graph and its table.
+    function pBuckets(t0, ev) {
+      const t1 = pT1(), yrs = (t1 - t0) / (365.25 * 864e5), by = yrs > 2.5 ? 'y' : yrs > 1 ? 'q' : 'm';
       const keyOf = t => { const d = new Date(t); return by === 'y' ? d.getFullYear() : by === 'q' ? d.getFullYear() * 4 + Math.floor(d.getMonth() / 3) : d.getFullYear() * 12 + d.getMonth(); };
       const lab = k => by === 'y' ? String(k) : by === 'q' ? `Q${k % 4 + 1} ${String(Math.floor(k / 4)).slice(2)}` : new Date(Math.floor(k / 12), k % 12, 1).toLocaleDateString('en-GB', { month: 'short', year: '2-digit' });
-      const k0 = keyOf(t0), k1 = keyOf(t1), B = []; for (let k = k0; k <= k1; k++) B.push({ k, v: 0 });
-      ev.forEach(e => { const b = B[keyOf(e[0]) - k0]; if (b) b.v += e[1]; });
-      const n = B.length, W = 720, L = 58, R = 16, TP = 20, BT = 24, gid = `pgb${++PG_N}`;
+      const k0 = keyOf(t0), k1 = keyOf(t1), B = []; for (let k = k0; k <= k1; k++) B.push({ k, v: 0, i: 0, b: 0 });
+      ev.forEach(e => { const b = B[keyOf(e[0]) - k0]; if (b) { b.v += e[1]; if (e[3]) b[e[3]] += e[1]; } });
+      // both kinds booked: the graph and table show Individual and Basket next to the total
+      const both = ev.some(e => e[3] === 'i') && ev.some(e => e[3] === 'b');
+      return { B, lab, by, both };
+    }
+    // The graph's periods as a table: profit booked in each, and the running total.
+    function pPeriodTable(t0, ev) {
+      const { B, lab, by } = pBuckets(t0, ev); let c = 0;
+      const cum = B.map(b => (c += b.v));
+      const cell = v => `<td class="n ${v > 0 ? 'g' : v < 0 ? 'r' : ''}">${Math.abs(v) < .005 ? '–' : `${v < 0 ? '−' : ''}${pAmt(Math.abs(v))}`}</td>`;
+      return `<table class="st pt"><thead><tr><th>${by === 'y' ? 'Year' : by === 'q' ? 'Quarter' : 'Month'}</th>${B.map(b => `<th class="n">${lab(b.k)}</th>`).join('')}</tr></thead>
+        <tbody><tr><td><b>Profit booked</b></td>${B.map(b => cell(b.v)).join('')}</tr><tr class="cum"><td><b>Cumulative</b></td>${cum.map(cell).join('')}</tr></tbody></table>`;
+    }
+    // Individual and basket both booked: one large Total chart, then Individual and Basket side by side,
+    // each a running total on its own scale and its own timeline (from its first buy to today).
+    function pStepChart(list, ts, t1, col, W, H, opt = {}) {
+      const L = opt.L ?? 46, R = 10, TP = opt.base ? 26 : 8, BT = opt.bands ? 26 : 16, gid = `pgs${++PG_N}`;
+      const t0 = Math.min(ts, list[0]?.[0] ?? ts), x = t => L + (t - t0) / ((t1 - t0) || 1) * (W - L - R);
+      let c = 0; const pts = list.map(e => [e[0], (c += e[1])]), vals = pts.map(p => p[1]);
+      const lo = Math.min(0, ...vals), hi = Math.max(0, ...vals), pad = (hi - lo) * .12 || 1, top = hi > 0 ? hi + pad : hi, bot = lo < 0 ? lo - pad : 0;
+      const y = v => TP + (top - v) / ((top - bot) || 1) * (H - TP - BT);
+      const gfs = opt.fs ?? 7;
+      // grid: zero, and the highest / lowest the running total reached
+      const gv = [...new Set([0, hi, lo].filter(v => v === 0 || Math.abs(y(v) - y(0)) > 9))];   // skip a label that would sit on the zero line
+      const grid = gv.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${v === 0 ? '#cbd5e1' : '#e8ebf1'}" stroke-dasharray="${v === 0 ? '' : '2 3'}"/><text x="${L - 5}" y="${(y(v) + 2.5).toFixed(1)}" text-anchor="end" font-size="${gfs - .4}" fill="#8a91a3">${pShort(v)}</text>`).join('');
+      // time axis: years, quarters or months, whichever fits this chart's own span
+      const yrs = (t1 - t0) / (365.25 * 864e5), by = yrs > 2.5 ? 'y' : yrs > 1 ? 'q' : 'm', keyOf = t => { const d = new Date(t); return by === 'y' ? d.getFullYear() : by === 'q' ? d.getFullYear() * 4 + Math.floor(d.getMonth() / 3) : d.getFullYear() * 12 + d.getMonth(); };
+      const kStart = k => +(by === 'y' ? new Date(k, 0, 1) : by === 'q' ? new Date(Math.floor(k / 4), (k % 4) * 3, 1) : new Date(Math.floor(k / 12), k % 12, 1));
+      const lab = k => by === 'y' ? String(k) : by === 'q' ? `Q${k % 4 + 1} ${String(Math.floor(k / 4)).slice(2)}` : new Date(Math.floor(k / 12), k % 12, 1).toLocaleDateString('en-GB', { month: 'short', year: '2-digit' });
+      const K = []; for (let k = keyOf(t0); k <= keyOf(t1); k++) K.push(k);
+      const fs = opt.fs ?? (K.length > 9 ? 6.4 : 7);
+      const every = Math.max(1, Math.ceil(K.length / (opt.maxLab ?? 9)));
+      const per = k => list.filter(e => keyOf(e[0]) === k).reduce((a, e) => a + e[1], 0);
+      const axis = K.map((k, i) => { const a = Math.max(t0, kStart(k)), e = Math.min(t1, kStart(k + 1)), xa = x(a), xe = x(e), cx = (xa + xe) / 2, v = per(k);
+        return `${opt.bands && i % 2 ? `<rect x="${xa.toFixed(1)}" y="${TP}" width="${(xe - xa).toFixed(1)}" height="${(H - TP - BT).toFixed(1)}" fill="#f5f7fa"/>` : ''}
+          ${i % every ? '' : `<text x="${cx.toFixed(1)}" y="${H - BT + 10}" text-anchor="middle" font-size="${fs}" fill="#64748b">${lab(k)}</text>`}
+          ${opt.bands && v && !(i % every) ? `<text x="${cx.toFixed(1)}" y="${H - BT + 20}" text-anchor="middle" font-size="${fs - .6}" font-weight="700" fill="${v < 0 ? '#b91c1c' : '#15803d'}">${v > 0 ? '+' : ''}${pShort(v)}</text>` : ''}`; }).join('');
+      // a step line: flat between sales, a step at each sale
+      let d = `M${x(t0).toFixed(1)},${y(0).toFixed(1)}`, prev = 0;
+      pts.forEach(([t, v]) => { d += ` L${x(t).toFixed(1)},${y(prev).toFixed(1)} L${x(t).toFixed(1)},${y(v).toFixed(1)}`; prev = v; });
+      d += ` L${x(t1).toFixed(1)},${y(prev).toFixed(1)}`;
+      // a point where each labelled period ends: the running total then, and that as a % of the capital
+      const at = e => pts.filter(p => p[0] < e).at(-1)?.[1] ?? 0, lfs = opt.lfs ?? (K.length > 9 ? 5.8 : 6.6);
+      const marks = !opt.base ? '' : K.map((k, i) => { if (i % every && i !== K.length - 1) return ''; const e = Math.min(t1, kStart(k + 1)); if (e <= t0) return '';
+        if (e < t1 && (!pts.length || e <= pts[0][0] || x(t1) - x(e) < (W > 500 ? 36 : 50))) return '';   // nothing booked yet, or too close to the last point
+        const v = e >= t1 ? prev : at(e), px = x(e), py = y(v), last = e >= t1, anc = last ? 'end' : px - L < 24 ? 'start' : 'middle', tx = last ? px + 2 : px;
+        return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${last ? 3 : 2.4}" fill="${last ? col : '#fff'}" stroke="${last ? '#fff' : col}" stroke-width="1.4"/>
+          <text x="${tx.toFixed(1)}" y="${(py - 13).toFixed(1)}" text-anchor="${anc}" font-size="${lfs}" font-weight="700" fill="${v < 0 ? '#b91c1c' : '#0f172a'}" stroke="#fff" stroke-width="2.2" paint-order="stroke">${v > 0 ? '+' : ''}${pShort(v)}</text>
+          <text x="${tx.toFixed(1)}" y="${(py - 5).toFixed(1)}" text-anchor="${anc}" font-size="${lfs - .5}" font-weight="600" fill="${v < 0 ? '#b91c1c' : '#15803d'}" stroke="#fff" stroke-width="2.2" paint-order="stroke">${pPctTxt(v / opt.base * 100)}</text>`; }).join('');
+      return `<svg class="pg" viewBox="0 0 ${W} ${H}" width="100%"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".2"/><stop offset="1" stop-color="${col}" stop-opacity=".02"/></linearGradient></defs>
+        ${axis}${grid}<path d="${d} L${x(t1).toFixed(1)},${y(0).toFixed(1)} Z" fill="url(#${gid})"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${opt.sw ?? 1.8}" stroke-linejoin="round"/>
+        ${opt.base ? marks : `<circle cx="${x(t1).toFixed(1)}" cy="${y(prev).toFixed(1)}" r="3" fill="${col}" stroke="#fff" stroke-width="1.4"/>`}</svg>`;
+    }
+    function pKindGraph(t0, ev, starts = {}, base = {}) {
+      const t1 = pT1(), sumOf = l => l.reduce((a, e) => a + e[1], 0);
+      const mini = (name, key, col) => { const l = ev.filter(e => e[3] === key), v = sumOf(l), st = Math.max(t0, starts[key] ?? l[0]?.[0] ?? t0);
+        return `<div class="kg-c"><div class="kg-h"><b style="color:${col}">${name}</b><span>since ${pDay(st)}</span><em class="${pAmtCls(v)}">${pSigned(v)}</em></div>${pStepChart(l, st, t1, col, 350, 106, { maxLab: 4, fs: 7.4, lfs: 7, base: base[key] })}</div>`; };
+      return pStepChart(ev, t0, t1, '#16a34a', 720, 144, { bands: true, sw: 2.2, L: 50, maxLab: 13, base: base.all })
+        + `<div class="kg2">${mini('Individual', 'i', OVK_COL.individual)}${mini('Basket', 'b', OVK_COL.basket)}</div>`;
+    }
+    function pPeriodBars(t0, ev, H = 200, base = 0) {
+      const { B, lab } = pBuckets(t0, ev);
+      const n = B.length, W = 720, L = 58, R = 16, TP = base ? 28 : 20, BT = 24, gid = `pgb${++PG_N}`;
       const sc = pNice(Math.min(0, ...B.map(b => b.v)), Math.max(0, ...B.map(b => b.v)));
       const y = v => TP + (sc.hi - v) / ((sc.hi - sc.lo) || 1) * (H - TP - BT), slot = (W - L - R) / n, bw = Math.min(46, slot * .62), fs = n > 14 ? 6.6 : 7.6;
       const grid = sc.t.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${v === 0 ? '#cbd5e1' : '#eef0f5'}" stroke-dasharray="${v === 0 ? '' : '2 3'}"/><text x="${L - 7}" y="${(y(v) + 3).toFixed(1)}" text-anchor="end" font-size="7.6" fill="#8a91a3">${pShort(v)}</text>`).join('');
-      const bars = B.map((b, i) => {
-        const cx = L + slot * i + slot / 2, x0 = cx - bw / 2, up = b.v >= 0, yt = Math.min(y(b.v), y(0)), h = Math.max(b.v ? 1.5 : 0, Math.abs(y(b.v) - y(0)));
-        return `${b.v ? `<rect x="${x0.toFixed(1)}" y="${yt.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="url(#${gid}${up ? 'g' : 'r'})"/>
-          <text x="${cx.toFixed(1)}" y="${(up ? yt - 4 : yt + h + 9).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${up ? '#166534' : '#b91c1c'}">${up ? '+' : ''}${pShort(b.v)}</text>` : ''}
-          <text x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="${fs}" fill="#64748b">${lab(b.k)}</text>`;
-      }).join('');
-      return `<svg class="pg" viewBox="0 0 ${W} ${H}" width="100%"><defs><linearGradient id="${gid}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#15803d"/></linearGradient><linearGradient id="${gid}r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fb7185"/><stop offset="1" stop-color="#be123c"/></linearGradient></defs>${grid}${bars}</svg>`;
+      // One point per period, joined by a line, with a soft fill down to zero; a value label above each period that booked profit.
+      const px = i => L + slot * i + slot / 2, pts = B.map((b, i) => [px(i), y(b.v), b]);
+      const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+      const area = `${line} L${pts.at(-1)[0].toFixed(1)},${y(0).toFixed(1)} L${pts[0][0].toFixed(1)},${y(0).toFixed(1)} Z`;
+      const marks = pts.map(([x, yy, b]) => { const up = b.v >= 0;
+        return `<circle cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="${b.v ? 3.2 : 2.2}" fill="${b.v ? '#fff' : '#cbd5e1'}" stroke="${b.v ? (up ? '#15803d' : '#be123c') : 'none'}" stroke-width="1.6"/>
+          ${b.v ? `<text x="${x.toFixed(1)}" y="${(up ? yy - (base ? 15 : 7) : yy + 12).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${up ? '#166534' : '#b91c1c'}" stroke="#fff" stroke-width="2.4" paint-order="stroke">${up ? '+' : ''}${pShort(b.v)}</text>${base ? `<text x="${x.toFixed(1)}" y="${(up ? yy - 7 : yy + 20).toFixed(1)}" text-anchor="middle" font-size="${fs - .6}" font-weight="600" fill="${up ? '#15803d' : '#b91c1c'}" stroke="#fff" stroke-width="2.4" paint-order="stroke">${pPctTxt(b.v / base * 100)}</text>` : ''}` : ''}
+          <text x="${x.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="${fs}" fill="#64748b">${lab(b.k)}</text>`; }).join('');
+      return `<svg class="pg" viewBox="0 0 ${W} ${H}" width="100%"><defs><linearGradient id="${gid}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22c55e" stop-opacity=".22"/><stop offset="1" stop-color="#22c55e" stop-opacity=".02"/></linearGradient></defs>
+        ${grid}<path d="${area}" fill="url(#${gid}a)"/><path d="${line}" fill="none" stroke="#15803d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${marks}</svg>`;
     }
-    pPeriodBars.by = (t0) => { const yrs = (+new Date(DATA.as_of || Date.now()) - t0) / (365.25 * 864e5); return yrs > 2.5 ? 'year' : yrs > 1 ? 'quarter' : 'month'; };
+    pPeriodBars.by = (t0) => { const yrs = (pT1() - t0) / (365.25 * 864e5); return yrs > 2.5 ? 'year' : yrs > 1 ? 'quarter' : 'month'; };
     // Compounding: one bar per unit = the amount in it now, with a tick at what it started with.
     function pUnitGraph(J) {
       const U = J.units, n = U.length, W = 720, H = 230, L = 64, R = 16, TP = 22, B = 34, sc = pNice(0, Math.max(...U.map(u => Math.max(u.now, u.started))));
@@ -5208,9 +5309,9 @@
     }
     // Basket: profit booked overall, rotation by rotation (every sold rotation, not only the ones listed).
     function pBasketGraph(all) {
-      const done = all.filter(x => x.done && x.net !== null && x.o.sell_date).sort((a, b) => new Date(a.o.sell_date) - new Date(b.o.sell_date));
-      if (!done.length) return '<p class="small">No rotation sold yet, so no profit booked.</p>';
-      const t0 = Math.min(...all.map(x => +new Date(x.o.buy_date)).filter(isFinite));
+      const done = all.filter(x => x.done && x.net !== null && x.o.sell_date && inRange(x.o.sell_date)).sort((a, b) => new Date(a.o.sell_date) - new Date(b.o.sell_date));
+      if (!done.length) return `<p class="small">${rangeOn() ? 'No rotation sold in this period.' : 'No rotation sold yet, so no profit booked.'}</p>`;
+      const t0 = pT0(Math.min(...all.map(x => +new Date(x.o.buy_date)).filter(isFinite)));
       return pCumGraph(t0, done.map(x => [+new Date(x.o.sell_date), x.net, { t: `R${x.n} ${x.net < 0 ? '-' : '+'}₹${pAmt(Math.abs(x.net))}`, s: dash(x.ret) ? '' : `${x.ret < 0 ? '' : '+'}${(+x.ret).toFixed(2)}% return`, neg: x.net < 0 }]));
     }
     // Basket: only the running rotation.
@@ -5231,137 +5332,317 @@
     const pCardBox = (title, note, right, body) => `<div class="card"><div class="card-h"><div><b>${title}</b>${note ? `<span>${note}</span>` : ''}</div>${right || ''}</div>${body}</div>`;
     const pTreat = s => PAYOUT_NAME[s.payout_type] || s.payout_type_label || '—';
 
+    // ---- Facts the client statements carry: start date, CAGR, XIRR, year by year, latest trade ----
+    const pAsOf = () => new Date(DATA.as_of || Date.now());
+    const pStartOf = s => { const d = [...(s.capital_history || []).filter(h => h.amount > 0).map(h => h.date), ...(s.trades || []).map(t => t.buy_date), ...(s.baskets || []).map(b => b.overview?.buy_date)]
+      .filter(Boolean).map(x => +new Date(x)).filter(isFinite); return d.length ? new Date(Math.min(...d)) : null; };
+    // CAGR on a booked basis; under a year it is only indicative (marked *).
+    const pCagr = (gain, base, start) => { if (!base || !start) return null; const y = (pAsOf() - start) / (365.25 * 864e5); if (y <= 0 || 1 + gain / base <= 0) return null; return { v: (Math.pow(1 + gain / base, 1 / y) - 1) * 100, ind: y < 1 }; };
+    const pCagrTxt = c => c ? `${c.v.toFixed(1)}%${c.ind ? '*' : ''}` : '—';
+    // XIRR of one subscription: money put in and taken out on their dates, plus today's value of what it holds.
+    const pXirr = (s, valueNow) => { const f = (s.capital_history || []).filter(h => h.date && ['funding', 'top_up', 'withdrawal', 'closing_payout'].includes(h.type)).map(h => [new Date(h.date), -(+h.amount || 0)]);
+      if (valueNow > 0) f.push([pAsOf(), valueNow]); return f.length > 1 ? xirr(f) : null; };
+    const pFYof = d => { const x = new Date(d); return x.getMonth() >= 3 ? x.getFullYear() : x.getFullYear() - 1; };
+    const pFYlab = y => `FY ${String(y).slice(2)}-${String(y + 1).slice(2)}`;
+    const pIsSw = t => /switch/i.test(t?.sell_type || '');
+    // Under a stock name: where its money went (switched / replaced / corporate action / moved out) and where it came from.
+    // sib = the other stocks of the same rotation, for a basket replacement the data names only on the new stock.
+    const pLinks = (t, sib = []) => {
+      if (!t) return '';
+      const out = [], rp = t.replacement || {}, lab = String(rp.label || '').toLowerCase(), reason = String(rp.reason || '');
+      let to = t.replaced_by?.stock_name;
+      if (!to && rp.status === 'bought') to = (/bought ([A-Z0-9&.\-]+)/.exec(reason) || [])[1] || sib.find(y => y.replaces?.stock_name === t.stock_name && y !== t)?.stock_name;
+      if (to) out.push(`${lab.includes('corporate') ? 'Corporate action' : lab.includes('replace') ? 'Replaced' : 'Switched'} → ${to}`);
+      else if (lab.includes('moved')) { const m = /moved to (.+?)\.?$/.exec(reason.trim()); out.push(`Moved → ${m ? m[1] : 'another subscription'}`); }
+      else if (pIsSw(t)) out.push('Switched');
+      const fr = t.replaces;
+      if (fr?.stock_name) { const st = String(fr.sell_type || '').toLowerCase(); out.push(st.includes('corporate') ? `From ${fr.stock_name} (corporate action)` : st.includes('switch') ? `Switched from ${fr.stock_name}` : `Replaces ${fr.stock_name}`); }
+      const mf = t.moved_from; if (!dash(mf) && mf) out.push(`Moved from ${typeof mf === 'object' ? (mf.strategy || mf.name || mf.from || '') : mf}`);
+      return out.map(x => `<i class="lk">${esc(x)}</i>`).join('');
+    };
+    // Booked sales: [date, net profit, switch?] — a sold rotation for a basket, a sold trade for an individual.
+    const pSales = s => s.baskets ? rotRows(s).filter(x => x.done && x.net !== null && x.o.sell_date).map(x => [x.o.sell_date, x.net, x.st.some(y => y.replaces)])
+      : (s.trades || []).filter(t => t.sell_date && !ujHeld(t) && !dash(t.net_profit)).map(t => [t.sell_date, +t.net_profit, pIsSw(t)]);
+    function pYearTable(s, capital, comp) {
+      const all = pSales(s).sort((a, b) => new Date(a[0]) - new Date(b[0])); if (!all.length) return '';
+      const fy = new Map(); all.forEach(e => { const y = pFYof(e[0]); if (!fy.has(y)) fy.set(y, { y, n: 0, sw: 0, net: 0 }); if (inRange(e[0])) { const g = fy.get(y); g.n++; g.net += e[1]; g.sw += e[2] ? 1 : 0; } });
+      // compounding grows on what is invested at the start of the year (capital + profit booked before it); payout and baskets on the capital
+      let before = 0; const rows = [...fy.values()].sort((a, b) => a.y - b.y).map(g => { const base = comp ? capital + before : capital; before += all.filter(e => pFYof(e[0]) === g.y).reduce((a, e) => a + e[1], 0); return { ...g, base }; }).filter(g => g.n);
+      if (!rows.length) return '';
+      const cur = pFYof(pAsOf()), tot = rows.reduce((a, g) => a + g.net, 0);
+      return pCardBox('Year by year', `Financial years, April to March · ${comp ? 'growth = profit booked ÷ amount invested at the start of that year' : 'return = profit booked ÷ capital'}`, '', pTable([
+        ['Year', g => `<b>${pFYlab(g.y)}</b>${g.y === cur ? '<i>to date</i>' : ''}`], [s.baskets ? 'Rotations sold' : 'Trades', g => `${pQty(g.n)}${g.sw ? `<i>incl. ${g.sw} switch${g.sw > 1 ? 'es' : ''}</i>` : ''}`, 'n'],
+        ...(comp ? [['Invested at start', g => pAmt(g.base), 'n']] : []),
+        ['Net profit booked', g => pPl(g.net), 'n'], [comp ? 'Growth in year' : 'Return', g => pPct(g.base ? g.net / g.base * 100 : null), 'n'],
+      ], rows, ['Total', pQty(rows.reduce((a, g) => a + g.n, 0)), ...(comp ? [''] : []), pPl(tot), pPct(capital ? tot / capital * 100 : null)], '', g => g.net < 0 ? 'row-loss' : ''));
+    }
+    // Compounding: every unit's stocks in order, each trade bought and sold side by side, and the stock it holds now.
+    function pJourney(J) {
+      const days = t => Math.round(((ujHeld(t) || !t.sell_date ? pAsOf() : new Date(t.sell_date)) - new Date(t.buy_date)) / 864e5);
+      return J.units.map(u => {
+        const rows = u.chain.filter(t => overlaps(t.buy_date, ujHeld(t) ? null : t.sell_date)); if (!rows.length) return '';
+        const closed = rows.filter(t => !ujHeld(t) && t.sell_date), sum = k => closed.reduce((a, t) => a + (+t[k] || 0), 0), net = sum('net_profit');
+        return `<div class="jr trd">` + pCardBox(`Unit ${u.n} <i class="pill">${pQty(u.closed.length - u.switches)} trade${u.closed.length - u.switches === 1 ? '' : 's'}${u.switches ? ` + ${u.switches} switch${u.switches > 1 ? 'es' : ''}` : ''}</i>`,
+          '',
+          `<em class="${pTone(u.net)}">${pMoney(u.started)} → ${pMoney(u.now)}<small>${ujX(u.grown)} · net ${pSigned(u.net)} (${pPctTxt(u.started ? u.net / u.started * 100 : null)}) · CAGR ${pPct(u.cagr).replace(/<[^>]+>/g, '')}</small></em>`,
+          pTable([
+            ['#', t => ujHeld(t) ? '<b>Now</b>' : pQty(u.chain.indexOf(t) + 1)],
+            ['Stock', t => `<b>${esc(t.stock_name)}</b>${pLinks(t)}`],
+            ['Bought', t => `${pDayT(t.buy_date)}<i>${pQty(t.buy_qty)} × ${pAmt(t.buy_price)}</i>`], ['Buy<br>amount', t => pAmt(t.buy_amt), 'n'],
+            ['Sold', t => ujHeld(t) ? `Holding<i>sells at ${pAmt(t.exit_above)}${t.buy_price && !dash(t.exit_above) ? ` (+${((t.exit_above / t.buy_price - 1) * 100).toFixed(1)}%)` : ''}</i>` : `${pDayT(t.sell_date)}<i>at ${pAmt(t.sell_price)}</i>`],
+            ['Sell<br>amount', t => ujHeld(t) ? '—' : pAmt(t.sell_amt), 'n'],
+            ['Gross<br>profit', t => ujHeld(t) ? '—' : `${pPl(+t.pandl)}<i>${pPctTxt(t.buy_amt ? t.pandl / t.buy_amt * 100 : null)}</i>`, 'n'],
+            ['Brokerage<br>incl. GST', t => pAmt(t.brokerage_incl_gst), 'n'], ['Govt &amp;<br>other', t => pAmt(t.govt_and_other_charges), 'n'], ['Total<br>charges', t => pAmt(t.total_charges), 'n'],
+            ['Net<br>profit', t => ujHeld(t) ? '—' : `<b>${pPl(+t.net_profit)}</b><i>${pPctTxt(t.buy_amt ? t.net_profit / t.buy_amt * 100 : null)}</i>`, 'n'],
+          ], rows, ['Total', '', '', '', '', '', pPl(sum('pandl')), pAmt(sum('brokerage_incl_gst')), pAmt(sum('govt_and_other_charges')), pAmt(sum('total_charges')), `<b>${pPl(net)}</b><i>${pPctTxt(u.started ? net / u.started * 100 : null)} of start</i>`], '',
+            t => ujHeld(t) ? '' : pIsSw(t) || +t.net_profit < 0 ? 'row-loss' : 'row-profit')) + '</div>';
+      }).join('');
+    }
     const pHoldings = name => {
       const held = TRADES.filter(t => t.strategy === name && t.open);
       const inv = held.reduce((a, p) => a + (p.invested || 0), 0), val = held.reduce((a, p) => a + (dash(p.value) ? (p.invested || 0) : p.value), 0), unr = held.reduce((a, p) => a + (p.unrealized || 0), 0);
-      return pCardBox('Stocks held today', `${pQty(held.length)} stock${held.length === 1 ? '' : 's'} · prices as on ${esc(date(DATA.as_of))}`,
+      const n0 = v => dash(v) ? 0 : +v, bro = p => n0(p.brokerage_incl_gst), gov = p => n0(p.govt_and_other_charges), ch = p => dash(p.total_charges) ? bro(p) + gov(p) : +p.total_charges;
+      const netU = p => dash(p.unrealized) ? null : p.unrealized - ch(p), S = f => held.reduce((a, p) => a + (f(p) || 0), 0), netAll = unr - S(ch);
+      return '<div class="trd rsd">' + pCardBox('Stocks held today', `${pQty(held.length)} stock${held.length === 1 ? '' : 's'} · prices as on ${esc(date(DATA.as_of))}`,
         held.length ? `<em class="${pTone(unr)}">${pSigned(unr)}<small>${pPctTxt(inv ? unr / inv * 100 : null)}</small></em>` : '',
         pTable([
-          ['Stock', p => `<b>${esc(p.stock_name)}</b>`], ['Bought on', p => pDayT(p.buy_date)], ['Qty', p => pQty(p.held_qty), 'n'], ['Buy price', p => pAmt(p.buy_price), 'n'],
-          ['Invested', p => pAmt(p.invested), 'n'], ['Price today', p => pAmt(p.ltp_now ?? p.ltp), 'n'], ['Value today', p => pAmt(p.value), 'n'],
-          ['Unrealized P&amp;L', p => pPl(p.unrealized), 'n'], ['Change', p => pPct(p.unrealized_pct), 'n'],
-        ], held, ['Total', '', '', '', pAmt(inv), '', pAmt(val), pPl(unr), pPct(inv ? unr / inv * 100 : null)], 'No stocks held today.', p => pnlRowClass(p.unrealized)));
+          ['Stock', p => `<b>${esc(p.stock_name)}</b>${pLinks(p)}`], ['Bought on', p => pDayT(p.buy_date)], ['Qty', p => pQty(p.held_qty), 'n'], ['Buy price', p => pAmt(p.buy_price), 'n'],
+          ['Buy amt', p => pAmt(p.invested), 'n'], ['Price now', p => pAmt(p.ltp_now ?? p.ltp), 'n'], ['Value now', p => pAmt(p.value), 'n'],
+          ['Gross profit', p => dash(p.unrealized) ? '—' : `${pPl(p.unrealized)}<i>${pPctTxt(p.invested ? p.unrealized / p.invested * 100 : null)}</i>`, 'n'],
+          ['Brok.', p => pAmt(bro(p)), 'n'], ['Govt', p => pAmt(gov(p)), 'n'],
+          ['Net profit', p => netU(p) === null ? '—' : `<b>${pPl(netU(p))}</b><i>${pPctTxt(p.invested ? netU(p) / p.invested * 100 : null)}</i>`, 'n'],
+          ['Sells at', p => dash(p.exit_above) ? '—' : `${pAmt(p.exit_above)}<i>${p.buy_price ? `+${((p.exit_above / p.buy_price - 1) * 100).toFixed(1)}%` : ''}</i>`, 'n'],
+        ], held, ['Total', '', '', '', pAmt(inv), '', pAmt(val), `${pPl(unr)}<i>${pPctTxt(inv ? unr / inv * 100 : null)}</i>`, pAmt(S(bro)), pAmt(S(gov)),
+          `<b>${pPl(netAll)}</b><i>${pPctTxt(inv ? netAll / inv * 100 : null)}</i>`, ''], 'No stocks held today.', p => pnlRowClass(p.unrealized))) + '</div>';
     };
 
-    function pdfSubscription(r, no) {
+    // Top-ups and money in & out, only what falls in the period picked when sending.
+    const P_MOVE = { payout: 'Profit paid out', reinvest: 'Profit reinvested', funding: 'Investment', top_up: 'Top-up', withdrawal: 'Withdrawal', move_in: 'Moved in', move_out: 'Moved out', closing_payout: 'Closing payout', refund: 'Closing payout' };
+    const pInPer = (d, P) => { if (!d) return false; const x = String(d).slice(0, 10); return (!P.from || x >= P.from) && x <= P.to; };
+    const pPerTxt = P => P.from ? `${P.label} · ${pDay(P.from)} to ${pDay(P.to)}` : `All time · up to ${pDay(P.to)}`;
+    function pTopUps(s, P) {
+      const all = s.top_ups || []; if (!all.length) return '';
+      const list = all.filter(t => pInPer(t.effective_from, P) || t.state === 'scheduled').sort((a, b) => new Date(a.effective_from) - new Date(b.effective_from));
+      const done = list.filter(t => t.state === 'applied'), sum = done.reduce((a, t) => a + (+t.amount || 0), 0);
+      return pCardBox('Top-ups', `${pPerTxt(P)} · ${pQty(done.length)} applied${list.length > done.length ? `, ${pQty(list.length - done.length)} other` : ''}`,
+        done.length ? `<em class="up">${pMoney(sum)}<small>added</small></em>` : '', pTable([
+          ['Date', t => pDayT(t.effective_from)], ['Amount', t => pAmt(t.amount), 'n'], ['Type', t => esc(t.mode_label || t.mode || '—')],
+          ['Status', t => esc(TOPUP_STATE[t.state] || t.state || '—')], ['Units before → after', t => t.before && t.after ? `${sizeOf(t.before)} → <b>${sizeOf(t.after)}</b>` : '—'],
+        ], list, list.length > 1 ? ['Total applied', pAmt(sum), '', '', ''] : null, 'No top-ups in this period.'));
+    }
+    // Profit that left or stayed: a basket's payout per rotation (with the date it was paid), an individual payout's profit
+    // (the data has no payout dates, so it is dated by each sale and added up per month), or compounding profit kept invested.
+    function pProfitMoves(s) {
+      const comp = String(s.payout_type || '').toLowerCase() === 'compounding', out = [];
+      if (s.baskets) {
+        rotRows(s).filter(x => x.done && x.net !== null).forEach(x => {
+          const po = x.b.payout || {}, amt = +(po.paid ?? po.amount ?? x.net) || 0;
+          if (comp) out.push({ type: 'reinvest', date: x.o.sell_date, amount: x.net, label: `Rotation ${x.n} profit, kept invested`, keep: true });
+          else if (amt) out.push({ type: 'payout', date: po.paid_on || x.o.sell_date, amount: -amt, label: `Rotation ${x.n} profit${po.paid_on ? '' : po.state && po.state !== 'paid' ? ' · to be paid' : ''}` });
+        });
+        return out;
+      }
+      const sold = (s.trades || []).filter(t => t.sell_date && !ujHeld(t) && !dash(t.net_profit));
+      const sub = SUBS.find(x => x.strategy === s.strategy) || {}, paid = +sub.profit_paid_out || 0;
+      const pos = sold.filter(t => +t.net_profit > 0), posTot = pos.reduce((a, t) => a + +t.net_profit, 0);
+      const list = comp ? sold.map(t => [t.sell_date, +t.net_profit]) : paid > 0 && posTot ? pos.map(t => [t.sell_date, paid * t.net_profit / posTot]) : [];
+      const m = new Map(); list.forEach(([d, v]) => { const k = String(d).slice(0, 7); if (!m.has(k)) m.set(k, { d, v: 0, n: 0 }); const g = m.get(k); g.v += v; g.n++; if (d > g.d) g.d = d; });
+      [...m.entries()].sort().forEach(([k, g]) => { const mon = new Date(`${k}-01`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+        out.push(comp ? { type: 'reinvest', date: g.d, amount: g.v, label: `${pQty(g.n)} sale${g.n === 1 ? '' : 's'} in ${mon}`, keep: true }
+          : { type: 'payout', date: g.d, amount: -g.v, label: `${pQty(g.n)} sale${g.n === 1 ? '' : 's'} in ${mon}` }); });
+      return out;
+    }
+    function pMoneyIO(s, P) {
+      // Capital moves change the balance; compounding profit kept invested adds to it; profit paid out leaves the capital as it is.
+      const all = [...(s.capital_history || []), ...pProfitMoves(s)].filter(h => h.date).sort((a, b) => new Date(a.date) - new Date(b.date) || (a.type === 'payout') - (b.type === 'payout'));
+      if (!all.length) return '';
+      const moves = h => h.type !== 'payout';
+      const before = all.filter(h => moves(h) && P.from && String(h.date).slice(0, 10) < P.from).reduce((a, h) => a + (+h.amount || 0), 0);
+      const rows = all.filter(h => pInPer(h.date, P)).map(h => ({ ...h })); let bal = before;
+      rows.forEach(h => { if (moves(h)) bal += +h.amount || 0; h._bal = bal; });
+      const cap = rows.filter(h => h.type !== 'payout' && h.type !== 'reinvest');
+      const inn = cap.filter(h => h.amount > 0).reduce((a, h) => a + +h.amount, 0), out = -cap.filter(h => h.amount < 0).reduce((a, h) => a + +h.amount, 0);
+      const paidOut = -rows.filter(h => h.type === 'payout').reduce((a, h) => a + +h.amount, 0), kept = rows.filter(h => h.type === 'reinvest').reduce((a, h) => a + +h.amount, 0);
+      const open = P.from ? [{ _open: true, date: P.from, _bal: before }] : [];
+      const sumTxt = [inn ? `put in ${pAmt(inn)}` : '', out ? `taken out ${pAmt(out)}` : '', paidOut ? `profit paid out ${pAmt(paidOut)}` : '', kept ? `profit reinvested ${pAmt(kept)}` : ''].filter(Boolean).join(' · ');
+      const noDates = !s.baskets && rows.some(h => h.type === 'payout');
+      return pCardBox('Money in &amp; out', `${pPerTxt(P)} · money put in and taken out, ${String(s.payout_type || '').toLowerCase() === 'compounding' ? 'and profit kept invested (it adds to the balance)' : 'and profit paid to your bank (the balance, your capital, stays the same)'}${noDates ? ' · payouts dated by sale, added up per month' : ''}`,
+        rows.length ? (inn + kept ? `<em>${pMoney(inn + kept)}<small>in${out + paidOut ? ` · ${pMoney(out + paidOut)} out` : ''}</small></em>` : `<em>${pMoney(out + paidOut)}<small>out</small></em>`) : '', pTable([
+          ['Date', h => pDayT(h.date)], ['Type', h => h._open ? '<i style="display:inline;font-size:7pt">Balance at start</i>' : `<b>${esc(P_MOVE[h.type] || h.type)}</b>`],
+          ['Details', h => h._open ? '' : esc(h.label || '') || '—'], ['From / to', h => h._open ? '—' : h.type === 'payout' ? 'Your bank' : dash(h.related_strategy) ? '—' : esc(h.related_strategy)],
+          ['Amount', h => h._open ? '' : pPl(+h.amount), 'n'], ['Balance', h => pAmt(Math.abs(h._bal) < .005 ? 0 : h._bal), 'n'],
+        ], rows.length ? [...open, ...rows] : [], rows.length ? [sumTxt.charAt(0).toUpperCase() + sumTxt.slice(1), '', '', '', pPl(inn + kept - out - paidOut), pAmt(bal)] : null,
+          `No money moved in or out in this period${P.from ? ` · balance ${pMoney(before)}` : ''}.`, h => h._open ? 'row-open' : h.type === 'payout' ? 'row-pay' : h.type === 'reinvest' ? 'row-keep' : ''));
+    }
+
+    // Individual: every stock sold in the chosen period, oldest first, with its profit after charges.
+    function pTradesIn(s) {
+      const T = (s.trades || []).filter(t => t.sell_date && !ujHeld(t) && inRange(t.sell_date)).sort((a, b) => new Date(a.sell_date) - new Date(b.sell_date));
+      const net = t => dash(t.net_profit) ? null : +t.net_profit, gross = t => dash(t.pandl) ? null : +t.pandl, n0 = v => dash(v) ? 0 : +v;
+      const S = f => T.reduce((a, t) => a + (f(t) || 0), 0), tot = S(net), buy = S(t => n0(t.buy_amt)), gr = S(gross);
+      const pc = (v, b) => `<i>${pPctTxt(b ? v / b * 100 : null)}</i>`, nSw = T.filter(pIsSw).length;
+      return '<div class="brk trd rsd">' + pCardBox(rangeOn() ? 'Stocks sold in this period' : 'All stocks sold', `${pQty(T.length)} sale${T.length === 1 ? '' : 's'} · ${pQty(nSw)} switch${nSw === 1 ? '' : 'es'} · % on the buy amount · brok. = brokerage incl. GST · govt = govt &amp; other charges`,
+        `<em class="${pTone(tot)}">${pSigned(tot)}</em>`, pTable([
+          ['Stock', t => `<b>${esc(t.stock_name)}</b>${pLinks(t)}`],
+          ['Bought on', t => t.buy_date ? pDayT(t.buy_date) : '—'], ['Qty', t => pQty(t.sell_qty || t.buy_qty), 'n'],
+          ['Buy price', t => pAmt(t.buy_price), 'n'], ['Buy amt', t => pAmt(t.buy_amt), 'n'],
+          ['Sold on', t => pDayT(t.sell_date)], ['Sold price', t => pAmt(t.sell_price), 'n'], ['Sold amt', t => pAmt(t.sell_amt), 'n'],
+          ['Gross profit', t => gross(t) === null ? '—' : `${pPl(gross(t))}${pc(gross(t), +t.buy_amt)}`, 'n'],
+          ['Brok.', t => pAmt(t.brokerage_incl_gst), 'n'], ['Govt', t => pAmt(t.govt_and_other_charges), 'n'],
+          ['Net profit', t => net(t) === null ? '—' : `<b>${pPl(net(t))}</b>${pc(net(t), +t.buy_amt)}`, 'n'],
+        ], T, T.length > 1 ? [`Total (${pQty(T.length)})`, '', '', '', pAmt(buy), '', '', pAmt(S(t => n0(t.sell_amt))), `${pPl(gr)}${pc(gr, buy)}`,
+          pAmt(S(t => n0(t.brokerage_incl_gst))), pAmt(S(t => n0(t.govt_and_other_charges))), `<b>${pPl(tot)}</b>${pc(tot, buy)}`] : null,
+          rangeOn() ? 'No stock sold in this period.' : 'No stock sold yet.', t => (net(t) || 0) < 0 ? 'row-loss' : 'row-profit')) + '</div>';
+    }
+    function pdfSubscription(r, no, open = false) {
       const s = r.s, sub = r.sub, id = slug(r.name), st = statusOf(s.status_label ? s : sub), basket = !!s.baskets;
       const comp = String(s.payout_type || '').toLowerCase() === 'compounding', J = !basket && comp ? unitJourney(r.name) : null;
-      const tags = [basket ? 'Basket' : 'Individual', pTreat(s), dash(s.target_pct) ? '' : `Target ${num.format(s.target_pct * 100)}%`, st].filter(Boolean);
+      const start = pStartOf(s);
+      const tags = [basket ? 'Basket' : 'Individual', pTreat(s), dash(s.target_pct) ? '' : `Target ${num.format(s.target_pct * 100)}%`, start ? `Since ${pDay(start)}` : '', st].filter(Boolean);
       let h = `<div class="band" id="${esc(id)}">
         <div class="band-t"><b>${esc(r.name)}</b><div class="tags">${tags.filter(t => t !== st).map(t => `<span>${esc(t)}</span>`).join('<em>·</em>')}${st ? `<em>·</em><span class="st ${/active/i.test(st) && !/inactive/i.test(st) ? 'on' : /stop|clos|moved|inactive/i.test(st) ? 'off' : 'mid'}"><i></i>${esc(st)}</span>` : ''}</div></div></div>`;
-      const ret = r.putIn ? (r.realized + r.unr) / r.putIn * 100 : null;
-      h += `<div class="figs">${pFig('Capital invested', pMoney(r.capital))}${pFig('Current value <span>vs cost</span>', r.current ? pMoney(r.current) + pOf(r.current - r.deployed, r.deployed) : '—', r.current ? pAmtCls(r.current - r.deployed) : '')}
+      const un = basket ? s.units : null, unTxt = un && !dash(un.unit_size) ? pMoney(un.unit_size) : null;   // basket: the amount put into each stock of a rotation
+      // basket unit card: units held of the total, and how many rotations with the one running now
+      const RR = basket ? rotRows(s) : [], runR = RR.find(x => !x.done), unTot = un?.total || runR?.o.units || runR?.st.length || 0, unHeld = runR ? runR.held : 0;
+      // basket: every card is label · amount · one line under it, so the row lines up
+      const fsub = (k, v, c, sub) => `<div><small>${k}</small><b class="${c}">${v}</b><em class="fsub">${sub}</em></div>`, pc = (v, base, txt) => base && !dash(v) ? `<span class="${pAmtCls(v)}">${pPctTxt(v / base * 100)}</span> ${txt}` : txt;
+      if (unTxt) h += `<div class="figs figs5">${fsub('Capital invested', pMoney(r.capital), '', r.free ? `${pMoney(r.free)} free cash` : 'no free cash')}
+        ${fsub('Unit size', unTxt, '', `${pQty(unHeld)}/${pQty(unTot)} held · ${runR ? `Rotation ${runR.n} of ${pQty(RR.length)}` : `${pQty(RR.length)} rotations`}`)}
+        ${fsub('Current value', r.current ? pMoney(r.current) : '—', r.current ? pAmtCls(r.current - r.deployed) : '', r.current ? pc(r.current - r.deployed, r.deployed, 'vs cost') : 'no stock held')}
+        ${fsub(comp ? 'Profit booked, kept invested' : 'Profit booked', pSigned(r.realized), pAmtCls(r.realized), pc(r.realized, r.putIn || r.capital, 'of capital'))}
+        ${fsub('Unrealized P&amp;L', pSigned(r.unr), pAmtCls(r.unr), pc(r.unr, r.deployed, 'on stocks held'))}</div>`;
+      else h += `<div class="figs">${pFig('Capital invested', pMoney(r.capital))}${pFig('Current value <span>vs cost</span>', r.current ? pMoney(r.current) + pOf(r.current - r.deployed, r.deployed) : '—', r.current ? pAmtCls(r.current - r.deployed) : '')}
         ${pFig(`${comp ? 'Profit booked, kept invested' : 'Profit booked'} <span>of capital</span>`, pSigned(r.realized) + pOf(r.realized, r.putIn || r.capital), pAmtCls(r.realized))}
-        ${pFig('Total P&amp;L <span>of capital</span>', `${pSigned(r.realized + r.unr)}${ret === null ? '' : ` <i>(${pPctTxt(ret)})</i>`}`, pAmtCls(r.realized + r.unr))}</div>`;
+        ${pFig('Unrealized P&amp;L <span>on stocks held</span>', pSigned(r.unr) + pOf(r.unr, r.deployed), pAmtCls(r.unr))}</div>`;
+      if (J && !rangeOn()) {
+        const now0 = J.units.reduce((a, u) => a + u.now, 0), base = r.putIn || r.capital, cg = pCagr(now0 - base, base, start), xr = pXirr(s, r.current);
+        h += `<div class="figs figs2">${pFig('Amount invested now <span>booked basis</span>', pMoney(now0))}${pFig('Grown <span>since start</span>', base ? ujX(now0 / base) : '—')}
+          ${pFig('CAGR <span>booked basis</span>', pCagrTxt(cg))}${pFig('XIRR <span>on today\'s value</span>', xr === null ? '—' : `${xr.toFixed(1)}%`, pAmtCls(xr))}</div>`;
+      }
       if (basket) {
-        const all = rotRows(s), rr = pRotPick(all), sold = all.filter(x => x.done && x.net !== null), booked = sold.reduce((a, x) => a + x.net, 0);
-        h += pCardBox('Profit booked overall', `${pQty(sold.length)} of ${pQty(all.length)} rotations sold · net of charges · each point is one rotation, with its profit and return`,
+        const all = rotRows(s), sold = all.filter(x => x.done && x.net !== null && inRange(x.o.sell_date)), booked = sold.reduce((a, x) => a + x.net, 0);
+        const inPer = all.filter(x => overlaps(x.o.buy_date, x.done ? x.o.sell_date : null));
+        const rr = !open ? inPer.slice().sort((a, b) => b.n - a.n) : pRotPick(all);   // full statement: the stocks of every rotation in the period (all of them for all time), newest first
+        h += pCardBox('Profit booked overall', `${pQty(sold.length)} of ${pQty(all.length)} rotations sold${rangeOn() ? ' in this period' : ''} · net of charges · each point is one rotation, with its profit and return`,
           `<em class="${pTone(booked)}">${pSigned(booked)}</em>`, pBasketGraph(all));
-        if (!rr.length) h += pCardBox('Running rotation', 'No rotation is running now; all rotations are sold', '', '');
-        rr.slice().sort(rotOrder).forEach(x => {
+        {   // the rotations table, in the full statement and the open positions report
+        const paidLbl = ({ payout: 'Paid to bank', payout_mutual_fund: 'Paid as MF', payout_other_stock: 'Paid as stock' })[s.payout_type] || 'Paid out';
+        const paidAmt = x => { const po = x.b.payout || {}; return x.done && po.state && po.state !== 'running' ? +(po.paid ?? po.amount) || 0 : null; };
+        const swOf = x => x.st.filter(y => y.replaces).length, gOf = x => x.done && !dash(x.o.pandl) ? +x.o.pandl : null, sumBy = f => inPer.reduce((a, x) => a + (f(x) || 0), 0);
+        h += pCardBox(rangeOn() ? 'Rotations in this period' : 'All rotations', `${pQty(inPer.length)} rotation${inPer.length === 1 ? '' : 's'} · ${pQty(inPer.filter(x => x.done).length)} sold${inPer.some(x => !x.done) ? ' · 1 running' : ''} · % on the bought amount · ${paidLbl.toLowerCase()} = amount credited and the date`, '', pTable([
+          ['Rotation', x => `<b>Rotation ${x.n}</b>${!x.done ? '<i>running</i>' : swOf(x) ? `<i>${swOf(x)} switch${swOf(x) > 1 ? 'es' : ''}</i>` : ''}`],
+          ['Bought on', x => pDayT(x.o.buy_date)], ['Sold on', x => x.done ? pDayT(x.o.sell_date) : '—'], ['Days', x => x.days === null ? '—' : pQty(Math.round(x.days)), 'n'],
+          ['Bought for', x => pAmt(x.o.invested), 'n'], ['Sold for', x => x.done ? pAmt(x.o.sell_amt) : '—', 'n'],
+          ['Gross profit', x => gOf(x) === null ? '—' : `${pPl(gOf(x))}<i>${pPctTxt(x.o.invested ? gOf(x) / x.o.invested * 100 : null)}</i>`, 'n'],
+          ['Charges', x => pAmt(x.charges), 'n'], ['Net profit', x => x.net === null ? '—' : `${pPl(x.net)}<i>${pPctTxt(x.ret)}</i>`, 'n'],
+          [paidLbl, x => paidAmt(x) === null ? '—' : `${pAmt(paidAmt(x))}<i>${x.b.payout?.paid_on ? pDayT(x.b.payout.paid_on) : x.b.payout?.state === 'paid' ? 'paid' : 'to pay'}</i>`, 'n'],
+        ], inPer.slice().sort((a, b) => a.n - b.n), inPer.length > 1 ? [`Total (${pQty(inPer.length)})`, '', '', '', '', '', pPl(sumBy(gOf)), pAmt(sumBy(x => +x.charges)), pPl(sumBy(x => x.done ? x.net : 0)), inPer.some(x => paidAmt(x) !== null) ? pAmt(sumBy(paidAmt)) : ''] : null, rangeOn() ? 'No rotation in this period.' : 'No rotations yet.',
+          x => x.done ? ((x.net || 0) < 0 ? 'row-loss' : 'row-profit') : ''));
+        }
+        if (!rr.length) h += pCardBox(!open ? 'Rotations' : 'Running rotation', !open ? `No rotation${rangeOn() ? ' in this period' : ' yet'}` : 'No rotation is running now; all rotations are sold', '', '');
+        (!open ? rr : rr.slice().sort(rotOrder)).forEach(x => {
           const rows = x.st.map(y => {
             const soldY = isSold(y), ltp = pLtp(y.stock_name) ?? y.ltp, held = y.held_qty ?? y.buy_qty;
             const cur = soldY ? y.sell_amt : dash(ltp) ? null : held * ltp;
             return { y, sold: soldY, ltp, cur, pl: soldY ? y.pandl : cur === null ? null : cur - held * y.buy_price };
           });
-          const pl = rows.reduce((a, z) => a + (z.pl || 0), 0);
+          const pl = rows.reduce((a, z) => a + (z.pl || 0), 0), valNow = rows.reduce((a, z) => a + (z.cur || 0), 0), tv = +x.o.target_value || 0;
+          const buyCh = rows.reduce((a, z) => a + (+z.y.buy_charges || 0), 0), sellCh = rows.reduce((a, z) => a + (z.sold ? +z.y.sell_charges || 0 : 0), 0);
+          const chOf = z => (+z.y.buy_charges || 0) + (z.sold ? +z.y.sell_charges || 0 : 0), netOf = z => z.pl === null ? null : z.pl - chOf(z), netAll = pl - buyCh - sellCh;
+          // sold rotation: brokerage and govt charges apart when the data splits them, else one charges column
+          const brkOf = z => (+z.y.buy_brokerage || 0) + (+z.y.sell_brokerage || 0), govOf = z => (+z.y.buy_govt_charges || 0) + (+z.y.sell_govt_charges || 0);
+          const split = rows.some(z => !dash(z.y.buy_brokerage) || !dash(z.y.sell_brokerage)), tot = f => rows.reduce((a, z) => a + (f(z) || 0), 0);
+          const po = x.b.payout || {}, poTo = ({ payout: 'to bank', payout_mutual_fund: 'as mutual fund', payout_other_stock: 'as stock' })[s.payout_type];
+          const poTxt = !x.done || !poTo ? '' : po.state === 'paid' ? ` · paid ${poTo}${po.paid_on ? ` on ${pDay(po.paid_on)}` : ''}` : po.state === 'part_paid' ? ` · part paid ${poTo}` : (+po.amount || 0) > 0 ? ` · to be paid ${poTo}` : '';
           h += `<div class="rot" id="${esc(id)}-r${x.i}">` + pCardBox(`Rotation ${x.n} <i class="pill ${x.done ? '' : 'live'}">${x.done ? 'Sold' : 'Running'}</i>`,
             `${esc(x.b.basket_id || '')} · ${pDay(x.o.buy_date)} → ${x.done ? pDay(x.o.sell_date) : 'today'}${x.days === null ? '' : ` · ${pQty(Math.round(x.days))} days`}`,
-            `<em class="${pTone(x.done ? x.net : pl)}">${x.done ? pSigned(x.net) : pSigned(pl)}<small>${x.done ? 'net profit' : 'unrealized'}</small></em>`,
-            pTable([
-              ['Stock', z => `<b>${esc(z.y.stock_name)}</b>`], ['Qty', z => pQtyCell(z.y), 'n'], ['Buy price', z => pAmt(z.y.buy_price), 'n'], ['Buy value', z => pAmt(z.y.buy_amt), 'n'],
-              [x.done ? 'Sell price' : 'Price today', z => z.sold ? pAmt(z.y.sell_price) : pAmt(z.ltp), 'n'], [x.done ? 'Sell value' : 'Value today', z => pAmt(z.cur), 'n'],
-              ['P&amp;L', z => z.pl === null ? '—' : pPl(z.pl), 'n'], ['Status', z => pStatus(z.y)],
-            ], rows, ['Total', '', '', pAmt(rows.reduce((a, z) => a + (+z.y.buy_amt || 0), 0)), '', pAmt(rows.reduce((a, z) => a + (z.cur || 0), 0)), pPl(pl), ''], undefined, z => tradeRowClass(z.y))) + '</div>';
+            `<em class="${pTone(x.done ? x.net : pl)}">${x.done ? pSigned(x.net) : pSigned(pl)}<small>${x.done ? 'net profit' + poTxt : 'unrealized'}</small></em>`,
+            (x.done ? '' : `<div class="rot-facts">${pFig('Bought for', pMoney(x.o.invested))}${pFig('Buy charges', pMoney(buyCh))}${r.free ? pFig('Free cash', pMoney(r.free)) : ''}
+              ${tv ? pFig(`Will be sold at <span>+${num.format((s.target_pct || 0) * 100)}%</span>`, pMoney(tv)) : ''}${tv && valNow ? pFig('Rise needed <span>from today</span>', pPctTxt((tv / valNow - 1) * 100)) : ''}</div>`) + '<div class="rsd">' + pTable([
+              ['Stock', z => `<b>${esc(z.y.stock_name)}</b>${pLinks(z.y, x.st)}`], ['Bought on', z => pDayT(z.y.buy_date)], ['Qty', z => pQtyCell(z.y), 'n'], ['Buy price', z => pAmt(z.y.buy_price), 'n'],
+              ['Buy amt', z => pAmt(z.y.buy_amt), 'n'],
+              ...(x.done ? [['Sold on', z => pDayT(z.y.sell_date)], ['Sold amt', z => pAmt(z.cur), 'n']]   // running: what is held is valued today, what is already sold shows its sell amount
+                : [['Today\'s price', z => z.sold ? pAmt(z.y.sell_price) : pAmt(z.ltp), 'n'], ['Sell amt', z => pAmt(z.cur), 'n']]),   // held: today's price × qty · sold: its sell price and amount
+              ['Gross profit', z => z.pl === null ? '—' : `${pPl(z.pl)}<i>${pPctTxt(z.y.buy_amt ? z.pl / z.y.buy_amt * 100 : null)}</i>`, 'n'],
+              ...(split ? [['Brok.', z => pAmt(brkOf(z)), 'n'], ['Govt', z => pAmt(govOf(z)), 'n']] : [['Brok. + Govt', z => pAmt(chOf(z)), 'n']]),
+              ['Net profit', z => netOf(z) === null ? '—' : `<b>${pPl(netOf(z))}</b><i>${pPctTxt(z.y.buy_amt ? netOf(z) / z.y.buy_amt * 100 : null)}</i>`, 'n'], ['Status', z => pStatus(z.y)],
+            ], rows, ['Total', '', '', '', pAmt(tot(z => +z.y.buy_amt)), ...(x.done ? ['', pAmt(valNow)] : ['', pAmt(valNow)]),
+              `${pPl(pl)}<i>${pPctTxt(x.o.invested ? pl / x.o.invested * 100 : null)}</i>`,
+              ...(split ? [pAmt(tot(brkOf)), pAmt(tot(govOf))] : [pAmt(buyCh + sellCh)]), `<b>${pPl(netAll)}</b><i>${pPctTxt(x.o.invested ? netAll / x.o.invested * 100 : null)}</i>`, ''], undefined, z => tradeRowClass(z.y)) + '</div>') + '</div>';
         });
       } else if (J) {
-        const U = J.units, st0 = U.reduce((a, u) => a + u.started, 0), now0 = U.reduce((a, u) => a + u.now, 0);
-        h += pCardBox('How each unit grew', `${U.length} units · each unit is money that moves from one stock to the next, profit kept in · amounts booked, held stocks at buy value`,
-          `<em class="up">${ujX(st0 ? now0 / st0 : 0)}<small>${pMoney(st0)} → ${pMoney(now0)}</small></em>`, pUnitGraph(J) + pTable([
-            ['Unit', u => `<b>Unit ${u.n}</b>`], ['Started on', u => pDayT(u.chain[0].buy_date)], ['Started with', u => pAmt(u.started), 'n'], ['Amount now', u => pAmt(u.now), 'n'],
-            ['Grown', u => `<b>${ujX(u.grown)}</b>`, 'n'], ['Profit booked', u => pPl(u.net), 'n'], ['Trades', u => pQty(u.closed.length), 'n'],
-            ['Holding now', u => u.holding ? esc(u.last.stock_name) : 'Cash'], ['CAGR', u => pPct(u.cagr), 'n'],
-          ], U, ['Total', '', pAmt(st0), pAmt(now0), `<b>${ujX(st0 ? now0 / st0 : 0)}</b>`, pPl(U.reduce((a, u) => a + u.net, 0)), pQty(U.reduce((a, u) => a + u.closed.length, 0)), '', '']));
+        const U = J.units, st0 = r.putIn || r.capital || U.reduce((a, u) => a + u.started, 0), now0 = U.reduce((a, u) => a + u.now, 0);
+        const us = s.units?.unit_size || (U.length ? st0 / U.length : 0), first = U.length ? U.map(u => u.chain[0].buy_date).sort()[0] : null;
+        h += pCardBox('How each unit grew', `${pMoney(r.putIn || r.capital)} split into ${U.length} units of ${pMoney(us)}${first ? ` on ${pDay(first)}` : ''} · each unit holds one stock; at +${num.format((s.target_pct || 0) * 100)}% it is sold and the full amount, after charges, buys the next stock`,
+          `<em class="up">${ujX(st0 ? now0 / st0 : 0)}<small>${pMoney(st0)} → ${pMoney(now0)}</small></em>`, pUnitGraph(J) + (pTable([
+            ['Unit', u => `<b>Unit ${u.n}</b>`], ['Started with', u => pAmt(u.started), 'n'], ['Trades', u => `${pQty(u.closed.length)}${u.switches ? `<i>incl. ${u.switches} switch${u.switches > 1 ? 'es' : ''}</i>` : ''}`, 'n'],
+            ['Net profit booked', u => `${pPl(u.net)}<i>${pPctTxt(u.started ? u.net / u.started * 100 : null)}</i>`, 'n'], ['Amount now', u => pAmt(u.now), 'n'],
+            ['Grown', u => `<b>${ujX(u.grown)}</b>`, 'n'], ['CAGR', u => pPct(u.cagr), 'n'],
+            ['Holding now', u => u.holding ? `${esc(u.last.stock_name)}<i>since ${pDayT(u.last.buy_date)}</i>` : 'Free cash'],
+            ['Sells at', u => u.holding && !dash(u.last.exit_above) ? `${pAmt(u.last.exit_above)}<i>${u.last.buy_price ? `+${((u.last.exit_above / u.last.buy_price - 1) * 100).toFixed(1)}%` : ''}</i>` : '—', 'n'],
+          ], U, ['Total', pAmt(st0), pQty(U.reduce((a, u) => a + u.closed.length, 0)), `${pPl(U.reduce((a, u) => a + u.net, 0))}<i>${pPctTxt(st0 ? U.reduce((a, u) => a + u.net, 0) / st0 * 100 : null)}</i>`, pAmt(now0), `<b>${ujX(st0 ? now0 / st0 : 0)}</b>`, '', '', ''])));
         h += pHoldings(r.name);
+        if (!open && rangeOn()) h += pTradesIn(s);
+        if (!open) h += `<div class="jr-h">Unit-wise journey</div>` + pJourney(J);
       } else {
-        const soldT = (s.trades || []).filter(t => t.sell_date && !ujHeld(t) && !dash(t.net_profit)), booked = soldT.reduce((a, t) => a + +t.net_profit, 0);
-        h += pCardBox('Profit booked over time', `${pQty(soldT.length)} sales · net of charges${r.paid ? ` · ${pMoney(r.paid)} paid out to you` : ''}`,
-          `<em class="${pTone(booked)}">${pSigned(booked)}</em>`, pProfitGraph(s));
+        const soldT = (s.trades || []).filter(t => t.sell_date && !ujHeld(t) && !dash(t.net_profit) && inRange(t.sell_date)), booked = soldT.reduce((a, t) => a + +t.net_profit, 0);
+        h += pCardBox('Profit booked over time', `${pQty(soldT.length)} sales${rangeOn() ? ' in this period' : ''} · net of charges${r.paid ? ` · ${pMoney(r.paid)} paid out to you${rangeOn() ? ' (all time)' : ''}` : ''}`,
+          `<em class="${pTone(booked)}">${pSigned(booked)}</em>`, pProfitGraph(s, r.putIn || r.capital));
         h += pHoldings(r.name);
+        if (!open) h += pTradesIn(s);   // payout: stocks held first, then every stock sold in the period (all of them for all time)
       }
+      if (SR.P && SR.cap) h += pTopUps(s, SR.P) + pMoneyIO(s, SR.P);
       return `<section class="sheet sub-sec">${h}</section>`;
     }
 
     // Page 1: the whole picture — key figures, profit booked over time across everything picked, and each subscription.
-    function pdfCover(rows, c, stmtNo, logo) {
+    function pdfCover(rows, c, stmtNo, logo, open = false) {
       const sum = k => rows.reduce((a, r) => a + (r[k] || 0), 0);
       const capital = sum('capital'), current = sum('current'), deployed = sum('deployed'), free = sum('free'), realized = sum('realized'), unr = sum('unr'), paid = sum('paid'), gross = sum('gross'), putIn = sum('putIn') || capital;
-      const ev = []; let t0 = Infinity;
+      const ev = [], starts = {}; let t0 = Infinity;
+      const first = (k, d) => { const t = +new Date(d); if (isFinite(t)) starts[k] = Math.min(starts[k] ?? Infinity, t); };
       rows.forEach(r => {
-        if (r.s.baskets) rotRows(r.s).forEach(x => { const b = +new Date(x.o.buy_date); if (isFinite(b)) t0 = Math.min(t0, b); if (x.done && x.net !== null && x.o.sell_date) ev.push([+new Date(x.o.sell_date), x.net]); });
-        else (r.s.trades || []).forEach(t => { if (t.buy_date) t0 = Math.min(t0, +new Date(t.buy_date)); if (t.sell_date && !ujHeld(t) && !dash(t.net_profit)) ev.push([+new Date(t.sell_date), +t.net_profit]); });
+        if (r.s.baskets) (r.s.baskets || []).forEach(b => first('b', b.overview?.buy_date)); else (r.s.trades || []).forEach(t => first('i', t.buy_date));
+        if (r.s.baskets) rotRows(r.s).forEach(x => { const b = +new Date(x.o.buy_date); if (isFinite(b)) t0 = Math.min(t0, b); if (x.done && x.net !== null && x.o.sell_date && inRange(x.o.sell_date)) ev.push([+new Date(x.o.sell_date), x.net, null, 'b']); });
+        else (r.s.trades || []).forEach(t => { if (t.buy_date) t0 = Math.min(t0, +new Date(t.buy_date)); if (t.sell_date && !ujHeld(t) && !dash(t.net_profit) && inRange(t.sell_date)) ev.push([+new Date(t.sell_date), +t.net_profit, null, 'i']); });
       });
+      t0 = pT0(t0);
       ev.sort((a, b) => a[0] - b[0]);
       const booked = ev.reduce((a, e) => a + e[1], 0), maxB = Math.max(1, ...rows.map(r => Math.abs(r.realized)));
       const nI = rows.filter(r => !r.s.baskets).length, nB = rows.length - nI;
       let h = `<header class="lh2"><div class="lh-brand">${logo}<div><b>RBH</b><small>Trading Platform</small></div></div>
           <div class="lh-co"><b>${esc(COMPANY.name)}</b><br>${esc(COMPANY.address)}<br>${esc(COMPANY.contact)}<br>${esc(COMPANY.reg)}</div></header>
-        <div class="hero"><div class="hero-l"><small>Portfolio report</small><h1>${esc(c.name || 'Client')}</h1>
+        <div class="hero"><div class="hero-l"><small>${open ? 'Open positions' : 'Portfolio report'}</small><h1>${esc(c.name || 'Client')}</h1>
             <p>${[c.client_code ? `Client code ${esc(c.client_code)}` : '', c.email ? esc(c.email) : ''].filter(Boolean).join(' · ')}</p></div>
-          <div class="hero-r"><div><small>As on</small><b>${pDay(DATA.as_of)}</b></div>            <div><small>Subscriptions</small><b>${[nI ? `${nI} individual` : '', nB ? `${nB} basket${nB === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ')}</b></div></div></div>`;
-      const tot = realized + unr, totPct = putIn ? tot / putIn * 100 : null;
-      const inMkt = deployed + free, dep = inMkt ? deployed / inMkt * 100 : 0;
-      h += `<div class="ov">
-          <div class="ov-top"><div class="ov-hero"><small>Total P&amp;L</small><b class="${pAmtCls(tot)}">${pSigned(tot)}</b>${totPct === null ? '' : `<i class="${pAmtCls(tot)}">${pPctTxt(totPct)} on capital</i>`}</div>
-            <div class="ov-side"><div><small>Capital invested</small><b>${pMoney(capital)}</b></div><div><small>Current value <span class="${pAmtCls(current - deployed)}">${pOf(current - deployed, deployed)}</span></small><b>${pMoney(current)}</b></div></div></div>
-          <div class="ov-bar"><div class="ov-bar-h"><small>Where the money is</small></div>
-            <div class="ov-track"><span style="width:${dep.toFixed(2)}%"></span></div>
-            <div class="ov-bar-k"><span><i class="d"></i>Deployed in stocks <b>${pMoney(deployed)}</b>${pOf(deployed, inMkt, false)}</span><span><i class="f"></i>Free cash <b>${pMoney(free)}</b>${pOf(free, inMkt, false)}</span></div></div>
-          <div class="figs">${pFig('Profit booked <span>of capital</span>', pSigned(realized) + pOf(realized, putIn), pAmtCls(realized))}${pFig('Unrealized P&amp;L <span>on stocks held</span>', pSigned(unr) + pOf(unr, deployed), pAmtCls(unr))}
-            ${pFig('Charges <span>of gross profit</span>', pMoney(gross - realized) + pOf(gross - realized, gross, false))}${pFig('Paid out <span>of profit booked</span>', pMoney(paid) + pOf(paid, realized, false))}</div></div>`;
-      h += pCardBox('Profit booked over time', ev.length ? `Profit booked each ${pPeriodBars.by(t0)} across ${rows.length === 1 ? 'this subscription' : `all ${rows.length} subscriptions`} · net of charges` : '',
-        `<em class="${pTone(booked)}">${pSigned(booked)}<small>in total</small></em>`, ev.length ? pPeriodBars(t0, ev, 186) : '<p class="small">No profit booked yet.</p>');
+          <div class="hero-r">${SR.P ? `<div><small>${open ? 'Capital movement' : 'Period'}</small><b>${esc(SR.P.label)}</b></div>` : ''}<div><small>As on</small><b>${pDay(DATA.as_of)}</b></div>            <div><small>Subscriptions</small><b>${[nI ? `${nI} individual` : '', nB ? `${nB} basket${nB === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ')}</b></div></div></div>`;
+      const inMkt = deployed + free;
+      // Overview figures in one white panel: the profit booked hero with capital and deployed cash, then four figures under a hairline.
+      const pc = (part, base, signed = true) => !base || dash(part) || !isFinite(part / base) ? '' : signed ? pPctTxt(part / base * 100) : `${(part / base * 100).toFixed(2)}%`;
+      const cell = (k, v, c, sub, sc = '') => `<div><small>${k}</small><b class="${c}">${v}</b><em class="${sc}">${sub}</em></div>`;
+      const ovBlock = () => `<div class="ovx ${realized < 0 ? 'r' : ''}">
+          <div class="ovx-top"><div class="ovx-hero"><small>Profit booked</small><div><b class="${pAmtCls(realized)}">${pSigned(realized)}</b>${putIn ? `<i class="${pAmtCls(realized)}">${pPctTxt(realized / putIn * 100)} of capital</i>` : ''}</div></div>
+            <div class="ovx-side"><div><small>Capital invested</small><b>${pMoney(capital)}</b></div><div><small>Deployed cash</small><b>${pMoney(deployed)}</b><em>${pc(deployed, capital, false)} of capital</em></div></div></div>
+          <div class="ovx-figs">${cell('Free cash', pMoney(free), '', `${pc(free, inMkt, false) || '0.00%'} not in stocks`)}${cell('Current value', pMoney(current), pAmtCls(current - deployed), `${pc(current - deployed, deployed)} vs deployed`, pAmtCls(current - deployed))}${cell('Unrealized P&amp;L', pSigned(unr), pAmtCls(unr), `${pc(unr, deployed)} on stocks held`, pAmtCls(unr))}${rangeOn() ? cell('Paid out', pMoney(paid), '', 'all time') : cell('Paid out', pMoney(paid), '', `${pc(paid, realized, false)} of profit booked`)}</div></div>`;
+      h += ovBlock();
+      h += pCardBox('Profit booked over time', ev.length ? `${pBuckets(t0, ev).both ? `Running total · under each ${pPeriodBars.by(t0)}, what it booked ·` : `Profit booked each ${pPeriodBars.by(t0)}`} across ${rows.length === 1 ? 'this subscription' : `all ${rows.length} subscriptions`}${!open && SR.P?.from ? ` · ${pDay(SR.P.from)} to ${pDay(SR.P.to)}` : ''} · net of charges` : '',
+        `<em class="${pTone(booked)}">${pSigned(booked)}<small>in total</small></em>`, (ev.length ? (pBuckets(t0, ev).both ? pKindGraph(t0, ev, starts, { all: putIn, i: rows.filter(r => !r.s.baskets).reduce((a, r) => a + (r.putIn || r.capital || 0), 0), b: rows.filter(r => r.s.baskets).reduce((a, r) => a + (r.putIn || r.capital || 0), 0) }) : pPeriodBars(t0, ev, 170, putIn)) : `<p class="small">No profit booked${rangeOn() ? ' in this period' : ' yet'}.</p>`));
+      // The graph's numbers in their own card: profit booked in each period and the running total.
+      if (ev.length && !pBuckets(t0, ev).both) h += `<div class="pt-card">` + pCardBox(`Profit booked by ${pPeriodBars.by(t0)}`, '', '', pPeriodTable(t0, ev)) + '</div>';
       h += `<div id="contents">` + pCardBox('Your subscriptions', 'Each one has its own page next — click a name to go there', '', pTable([
-        ['Subscription', r => `<a href="#${esc(slug(r.name))}"><b>${esc(r.name)}</b></a><i>${r.s.baskets ? 'Basket' : 'Individual'} · ${esc(pTreat(r.s))}</i>`],
-        ['Capital', r => pAmt(r.capital), 'n'], ['Current value', r => r.current ? pAmt(r.current) : '—', 'n'],
+        ['Subscription', r => { const n = pSales(r.s).filter(e => inRange(e[0])).length;
+          return `<a href="#${esc(slug(r.name))}"><b>${esc(r.name)}</b></a><i>${r.s.baskets ? 'Basket' : 'Individual'} · ${esc(pTreat(r.s))} · ${pQty(n)} ${r.s.baskets ? `rotation${n === 1 ? '' : 's'}` : `trade${n === 1 ? '' : 's'}`} booked</i>`; }],
+        ['Subscribed on', r => pDayT(pStartOf(r.s))], ['Capital', r => pAmt(r.capital), 'n'], ['Deployed', r => r.deployed ? pAmt(r.deployed) : '—', 'n'], ['Free cash', r => pAmt(r.free || 0), 'n'], ['Current value', r => r.current ? pAmt(r.current) : '—', 'n'],
         ['Profit booked', r => `${pPl(r.realized)}<i>${pPctTxt((r.putIn || r.capital) ? r.realized / (r.putIn || r.capital) * 100 : null) || ''} of capital</i><span class="mb"><span class="${r.realized < 0 ? 'neg' : ''}" style="width:${(Math.abs(r.realized) / maxB * 100).toFixed(1)}%"></span></span>`, 'n'],
-        ['Unrealized', r => `${pPl(r.unr)}<i>${r.deployed ? `${pPctTxt(r.unr / r.deployed * 100)} on stocks` : ''}</i>`, 'n'], ['Total return', r => pPct(r.putIn ? (r.realized + r.unr) / r.putIn * 100 : null), 'n'],
-      ], rows, [`Total (${rows.length})`, pAmt(capital), pAmt(current), pPl(realized), pPl(unr), pPct(putIn ? (realized + unr) / putIn * 100 : null)])) + '</div>';
+        ['Unrealized', r => `${pPl(r.unr)}<i>${r.deployed ? `${pPctTxt(r.unr / r.deployed * 100)} on stocks` : ''}</i>`, 'n'],
+        ...(rangeOn() ? [] : [['CAGR', r => { const comp = String(r.s.payout_type || '').toLowerCase() === 'compounding', J = comp && !r.s.baskets ? unitJourney(r.name) : null, base = r.putIn || r.capital;
+          return pCagrTxt(pCagr(J ? J.units.reduce((a, u) => a + u.now, 0) - base : r.realized, base, pStartOf(r.s))); }, 'n']]),
+      ], rows, [`Total (${rows.length})`, '', pAmt(capital), pAmt(deployed), pAmt(free), pAmt(current), pPl(realized), pPl(unr), ...(rangeOn() ? [] : [''])])) + '</div>';
       return `<section class="sheet cover">${h}</section>`;
     }
 
     // Open positions report: a summary per subscription, then every stock held today at the live price.
     const openHeld = names => TRADES.filter(t => t.open && (!names.size || names.has(t.strategy)))
       .sort((a, b) => a.strategy.localeCompare(b.strategy) || new Date(a.buy_date) - new Date(b.buy_date));
-    function pdfOpenBody(names, head) {
-      const held = openHeld(names), subs = [...new Set(held.map(p => p.strategy))];
-      // A stock with no price right now is counted at its buy value (no gain or loss), so the totals stay like for like.
-      const noPrice = held.filter(p => dash(p.value));
-      const sum = (list, k) => list.reduce((a, p) => a + (k === 'value' && dash(p.value) ? (p.invested || 0) : (p[k] || 0)), 0);
-      const inv = sum(held, 'invested'), val = sum(held, 'value'), unr = sum(held, 'unrealized');
-      let h = head + `<h2>1. Summary</h2>` + pKv([
-        ['Stocks held', pQty(held.length)], ['Subscriptions', pQty(subs.length)], ['Prices as on', esc(date(DATA.as_of))],
-        ['Invested (at buy price)', pRs(inv)], ['Current value', pRs(val)], ['Unrealized P&amp;L', `${pPl(unr)} ${pPct(inv ? unr / inv * 100 : null)}`]]);
-      h += `<h2>2. By subscription</h2>` + pTable([
-        ['Subscription', x => `<b>${esc(x)}</b>`], ['Stocks', x => pQty(held.filter(p => p.strategy === x).length), 'n'],
-        ['Invested', x => pAmt(sum(held.filter(p => p.strategy === x), 'invested')), 'n'], ['Current value', x => pAmt(sum(held.filter(p => p.strategy === x), 'value')), 'n'],
-        ['Unrealized P&amp;L', x => pPl(sum(held.filter(p => p.strategy === x), 'unrealized')), 'n'],
-        ['Change', x => { const l = held.filter(p => p.strategy === x), i = sum(l, 'invested'); return pPct(i ? sum(l, 'unrealized') / i * 100 : null); }, 'n'],
-      ], subs, [`Total (${subs.length})`, pQty(held.length), pAmt(inv), pAmt(val), pPl(unr), pPct(inv ? unr / inv * 100 : null)], 'No stocks held.');
-      h += `<h2>3. Open positions</h2>` + pTable([
-        ['Subscription', p => esc(p.strategy)], ['Stock', p => `<b>${esc(p.stock_name)}</b>`], ['Buy date', p => pDayT(p.buy_date)],
-        ['Qty held', p => pQty(p.held_qty), 'n'], ['Buy price', p => pAmt(p.buy_price), 'n'], ['Invested', p => pAmt(p.invested), 'n'],
-        ['LTP', p => pAmt(p.ltp_now ?? p.ltp), 'n'], ['Current value', p => pAmt(p.value), 'n'],
-        ['Unrealized P&amp;L', p => pPl(p.unrealized), 'n'], ['Change', p => pPct(p.unrealized_pct), 'n'],
-      ], held, ['Total', '', '', '', '', pAmt(inv), '', pAmt(val), pPl(unr), pPct(inv ? unr / inv * 100 : null)], 'No stocks held.', p => pnlRowClass(p.unrealized));
-      if (held.length) h += P_PNL_LG;
-      h += `<section class="notes"><h2>Notes</h2><ol>
-        ${noPrice.length ? `<li>No price was available for ${noPrice.map(p => esc(p.stock_name)).join(', ')}; ${noPrice.length === 1 ? 'it is' : 'they are'} counted at buy value in the totals.</li>` : ''}
-        <li>Shows only stocks held today. Stocks already sold, profit booked and money in &amp; out are in the full statement.</li>
-        <li>Unrealized P&amp;L is today's value minus the buy value, at prices as on ${esc(date(DATA.as_of))}. It changes with the market and is not booked until sold.</li>
-        <li>This is a computer-generated statement and does not require a signature.</li></ol></section>`;
-      return h;
-    }
     function xlOpenBook(names) {
       const keepH = HOLDINGS; HOLDINGS = TRADES.filter(x => x.open); HOLDINGS.forEach(applyPrice);
       try {
@@ -5383,33 +5664,31 @@
       const keepH = HOLDINGS;
       HOLDINGS = TRADES.filter(x => x.open); HOLDINGS.forEach(applyPrice);   // holdings are always today's, whatever page is open
       let body;
-      const head = `<header class="lh"><div class="lh-brand">${logo}<div><b>RBH</b><small>Trading Platform</small></div></div>
-              <div class="lh-co"><b>${esc(COMPANY.name)}</b><br>${esc(COMPANY.address)}<br>${esc(COMPANY.contact)}<br>${esc(COMPANY.reg)}</div></header>
-            <div class="lh-rule"></div>
-            <h1>${kind === 'open' ? 'Open Positions' : 'Portfolio Statement'}</h1>
-            <p class="period">${kind === 'open' ? `Stocks held as on ${pDay(DATA.as_of)}` : `As on ${pDay(DATA.as_of)}`}</p>
-            <table class="info"><tr><th>Client name</th><td>${esc(c.name || '—')}</td><th>Statement no.</th><td>${esc(stmtNo)}</td></tr>
-              <tr><th>Client code</th><td>${esc(c.client_code || '—')}</td><th>Statement date</th><td>${pDay(now)}</td></tr>
-              <tr><th>Registered email</th><td>${esc(c.email || '—')}</td><th>Prices as on</th><td>${esc(date(DATA.as_of))}</td></tr></table>`;
       try {
-        body = kind === 'open' ? `<section class="sheet">${pdfOpenBody(names, head)}</section>` : withRange(R, () => {
+        const open = kind === 'open';
+        body = withRange(R, () => {
           const all = subRows(), rows = names.size ? all.filter(r => names.has(r.name)) : all;
           // Overview first, then individual subscriptions, then baskets — each on its own page.
           const ord = [...rows.filter(r => !r.s.baskets), ...rows.filter(r => r.s.baskets)];
-          const pages = pdfCover(ord, c, stmtNo, logo) + ord.map((r, i) => pdfSubscription(r, i + 1)).join('');
+          const pages = pdfCover(ord, c, stmtNo, logo, open) + ord.map((r, i) => pdfSubscription(r, i + 1, open)).join('');
           // Notes close the last page, not a page of their own.
           const notes = `<section class="notes"><h2>Notes</h2><ol>
             <li><b>Profit booked</b> is profit or loss on stocks already sold, after brokerage and government charges. It does not change.</li>
             <li><b>Unrealized P&amp;L</b> is today's value of stocks still held minus their buy value, at prices as on ${esc(date(DATA.as_of))}. It moves with the market and is booked only when sold.</li>
             <li>Under <b>payout</b>, booked profit is paid out to you; under <b>compounding</b> it stays invested and the units grow.</li>
-            <li>A <b>basket</b> sells all its stocks together when it reaches its target; each new rotation is bought with the money from the last one. Only the running rotation is listed.</li>
+            <li><b>Sells at</b> is the target price: the stock (or the basket, at <b>will be sold at</b>) is sold when it reaches it. A <b>switch</b> sells a stock below its target and moves the full amount into another stock; its profit or loss stays in that unit or rotation.</li>
+            <li><b>CAGR</b> is profit booked as a yearly compounded rate since the subscription started; under one year it is only indicative (*). <b>XIRR</b> also counts the date of every amount put in and today's value.</li>
+            <li><b>Paid to bank</b> is the rotation's profit credited to your bank, with the date it was credited. Brokerage and government charges are shown together as charges.</li>
+            <li>A <b>basket</b> sells all its stocks together when it reaches its target; each new rotation is bought with the money from the last one. ${open ? 'All rotations are listed, with the stocks of the running one.' : `${rangeOn() ? 'The rotations of the period' : 'All rotations'} are listed, each with its stocks.`}</li>
+            ${open ? `<li>This report shows the stocks held today and how profit was booked.${SR.cap ? ` Top-ups and money in &amp; out cover ${esc(SR.P.from ? `${SR.P.label} (${pDay(SR.P.from)} to ${pDay(SR.P.to)})` : `all time, up to ${pDay(SR.P.to)}`)}.` : ' Top-ups and money in &amp; out are in the full statement.'}</li>` : ''}
+            ${SR.P && !open ? `<li>Profit booked, graphs and rotations cover ${esc(SR.P.from ? `${SR.P.label} (${pDay(SR.P.from)} to ${pDay(SR.P.to)})` : `all time, up to ${pDay(SR.P.to)}`)}${SR.cap ? ', and so do the top-ups and money in &amp; out' : ''}. Current value, stocks held, unrealized P&amp;L and the unit-wise graph are as on ${esc(date(DATA.as_of))}.</li>` : ''}
             <li>This is a computer-generated report and does not require a signature. Please report any difference within 30 days to ${esc(COMPANY.contact)}.</li></ol></section>`;
           const k = pages.lastIndexOf('</section>');
           return pages.slice(0, k) + notes + pages.slice(k);
         });
       } finally { HOLDINGS = keepH; }
-      const foot = `${COMPANY.name} · Portfolio report · ${c.name || ''}`.replace(/"/g, '');
-      return `<!DOCTYPE html><ht${""}ml><he${""}ad><meta charset="utf-8"><title>Portfolio report · ${esc(c.name || '')}</title>
+      const foot = `${COMPANY.name} · ${kind === 'open' ? 'Open positions' : 'Portfolio report'} · ${c.name || ''}`.replace(/"/g, '');
+      return `<!DOCTYPE html><ht${""}ml><he${""}ad><meta charset="utf-8"><title>${kind === 'open' ? 'Open positions' : 'Portfolio report'} · ${esc(c.name || '')}</title>
         <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
         <style>
         @page { size: A4 portrait; margin: 14mm 12mm 16mm;
@@ -5477,23 +5756,37 @@
         .hero-r div { padding: 0 0 0 16px; margin-left: 16px; border-left: 1px solid #cfe1f0; } .hero-r div:first-child { margin-left: 0; padding-left: 0; border-left: 0; }
         .ov { margin: 2px 0 14px; }
         .ov-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; padding-bottom: 12px; }
-        .ov-hero small, .ov-side small, .ov-bar-h small { display: block; font-size: 7.6pt; color: #6b7280; }
+        .ov-hero small, .ov-side small { display: block; font-size: 7.6pt; color: #6b7280; }
         .ov-hero b { display: inline-block; font: 700 27pt/1.1 Archivo, sans-serif; letter-spacing: -.02em; color: #0f172a; font-variant-numeric: tabular-nums; margin-top: 2px; }
         .ov-hero i { display: inline-block; margin-left: 9px; font-style: normal; font-size: 8.6pt; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: #f1f5f9; vertical-align: 7px; }
         .ov-hero b.g { color: #15803d; } .ov-hero b.r { color: #b91c1c; } .ov-hero i.g { background: #e8f7ee; color: #15803d; } .ov-hero i.r { background: #fdecee; color: #b91c1c; }
         .ov-side { display: flex; gap: 22px; text-align: right; } .ov-side div + div { padding-left: 22px; border-left: 1px solid #e2e5ec; }
         .ov-side b { display: block; margin-top: 3px; font: 600 13pt Archivo, sans-serif; color: #0f172a; font-variant-numeric: tabular-nums; }
-        .ov-bar { padding: 6px 0 12px; }
-        .ov-bar-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; } .ov-bar-h span { font-size: 7.6pt; color: #374151; font-weight: 600; }
-        .ov-track { height: 9px; border-radius: 99px; background: #e5eef6; overflow: hidden; } .ov-track span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #12609a, #177cc0 55%, #4ea8de); }
-        .ov-bar-k { display: flex; justify-content: space-between; margin-top: 6px; font-size: 7.8pt; color: #6b7280; }
-        .ov-bar-k b { color: #0f172a; font-weight: 600; margin-left: 4px; font-variant-numeric: tabular-nums; }
-        .ov-bar-k i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; vertical-align: 0; } .ov-bar-k i.d { background: #177cc0; } .ov-bar-k i.f { background: #d5e4f0; }
         .figs small span, .ov-side small span { color: #9aa1b2; } .ov-side small span i { font-style: normal; }
         .ov-side small span.g i { color: #15803d; } .ov-side small span.r i { color: #b91c1c; }
         .figs b i { font: 600 8pt Roboto, sans-serif !important; font-style: normal; color: inherit !important; opacity: .8; }
-        .ov-bar-k i:not(.d):not(.f) { font-style: normal; margin: 0 0 0 4px; color: #6b7280; width: auto; height: auto; background: none; border-radius: 0; }
         .ov .figs { margin-bottom: 0; }
+        .ov-top { padding-bottom: 10px !important; }
+        /* One plain white card: the profit booked hero, capital and deployed cash, then four figures under a hairline. */
+        .ovx .ovx-top { display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; gap: 0; padding: 13px 18px 11px; } .ovx .ovx-side { display: contents; }
+        .ovx .ovx-hero { grid-column: span 2; padding: 0 14px 0 0; display: flex; flex-direction: column; justify-content: flex-start; min-width: 0; }
+        .ovx .ovx-figs { margin: 0; padding: 10px 18px 12px; border-top: 1px solid #eef0f4; }
+.lg.lgk i { width: 14px; height: 3px; border-radius: 2px; border: 0; vertical-align: 2px; } .lg.lgk b { font-weight: 600; margin-left: 3px; } .lg.lgk b.g { color: #15803d; } .lg.lgk b.r { color: #b91c1c; }
+.figs em.fsub { display: block; margin-top: 3px; font: 500 7.4pt Roboto, sans-serif; font-style: normal; color: #6b7280; white-space: nowrap; } .figs em.fsub span { font-weight: 600; } .figs em.fsub .g { color: #15803d; } .figs em.fsub .r { color: #b91c1c; }
+.figs.figs5 { grid-template-columns: 0.9fr 0.85fr 1.1fr 1.05fr 1.2fr; } .figs.figs5 b { font-size: 10.5pt; } .figs.figs5 small { white-space: nowrap; font-size: 7.1pt; } .figs.figs5 > div { padding: 0 10px; } .figs.figs5 > div:first-child { padding-left: 0; }
+        table.st tfoot { display: table-row-group; } .brk .card { break-inside: auto !important; } .brk tr { break-inside: avoid; }   /* the total row prints once, at the end, not on every page */
+        .ovx { border: 1px solid #e6e8f0; border-radius: 12px; background: #fff; margin: 0 0 12px; overflow: hidden; break-inside: avoid; }
+        .ovx-top { display: grid; }
+        .ovx-hero small { display: block; font-size: 7.2pt; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #6b7280; }
+        .ovx-hero > div { display: flex; align-items: center; gap: 9px; margin-top: 2px; white-space: nowrap; }
+        .ovx-hero b { font: 700 21pt/1.1 Archivo, sans-serif; letter-spacing: -.02em; color: #0f172a; font-variant-numeric: tabular-nums; } .ovx-hero b.g { color: #15803d; } .ovx-hero b.r { color: #b91c1c; }
+        .ovx-hero i { font-style: normal; font-size: 7.8pt; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: #f1f5f9; } .ovx-hero i.g { background: #e8f7ee; color: #15803d; } .ovx-hero i.r { background: #fdecee; color: #b91c1c; }
+        .ovx-side > div { padding: 0 14px; border-left: 1px solid #eef0f4; align-self: stretch; display: flex; flex-direction: column; justify-content: flex-start; } .ovx-side b { font-size: 12.5pt !important; margin-top: 4px !important; }
+        .ovx small { display: block; font-size: 7.4pt; color: #6b7280; } .ovx-side b { display: block; margin-top: 2px; font: 600 13pt Archivo, sans-serif; color: #0f172a; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .ovx em { display: block; font-style: normal; font-size: 7.2pt; color: #9aa1b2; margin-top: 1px; } .ovx em.g { color: #15803d; } .ovx em.r { color: #b91c1c; }
+        .ovx-figs { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 18px; padding: 10px 0 12px; border-top: 1px solid #eef0f4; }
+        .ovx-figs > div { padding: 0 14px; border-left: 1px solid #eef0f4; } .ovx-figs > div:first-child { padding-left: 0; border-left: 0; }
+        .ovx-figs b { display: block; margin-top: 2px; font: 600 11.5pt Archivo, sans-serif; color: #0f172a; font-variant-numeric: tabular-nums; white-space: nowrap; } .ovx-figs b.g { color: #15803d; } .ovx-figs b.r { color: #b91c1c; }
         .ledger { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; margin: 2px 0 16px; }
         .lg2 h4 { margin: 0 0 4px; font: 600 9.5pt Archivo, sans-serif; color: #0f172a; padding-bottom: 5px; border-bottom: 1.5px solid #0f172a; }
         .lg2 .ln { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 5px 0; border-bottom: 1px solid #e8eaf0; font-size: 8.6pt; color: #374151; }
@@ -5503,6 +5796,15 @@
         .lg2 .ln i { font-style: normal; font-weight: 500; color: #6b7280; font-size: 7.6pt; margin-left: 4px; }
         .lg2 b.g { color: #15803d !important; } .lg2 b.r { color: #b91c1c !important; }
         .figs { display: grid; grid-template-columns: repeat(4, 1fr); margin: 2px 0 14px; padding: 6px 0; }
+        .figs2 { margin-top: -10px; } .figs2 b { font-size: 11pt !important; }
+        .pt-card .card-h { margin-bottom: 2px; } .card table.st.pt { margin-top: 2px; table-layout: fixed; font-size: 6.4pt; } .card .st.pt th { font-size: 6pt; padding: 4px 3px; letter-spacing: .02em; }
+        .card .st.pt td { padding: 4px 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .card .st.pt th:first-child, .card .st.pt td:first-child { width: 70px; }
+        .card .st.pt td.g { color: #15803d; } .card .st.pt td.r { color: #b91c1c; } .card .st.pt tr.cum td { background: #f6f9fd; font-weight: 600; }
+        .rot-facts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 2px 0 8px; padding: 6px 8px; border-radius: 8px; background: #f6f9fd; }
+        .rot-facts > div { padding: 0 8px; border-left: 1px solid #e2e5ec; } .rot-facts > div:first-child { border-left: 0; padding-left: 0; }
+        .rot-facts small { display: block; font-size: 6.6pt; color: #64748b; } .rot-facts small span { color: #94a3b8; } .rot-facts b { font-size: 9pt; color: #0f172a; }
+        .jr-h { margin: 16px 0 8px; font: 700 11pt Archivo, Roboto, sans-serif; color: #0f172a; break-after: avoid; }
+        .jr .card-h span { font-size: 6.8pt; } .jr .card-h em small { white-space: nowrap; }
         .figs > div { padding: 0 12px; border-left: 1px solid #e2e5ec; } .figs > div:first-child { padding-left: 0; border-left: 0; }
         .figs small { display: block; font-size: 7.4pt; color: #6b7280; }
         .figs b { display: block; margin-top: 2px; font: 600 11.5pt Archivo, sans-serif; color: #0f172a; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -5524,9 +5826,17 @@
         .card table.st { border: 0; border-radius: 8px; overflow: hidden; }
         .card .st th { background: #f3f4fa; color: #475569; border: 0; border-bottom: 1px solid #e2e5f0; font-weight: 600; font-size: 6.6pt; letter-spacing: .05em; text-transform: uppercase; padding: 5px 6px; }
         .card .st td { border-left: 0; border-bottom: 1px solid #f0f1f6; padding: 4.5px 6px; }
+        .rot table.st, .trd table.st { width: 100%; table-layout: auto; } .rot .st th, .rot .st td, .trd .st th, .trd .st td { padding-left: 4px; padding-right: 4px; } .rot .st th, .trd .st th { line-height: 1.25; } .rot .st th { white-space: nowrap; }
+        .sheet.cover > * { zoom: .95; }
+        .card .st td i.lk { font-size: 5.9pt; color: #7c3aed; font-weight: 600; white-space: normal; line-height: 1.2; }
+        .kg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; } .kg-c { border: 1px solid #eceef4; border-radius: 9px; padding: 6px 8px 2px; }
+        .kg-h { display: flex; align-items: baseline; gap: 6px; font-size: 7.6pt; } .kg-h b { font-weight: 700; } .kg-h span { color: #94a3b8; font-size: 6.8pt; } .kg-h em { margin-left: auto; font-style: normal; font-weight: 700; font-family: Archivo, sans-serif; font-size: 9pt; } .kg-h em.g { color: #15803d; } .kg-h em.r { color: #b91c1c; }   /* overview page: a touch smaller so the subscriptions table stays on page 1 */
+        .trd table.st { font-size: 6.8pt; } .trd .st tfoot td { font-size: 6.1pt; } .trd .st tfoot td i { font-size: 5.6pt; } .trd.rsd .st th, .trd.rsd .st td { padding-left: 3.5px; padding-right: 3.5px; } .trd.rsd .st th:first-child, .trd.rsd .st td:first-child { width: auto; } .trd .st th { font-size: 6.1pt; letter-spacing: .02em; }   /* individual tables have many columns: a touch smaller so they fit the card
+        */ .rsd .st th, .rsd .st td { padding-left: 5px; padding-right: 5px; } .rsd .st th { white-space: nowrap; } .rsd .st th:first-child, .rsd .st td:first-child { width: 100%; }   /* sold rotation: the stock column takes the spare width, the others sit close */
         .card .st tbody tr:nth-child(even) td { background: #fbfbfe; }
-        .card .st tbody tr.row-profit td { background: #effbf3; } .card .st tbody tr.row-loss td { background: #fff3f4; } .card .st tbody tr.row-partial td { background: #fff8e6; } .card .st tbody tr.row-intraday td { background: #eef5ff; }
+        .card .st tbody tr.row-profit td { background: #d5f5e0; } .card .st tbody tr.row-loss td { background: #fddede; } .card .st tbody tr.row-partial td { background: #fdeec2; } .card .st tbody tr.row-intraday td { background: #d9e8fd; }
         .card .st tfoot td { background: #f3f4fa; border-top: 1px solid #c7cbe6; }
+        .card .st tbody tr.row-pay td { background: #f3f7fc; } .card .st tbody tr.row-keep td { background: #f1fbf4; }
         .card .st td i { display: block; font-style: normal; font-size: 6.4pt; color: #6b7280; margin-top: 1px; }
         .mb { display: block; height: 3px; background: #eef0f6; border-radius: 2px; margin-top: 3px; } .mb span { display: block; height: 3px; border-radius: 2px; background: linear-gradient(90deg, #22c55e, #15803d); margin-left: auto; } .mb span.neg { background: #e11d48; }
         .band { display: flex; align-items: center; gap: 12px; padding: 10px 14px; margin-bottom: 12px; border-radius: 12px; color: #0f172a; background: linear-gradient(110deg, #e7f1fa 0%, #f1f7fc 55%, #f6f9fd 100%); border: 0; }
@@ -5764,16 +6074,59 @@
       document.getElementById('sr-to-email').value = c.email || '';
       document.querySelector('input[name="sr-kind"][value="full"]').checked = true;
       document.getElementById('sr-sub').textContent = `${c.name || ''} · ${c.client_code || ''}`;
-      srSubsText(); srSubsPanel(); srStep('form');
+      document.getElementById('sr-subs-panel').hidden = true; SRM.querySelector('.sr-modal').classList.remove('pop-open');
+      document.getElementById('sr-cap').checked = true;
+      srSubsText(); srSubsPanel(); srPerPaint(); srStep('form');
       SRM.querySelector('.sr-modal').classList.remove('wide');
       SRM.hidden = false;
       if (window.lucide) lucide.createIcons();
     }
-    // Full statement or only the open positions. No period: the report is everything up to today.
+    // Period for the top-ups and money in & out tables: fixed spans back from the data date, then Indian financial years (1 Apr – 31 Mar).
+    const isoD = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    function srPeriods() {
+      const end = new Date(DATA.as_of || Date.now()), e = isoD(end);
+      const back = m => { const d = new Date(end); d.setMonth(d.getMonth() - m); d.setDate(d.getDate() + 1); return isoD(d); };
+      const out = [['1m', '1 month', 1], ['3m', '3 months', 3], ['6m', '6 months', 6], ['1y', '1 year', 12]].map(([k, label, m]) => ({ k, label, from: back(m), to: e }));
+      const dates = STRATEGIES.flatMap(s => [...(s.capital_history || []).map(h => h.date), ...(s.top_ups || []).map(t => t.effective_from)]).filter(Boolean).map(d => +new Date(d)).filter(isFinite);
+      const first = new Date(dates.length ? Math.min(...dates) : end), fy = d => d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1;
+      for (let y = fy(end); y >= fy(first); y--) out.push({ k: `fy${y}`, label: `FY ${y}-${String(y + 1).slice(2)}`, from: `${y}-04-01`, to: y === fy(end) ? e : `${y + 1}-03-31`, fy: true });
+      out.push({ k: 'all', label: 'All time', from: null, to: e });
+      return out;
+    }
+    function srPerPaint() {
+      const P = srPeriods(); if (!P.some(p => p.k === SR.pk)) SR.pk = '1y';
+      const cur = P.find(p => p.k === SR.pk);
+      const fixed = P.filter(p => !p.fy && p.k !== 'all'), more = P.filter(p => p.fy || p.k === 'all'), inMore = more.some(p => p.k === SR.pk);
+      document.getElementById('sr-per').innerHTML = fixed.map(p => `<button type="button" role="radio" data-srp="${p.k}" aria-checked="${p.k === SR.pk}">${p.label}</button>`).join('')
+        + `<i></i><select id="sr-per-fy" class="${inMore ? 'on' : ''}" aria-label="Financial year"><option value="" ${inMore ? '' : 'selected'} disabled>Financial year</option>`
+        + more.map(p => `<option value="${p.k}" ${p.k === SR.pk ? 'selected' : ''}>${p.label}</option>`).join('') + '</select>';
+      document.getElementById('sr-per-hint').textContent = cur.from ? `${day(cur.from)} to ${day(cur.to)}` : `Everything up to ${day(cur.to)}`;
+      // Only open positions: the capital movement box comes first and the dates show under it once it is ticked.
+      const open = srKindOf() === 'open', on = document.getElementById('sr-cap').checked;
+      document.getElementById('sr-per-field').classList.toggle('open', open);
+      document.getElementById('sr-per-l').style.display = open ? 'none' : '';
+      document.getElementById('sr-per-box').hidden = open && !on;
+      document.getElementById('sr-cap-hint').innerHTML = open ? 'Add the top-ups and money in &amp; out (incl. profit paid out or reinvested) for a period you pick' : 'Also add the top-ups and money in &amp; out (incl. profit paid out or reinvested) for this period';
+
+    }
+    document.getElementById('sr-per').addEventListener('change', e => { if (e.target.id === 'sr-per-fy' && e.target.value) { SR.pk = e.target.value; srPerPaint(); } });
+    document.getElementById('sr-per').addEventListener('click', e => { const b = e.target.closest('[data-srp]'); if (b) { SR.pk = b.dataset.srp; srPerPaint(); } });
+    document.querySelectorAll('input[name="sr-kind"]').forEach(x => x.addEventListener('change', () => { document.getElementById('sr-cap').checked = srKindOf() !== 'open'; srPerPaint(); }));
+    document.getElementById('sr-cap').addEventListener('change', () => srPerPaint());
+    // Full statement or only the open positions. The report is everything up to today; only top-ups and money in & out follow the period.
     const srKindOf = () => document.querySelector('input[name="sr-kind"]:checked')?.value || 'full';
     function srPreview() {
       SR.kind = srKindOf();
       SR.R = { from: null, to: null, label: `${SR.kind === 'open' ? 'Open positions as' : 'As'} on ${day(DATA.as_of)}` };
+      const capOn = document.getElementById('sr-cap').checked, per = srPeriods().find(p => p.k === SR.pk) || srPeriods().find(p => p.k === '1y');
+      SR.P = SR.kind === 'open' ? (capOn ? per : null) : per;
+      SR.cap = !!SR.P && capOn;
+      if (SR.kind === 'open') { if (SR.cap) SR.R.label += ` · capital movement ${SR.P.from ? `${day(SR.P.from)} to ${day(SR.P.to)}` : 'all time'}`; }   // open positions stay as on today; only the two tables follow the period
+      else if (SR.P) {
+        if (SR.P.from) SR.R = { from: new Date(`${SR.P.from}T00:00:00`), to: new Date(`${SR.P.to}T23:59:59.999`), label: `${SR.P.label} · ${day(SR.P.from)} to ${day(SR.P.to)}` };
+        else SR.R.label = `All time · up to ${day(SR.P.to)}`;
+        if (SR.cap) SR.R.label += ' · with capital movement';
+      }
       SRM.querySelector('.sr-modal').classList.add('wide'); srStep('preview');
       srRender();
     }
@@ -5840,7 +6193,10 @@
       }
     });
     document.getElementById('sr-subs-btn').addEventListener('click', () => {
-      const p = document.getElementById('sr-subs-panel'); p.hidden = !p.hidden; document.getElementById('sr-subs-btn').setAttribute('aria-expanded', !p.hidden);
+      const p = document.getElementById('sr-subs-panel'), b = document.getElementById('sr-subs-btn'); p.hidden = !p.hidden; b.setAttribute('aria-expanded', !p.hidden);
+      // The dialog body scrolls and clips, so let the list overflow it while open; open upwards when there is no room below.
+      SRM.querySelector('.sr-modal').classList.toggle('pop-open', !p.hidden); p.classList.remove('up');
+      if (!p.hidden) { const r = b.getBoundingClientRect(), h = p.getBoundingClientRect().height; if (r.bottom + h + 12 > window.innerHeight && r.top - h - 12 > 0) p.classList.add('up'); }
     });
     document.getElementById('sr-subs-panel').addEventListener('change', e => {
       const g = e.target.dataset.srg, n = e.target.dataset.srn;
@@ -5849,7 +6205,7 @@
       if (SR.names.size === SUBS.length) SR.names.clear();   // everything ticked = everything
       srSubsText(); srSubsPanel();
     });
-    document.addEventListener('click', e => { if (!e.target.closest('.sr-subs')) { const p = document.getElementById('sr-subs-panel'); if (p) p.hidden = true; } });
+    document.addEventListener('click', e => { if (!e.target.closest('.sr-subs')) { const p = document.getElementById('sr-subs-panel'); if (p) { p.hidden = true; SRM.querySelector('.sr-modal')?.classList.remove('pop-open'); } } });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !SRM.hidden) { SRM.hidden = true; e.stopImmediatePropagation(); } }, true);
     document.getElementById('send-btn').addEventListener('click', openSend);
 
