@@ -982,6 +982,7 @@
     .alerts .indigo { background: #eef2ff; border-color: #c7d2fe; color: #312e81; }
     .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 5px; background: #f3f4f6; color: #4b5563; margin-left: 4px; }
     .tag.topup { background: #e0f2fe; color: #075985; }
+    .tag.payout { background: #dcfce7; color: #166534; }
     .tag.move { background: #e0e7ff; color: #3730a3; }
     .tag.unsub { background: #fef3c7; color: #92400e; }
     .units-cell small { color: var(--muted); }
@@ -3072,7 +3073,7 @@
       ], list, { footer: { __label: 'Total applied', amount: list.filter(t => t.state === 'applied').reduce((a, t) => a + t.amount, 0) } });
     }
 
-    const MOVE_TYPE = { result: ['Trading result', 'result'], charges: ['Charges', 'result'], funding: ['Investment', ''], top_up: ['Top-up', 'topup'], move_in: ['Moved in', 'move'], move_out: ['Moved out', 'move'], closing_payout: ['Closing payout', 'unsub'], refund: ['Closing payout', 'unsub'] };
+    const MOVE_TYPE = { result: ['Trading result', 'result'], charges: ['Charges', 'result'], funding: ['Investment', ''], top_up: ['Top-up', 'topup'], move_in: ['Moved in', 'move'], move_out: ['Moved out', 'move'], closing_payout: ['Closing payout', 'unsub'], refund: ['Closing payout', 'unsub'], payout: ['Profit paid out', 'payout'], reinvest: ['Profit reinvested', 'topup'], withdrawal: ['Withdrawal', 'unsub'] };
     function moneyTable(s) {
       const ended = ['Moved', 'Closed'].includes(statusOf(s));
       const rows = [...(s.capital_history || [])].sort((a, b) => new Date(a.date) - new Date(b.date));
@@ -3100,17 +3101,23 @@
         else if (Math.abs(rest) >= 0.01) parts.push({ type: 'result', label: 'Other (residual cash, rounding)', amount: rest });
         rows.splice(lastOut ? rows.indexOf(lastOut) : rows.length, 0, ...parts.map(x => ({ ...x, date: at, related_strategy: null, computed: true })));
       }
+      // Running subscriptions, as in the PDF: profit paid out to the client's bank (it leaves the balance as it is)
+      // and compounding profit kept invested (it adds to the balance), next to the capital moves.
+      const prof = ended ? [] : pProfitMoves(s).filter(h => h.date).map(h => ({ ...h, related_strategy: null, profit: true }));
+      if (prof.length) { rows.push(...prof); rows.sort((a, b) => new Date(a.date) - new Date(b.date) || (a.type === 'payout') - (b.type === 'payout')); }
+      const paidOut = -prof.filter(h => h.type === 'payout').reduce((a, h) => a + h.amount, 0), kept = prof.filter(h => h.type === 'reinvest').reduce((a, h) => a + h.amount, 0);
+      const noDates = !s.baskets && prof.some(h => h.type === 'payout');
       let bal = 0;
-      rows.forEach(h => { h.balance = (bal += h.amount); });
+      rows.forEach(h => { if (h.type !== 'payout') bal += h.amount; h.balance = bal; });
       return table([
         ['Date', 'date', date],
         ['Type', 'type', v => `<span class="tag ${(MOVE_TYPE[v] || [])[1] || ''}">${esc((MOVE_TYPE[v] || [v])[0])}</span>`],
         ['Details', 'label', (v, r) => r.computed ? `<i>${esc(v)}</i>` : text(v)],
-        ['From / to', 'related_strategy', v => dash(v) ? '—' : link(v)],
+        ['From / to', 'related_strategy', (v, r) => r.type === 'payout' ? 'Client\'s bank' : r.type === 'reinvest' ? 'Kept in this subscription' : dash(v) ? '—' : link(v)],
         ['Amount', 'amount', signed, true],
         ['Balance', 'balance', v => money(Math.abs(v) < 0.005 ? 0 : v), true],
-      ], rows, { footer: { __label: ended ? `Left in this subscription · put in ${rupees(putIn)}, taken out ${rupees(takenOut)}` : `Money in now · put in ${rupees(putIn)}${takenOut ? `, taken out ${rupees(takenOut)}` : ''}`, balance: Math.abs(bal) < 0.005 ? 0 : bal } })
-        + (ended ? '' : '<div class="legend-note">Profit and loss from trades are not in this table — see the Net profit card and the Trades tab.</div>');
+      ], rows, { footer: { __label: ended ? `Left in this subscription · put in ${rupees(putIn)}, taken out ${rupees(takenOut)}` : `Money in now · put in ${rupees(putIn)}${takenOut ? `, taken out ${rupees(takenOut)}` : ''}${paidOut ? `, profit paid out ${rupees(paidOut)}` : ''}${kept ? `, profit reinvested ${rupees(kept)}` : ''}`, balance: Math.abs(bal) < 0.005 ? 0 : bal } })
+        + (ended ? '' : `<div class="legend-note">${paidOut ? 'Profit paid out goes to the client\'s bank and leaves the balance (the capital) as it is. ' : ''}${kept ? 'Compounding: profit is kept invested and adds to the balance. ' : ''}${noDates ? 'The data has no payout dates, so payouts are dated by the sales and added up per month. ' : ''}Unrealized P&amp;L on stocks still held is not in this table — see the Net profit card and the Trades tab.</div>`);
     }
 
     function tradesSection(s, { heading = true } = {}) {
@@ -3143,7 +3150,7 @@
       const mainCount = s.baskets ? s.baskets.length : (s.trades || []).length;
       const stabs = [['main', s.baskets ? 'Rotations' : 'Trades', mainCount],
         tops.length ? ['topups', 'Top-ups', tops.length] : null,
-        hist.length ? ['money', 'Money in &amp; out', hist.length] : null].filter(Boolean);
+        hist.length ? ['money', 'Money in &amp; out', hist.length + (['Moved', 'Closed'].includes(statusOf(s)) ? 0 : pProfitMoves(s).filter(h => h.date).length)] : null].filter(Boolean);
       body = `<div class="toolbar dt-toolbar"><div class="seg seg-sub seg-top" role="tablist" aria-label="Sections">${stabs.map(([id, label, n], i) =>
           `<button type="button" role="tab" data-stab="${id}" aria-selected="${i === 0}" data-help="${esc({ main: s.baskets ? HELP.rotation : 'Every stock bought and sold in this subscription.', topups: HELP.topups, money: HELP.money }[id])}">${label} <span class="seg-count">${n}</span></button>`).join('')}</div>${s.baskets && s.baskets.length ? rotViewSwitch() : s.baskets ? '' : stChartSwitch(s.strategy)}</div>
         <div class="stab-panel" data-stab="main">${body}</div>
