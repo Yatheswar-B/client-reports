@@ -504,6 +504,221 @@
     .pb-legend span { display: inline-flex; align-items: center; gap: 6px; }
     .pb-legend i { width: 9px; height: 9px; border-radius: 3px; }
     .pb-legend i.in { background: var(--good); } .pb-legend i.out { background: var(--bad); } .pb-legend i.pay { background: var(--pay); } .pb-legend i.mv { background: var(--mv); }
+    /* compact summary + filters */
+    .act { gap: 12px; }
+    .act .sbox { grid-template-columns: minmax(0, 1fr); grid-template-areas: "k" "v" "s"; column-gap: 0; row-gap: 0; padding: 12px 16px; align-items: center; border-radius: 12px; }
+    .act .sb-i { display: none; }
+    .act .sb-k { font-size: 12px; font-weight: 500; color: #667085; }
+    .act .sb-v { font-size: 19px; margin-top: 1px; line-height: 1.25; }
+    .act .sb-s { font-size: 11.5px; color: #98a2b3; }
+    .act .rbh-card.bar { padding: 8px 14px 10px; gap: 8px; }
+    .act .cats { padding-bottom: 8px; gap: 2px; }
+    .act .cat { height: 30px; font-size: 12.5px; padding: 0 10px; }
+    .act .bar .search input, .act .bar select, .act .moref summary { height: 34px; font-size: 12.5px; }
+    /* summary cards: accent bar, no icons */
+    .act .sbox { position: relative; overflow: hidden; padding: 14px 18px; border-color: #eceef3; }
+    .act .sbox:nth-child(1) { --acc: var(--brand); } .act .sbox:nth-child(2) { --acc: var(--good); }
+    .act .sbox:nth-child(3) { --acc: var(--pay); } .act .sbox:nth-child(4) { --acc: #8b5cf6; }
+    .act .sb-k { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #667085; }
+    .act .sb-v { font-size: 21px; margin-top: 6px; letter-spacing: -.01em; }
+    .act .sb-s { font-size: 12px; color: #98a2b3; margin-top: 3px; }
+    .act .sbox:nth-child(4):not(.pay) .sb-v { color: #c0c5d0; }
+    .act .sbox[aria-pressed="true"] { border-color: #c4c0fb; box-shadow: 0 0 0 3px #f0eeff; background: #fff; }
+    /* filters stay on top while scrolling */
+    .act { --barh: 0px; }
+    .act .rbh-card.bar { position: sticky; top: 0; z-index: 20; transition: box-shadow .15s; }
+    .act .rbh-card.bar.stuck { box-shadow: 0 -16px 0 0 #F4F7FD, 0 8px 20px rgba(16,24,40,.08); }
+    .act .dh { position: static; }
+    .act .detail { top: calc(var(--barh) + 12px); max-height: calc(100vh / var(--app-zoom) - 110px - var(--barh)); }
+    /* custom dropdowns (replace the browser's select menus) */
+    .dd { position: relative; display: inline-flex; }
+    .dd-b { height: 34px; min-width: 150px; display: inline-flex; align-items: center; gap: 8px; padding: 0 10px 0 12px; border: 1px solid #e4e7ec; border-radius: 10px; background: #fff; font: inherit; font-size: 12.5px; color: #344054; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+    .dd-b:hover { border-color: #c9cdd6; }
+    .dd.open .dd-b { border-color: #a5abf9; box-shadow: 0 0 0 3px #ebe9fe; }
+    .dd-t { flex: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dd-b .dd-c { width: 15px; height: 15px; color: #98a2b3; transition: transform .15s; }
+    .dd.open .dd-c { transform: rotate(180deg); }
+    .range .dd-b { padding-left: 32px; }
+    .range > .ic { z-index: 1; }
+    .dd-m { position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; min-width: 100%; width: max-content; max-width: 340px; max-height: 340px; overflow-y: auto; background: #fff; border: 1px solid #eaecf0; border-radius: 12px; box-shadow: 0 12px 32px rgba(16,24,40,.14), 0 2px 6px rgba(16,24,40,.06); padding: 6px; animation: ddIn .12s ease-out; }
+    .dd.right .dd-m { left: auto; right: 0; }
+    @keyframes ddIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+    .dd-g { font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #98a2b3; padding: 10px 10px 4px; }
+    .dd-o { width: 100%; display: flex; align-items: center; gap: 10px; border: 0; background: none; font: inherit; font-size: 13px; color: #344054; text-align: left; padding: 8px 10px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+    .dd-o:hover, .dd-o.hl { background: #f5f6fa; }
+    .dd-o.on { color: var(--brand); font-weight: 600; background: #f4f3ff; }
+    .dd-o .dd-ck { width: 15px; height: 15px; flex: none; color: var(--brand); visibility: hidden; }
+    .dd-o.on .dd-ck { visibility: visible; }
+    .dd-o .lb { flex: 1; }
+    .dd-o .sub { font-size: 11.5px; color: #98a2b3; font-weight: 400; }
+    .dd-o .cnt { font-size: 11px; color: #667085; background: #f2f4f7; border-radius: 99px; padding: 1px 8px; font-variant-numeric: tabular-nums; font-weight: 500; }
+    .dd-o.on .cnt { background: #e4e1ff; color: var(--brand); }
+    /* ===== capital movements v3 ===== */
+    .cap { display: flex; flex-direction: column; gap: 14px; }
+    .cap .pb-note { margin-top: 0; }
+    .ck-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .ck { background: #fff; border: 1px solid #eceef3; border-radius: 12px; box-shadow: 0 1px 2px rgba(16,24,40,.04); padding: 14px 18px; display: flex; flex-direction: column; min-width: 0; }
+    .ck-k { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #667085; }
+    .ck-v { font-family: Roboto, sans-serif; font-variant-numeric: tabular-nums; font-size: 21px; font-weight: 700; color: var(--ink); margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ck.main .ck-v { color: var(--brand); }
+    .ck.zero .ck-v { color: #c0c5d0; }
+    .ck-s { font-size: 12px; color: #98a2b3; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cm-card { padding: 0; border-color: #eceef3; border-radius: 14px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+    .cm-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 18px; border-bottom: 1px solid #f0f2f5; }
+    .cm-h b { display: block; font-size: 14.5px; font-weight: 700; color: var(--ink); }
+    .cm-h small { font-size: 12px; color: #98a2b3; }
+    .cm-lg { display: flex; gap: 14px; font-size: 12px; color: #667085; }
+    .cm-lg span { display: inline-flex; align-items: center; gap: 6px; }
+    .cm-lg i { width: 8px; height: 8px; border-radius: 50%; }
+    .cm-lg i.in, .cm-dot.in { background: var(--good); fill: var(--good); } .cm-lg i.move, .cm-dot.move { background: var(--mv); fill: var(--mv); } .cm-lg i.out, .cm-dot.out { background: var(--bad); fill: var(--bad); }
+    .cm-plot { position: relative; padding: 8px 14px 4px; cursor: crosshair; }
+    .cm-plot svg { width: 100%; height: auto; display: block; }
+    .cm-g { stroke: #f0f2f5; } .cm-l { font-size: 11px; fill: #98a2b3; font-family: Roboto, sans-serif; }
+    .cm-dot { stroke: #fff; stroke-width: 1.5; }
+    .cm-guide { stroke: #c4c0fb; stroke-dasharray: 3 3; } .cm-hot { fill: #564bf3; stroke: #fff; stroke-width: 2.5; }
+    .cm-tip { position: absolute; z-index: 5; pointer-events: none; min-width: 200px; max-width: 320px; background: #101828; color: #fff; border-radius: 10px; padding: 10px 12px; box-shadow: 0 10px 24px rgba(16,24,40,.25); font-size: 12px; }
+    .ct-d { color: #98a2b3; font-size: 11.5px; } .ct-v { font-size: 16px; font-weight: 700; margin: 2px 0 6px; font-variant-numeric: tabular-nums; } .ct-v small { font-size: 11px; color: #98a2b3; font-weight: 400; }
+    .ct-r { display: flex; justify-content: space-between; gap: 12px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,.08); } .ct-r span { color: #d0d5dd; } .ct-r b { font-variant-numeric: tabular-nums; }
+    .cm-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; flex: 1; }
+    .cm-tools .cm-segs { margin-right: auto; }
+    .cm-tools .cm-segs[hidden] + select + .dd { margin-left: auto; }
+    .cm-segs { display: inline-flex; background: #f2f4f7; border-radius: 10px; padding: 3px; gap: 2px; }
+    .cm-segs button { border: 0; background: none; font: inherit; font-size: 12.5px; font-weight: 500; color: #475467; height: 28px; padding: 0 11px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .cm-segs button span { font-size: 11px; color: #98a2b3; }
+    .cm-segs button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(16,24,40,.12); }
+    table.cm-t { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .cm-t th { text-align: left; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #98a2b3; padding: 10px 18px; border-bottom: 1px solid #f0f2f5; }
+    .cm-t .n { text-align: right; font-family: Roboto, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .cm-t td { padding: 10px 18px; border-bottom: 1px solid #f5f6f8; vertical-align: middle; }
+    .cm-r { transition: background .12s; } .cm-r:hover td { background: #fafaff; }
+    .cm-d b { display: block; font-weight: 600; color: #344054; white-space: nowrap; } .cm-d small { font-size: 11.5px; color: #98a2b3; }
+    .cm-d { width: 80px; }
+    .cm-w { display: flex; align-items: center; gap: 12px; }
+    .cm-w b { font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .cm-w small { display: block; font-size: 12px; color: #98a2b3; margin-top: 1px; }
+    .cm-i { width: 30px; height: 30px; flex: none; border-radius: 9px; display: grid; place-items: center; }
+    .cm-i .ic { width: 15px; height: 15px; }
+    .cm-i.in { background: #ecfdf3; color: var(--good); } .cm-i.out { background: #fef3f2; color: var(--bad); } .cm-i.move { background: #eff4ff; color: var(--mv); } .cm-i.payout, .cm-i.kept { background: #f0fdf9; color: var(--pay); }
+    .cm-p { font-size: 11px; font-weight: 500; color: #667085; background: #f2f4f7; border-radius: 6px; padding: 1px 7px; }
+    .cm-due { font-size: 11px; font-weight: 600; color: #b54708; background: #fffaeb; border-radius: 6px; padding: 1px 7px; }
+    .am { font-weight: 600; } .am.in { color: var(--good); } .am.out { color: var(--bad); } .am.mv { color: var(--mv); display: inline-flex; align-items: center; gap: 4px; } .am.mv .ic { width: 13px; height: 13px; } .am.pay, .am.kept { color: var(--pay); }
+    .cm-t .bal { font-weight: 600; color: var(--ink); }
+    .cm-t td.bal.same { color: #98a2b3; font-weight: 500; }
+    .nochg { font-family: Roboto, sans-serif; font-size: 11.5px; font-weight: 400; color: #c0c5d0; }
+    .cm-mh td { padding: 0; background: #fbfbfd; border-bottom: 1px solid #f0f2f5; cursor: pointer; }
+    .cm-mh td > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 18px; }
+    .cm-mh:hover td { background: #f6f5ff; }
+    .mh-l { display: flex; align-items: center; gap: 8px; } .mh-l b { font-size: 13px; color: #344054; } .mh-l em { font-style: normal; font-size: 12px; color: #98a2b3; }
+    .mh-c { width: 15px; height: 15px; color: #98a2b3; transition: transform .15s; } .cm-mh.shut .mh-c { transform: rotate(-90deg); }
+    .mh-r { display: flex; gap: 8px; } .mh-r i { font-style: normal; font-size: 11.5px; font-weight: 600; border-radius: 99px; padding: 2px 9px; font-variant-numeric: tabular-nums; }
+    .mh-r i.in { color: var(--good); background: #ecfdf3; } .mh-r i.out { color: var(--bad); background: #fef3f2; } .mh-r i.pay { color: var(--pay); background: #f0fdf9; }
+    .cm-card .more { padding: 12px 0 14px; }
+    @media (max-width: 1100px) { .ck-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    /* graph view */
+    .cm-segs[hidden] { display: none; }
+    .cg-btn { width: 34px; height: 34px; display: inline-grid; place-items: center; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: #475467; cursor: pointer; }
+    .cg-btn:hover { border-color: #c4c0fb; color: var(--brand); }
+    .cg-btn[aria-pressed="true"] { background: #f4f3ff; border-color: #c4c0fb; color: var(--brand); }
+    .cg-btn svg { width: 17px; height: 17px; }
+    .cg { padding: 4px 18px 18px; }
+    .cg-sec { padding: 18px 0 8px; }
+    .cg-sec + .cg-sec { border-top: 1px solid #f0f2f5; margin-top: 8px; }
+    .cg-h b { display: block; font-size: 14px; color: #101828; }
+    .cg-h small { display: block; font-size: 12px; color: #667085; margin-top: 3px; max-width: 760px; }
+    .cg-legend { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 6px; }
+    .cg-lg { display: grid; grid-template-columns: 12px auto; column-gap: 8px; align-items: center; padding: 10px 14px; border: 1px solid #eceef3; border-radius: 12px; min-width: 210px; }
+    .cg-lg i { width: 12px; height: 12px; border-radius: 3px; grid-row: 1 / span 3; align-self: start; margin-top: 3px; }
+    .cg-lg b { font-size: 12px; color: #344054; font-weight: 600; }
+    .cg-lg em { font-style: normal; font-size: 16px; font-weight: 700; color: #101828; font-variant-numeric: tabular-nums; }
+    .cg-lg small { font-size: 11px; color: #98a2b3; }
+    .cg i.in { background: linear-gradient(180deg, #5aa2f0, #1f6fd1); }
+    .cg i.pay { background: linear-gradient(180deg, #2fd6b0, #00a383); }
+    .cg i.kept { background: linear-gradient(180deg, #ff9a5c, #e8611f); }
+    .cg-w { position: relative; margin-top: 6px; }
+    .cg-w svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .cg-g { stroke: #eef0f4; stroke-width: 1; stroke-dasharray: 3 5; } .cg-g.base { stroke: #d0d5dd; stroke-dasharray: none; }
+    .cg-y, .cg-x { font: 500 11.5px Roboto, sans-serif; fill: #98a2b3; }
+    .cg-hit { fill: transparent; transition: fill .2s; } .cg-col.on .cg-hit { fill: #f4f5fa; }
+    .cg-col { cursor: pointer; }
+    .cg-b { transform-box: fill-box; transform-origin: 50% 100%; animation: cgGrow .8s cubic-bezier(.22,1,.36,1) both; animation-delay: var(--d, 0ms); transition: opacity .2s, filter .2s; }
+    .cg-w.hov .cg-col:not(.on) .cg-b { opacity: .32; }
+    .cg-col.on .cg-b { filter: brightness(1.05) drop-shadow(0 4px 8px rgba(16,24,40,.16)); }
+    .cg-col.on .cg-x { fill: #344054; font-weight: 600; }
+    @keyframes cgGrow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+    .cg-l { stroke-dasharray: 1; stroke-dashoffset: 1; animation: cgDraw 1.6s cubic-bezier(.65,0,.35,1) .15s forwards; }
+    @keyframes cgDraw { to { stroke-dashoffset: 0; } }
+    .cg-a { opacity: 0; animation: cgFade .9s ease .7s forwards; }
+    @keyframes cgFade { to { opacity: 1; } }
+    .cg-d { transform-box: fill-box; transform-origin: center; animation: cgPop .45s cubic-bezier(.34,1.56,.64,1) both; animation-delay: var(--d, 0ms); }
+    @keyframes cgPop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .cg-gd { stroke: #c4c0fb; stroke-width: 1.5; stroke-dasharray: 4 4; opacity: 0; transition: opacity .15s; pointer-events: none; }
+    .cg-fd { fill: #fff; stroke: var(--brand); stroke-width: 3; opacity: 0; transition: opacity .15s; pointer-events: none; filter: drop-shadow(0 2px 6px rgba(86,75,243,.45)); }
+    .cg-w.hov .cg-gd, .cg-w.hov .cg-fd { opacity: 1; }
+    .cg-hit2 { fill: transparent; cursor: crosshair; }
+    .cg-tip { animation: cgTip .16s ease; }
+    @keyframes cgTip { from { opacity: 0; transform: translateY(4px); } }
+    .cg-sec { animation: cgUp .5s cubic-bezier(.22,1,.36,1) both; } .cg-sec + .cg-sec { animation-delay: .12s; }
+    @keyframes cgUp { from { opacity: 0; transform: translateY(10px); } }
+    .cg-lg { transition: border-color .2s, box-shadow .2s, transform .2s; background: linear-gradient(180deg, #fff, #fbfcfe); }
+    .cg-lg:hover { border-color: #dcdff7; box-shadow: 0 6px 16px rgba(16,24,40,.06); transform: translateY(-1px); }
+    @media (prefers-reduced-motion: reduce) { .cg-b, .cg-l, .cg-a, .cg-d, .cg-sec, .cg-tip { animation: none !important; stroke-dashoffset: 0; opacity: 1; } }
+    .cg-b { pointer-events: none; }
+    .cg-l { fill: none; stroke: var(--brand); stroke-width: 2.75; stroke-linejoin: round; stroke-linecap: round; }
+    .cg-d { fill: var(--brand); stroke: #fff; stroke-width: 2; pointer-events: none; }
+    .cg-now { display: inline-flex; align-items: baseline; gap: 8px; margin: 12px 0 2px; padding: 8px 14px; border-radius: 10px; background: #f4f3ff; }
+    .cg-now span { font-size: 11.5px; color: #667085; text-transform: uppercase; letter-spacing: .06em; }
+    .cg-now b { font-size: 16px; color: var(--brand); font-variant-numeric: tabular-nums; }
+    .cg-tip { position: absolute; z-index: 5; min-width: 230px; max-width: 340px; background: #fff; border: 1px solid #e4e7ec; border-radius: 12px; box-shadow: 0 12px 28px rgba(16,24,40,.14); padding: 10px 12px; pointer-events: none; font-size: 12px; color: #344054; }
+    .cg-tip .th { font-weight: 700; color: #101828; margin-bottom: 6px; }
+    .cg-tip .tr, .cg-tip .te { display: flex; align-items: flex-start; gap: 8px; padding: 3px 0; }
+    .cg-tip .tr i { width: 10px; height: 10px; border-radius: 3px; margin-top: 3px; flex: none; }
+    .cg-tip span { flex: 1; } .cg-tip small { display: block; font-size: 11px; color: #98a2b3; }
+    .cg-tip b { font-variant-numeric: tabular-nums; color: #101828; white-space: nowrap; }
+    .cg-tip .tot { border-top: 1px solid #f0f2f5; margin-top: 4px; padding-top: 6px; }
+    .cg-tip .tot b { color: var(--brand); }
+    .cg-tip .tn { color: #98a2b3; }
+    /* passbook: pinned header + side explanation card */
+    .cap .cm-h { position: sticky; top: 0; z-index: 8; background: #fff; border-radius: 14px 14px 0 0; box-shadow: 0 -16px 0 0 #F4F7FD, -16px -16px 0 0 #F4F7FD; }
+    .cap .cm-t thead th { position: sticky; top: var(--cmh, 64px); z-index: 7; background: #fff; box-shadow: inset 0 -1px 0 #f0f2f5; }
+    .cm-split { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 12px; align-items: start; }
+    .cm-split.full { grid-template-columns: minmax(0, 1fr); }
+    .cm-side { position: sticky; top: 0; padding: 18px; max-height: calc(100vh / var(--app-zoom, 1) - 110px); overflow: auto; border-color: #eceef3; border-radius: 14px; animation: cgUp .35s cubic-bezier(.22,1,.36,1) both; }
+    .cm-r { cursor: pointer; }
+    .cm-r.on td { background: #f4f3ff !important; }
+    .cm-r.on td:first-child { box-shadow: inset 3px 0 0 var(--brand); }
+    .cm-side { --tint: #f4f3ff; --tint2: #e9e6ff; background: linear-gradient(180deg, var(--tint) 0%, #fff 260px); border-color: var(--tint2); transition: background .3s, border-color .3s; }
+    .cm-side:has(.cs-amt.in) { --tint: #ecfdf3; --tint2: #c9f0d9; }
+    .cm-side:has(.cs-amt.out) { --tint: #fef3f2; --tint2: #fbd5d1; }
+    .cm-side:has(.cs-amt.pay) { --tint: #effcf8; --tint2: #c3eee2; }
+    .cm-side:has(.cs-amt.kept) { --tint: #fff5ed; --tint2: #fcdcc4; }
+    .cm-side:has(.cs-amt.move) { --tint: #eff5ff; --tint2: #cfdffc; }
+    .cm-side .cs-short { background: rgba(255,255,255,.75); border: 1px solid var(--tint2); }
+    .cm-side .cs-bal { background: #fff; }
+    .cm-side .cs-h .cm-i { background: #fff; box-shadow: 0 1px 2px rgba(16,24,40,.06); }
+    .cs-empty { display: grid; justify-items: center; gap: 6px; text-align: center; padding: 40px 10px; color: #667085; font-size: 12.5px; }
+    .cs-empty svg { width: 26px; height: 26px; color: #c4c0fb; }
+    .cs-empty b { color: #101828; font-size: 14px; }
+    .cs-h { display: flex; gap: 12px; align-items: center; }
+    .cs-h b { display: block; font-size: 15px; color: #101828; }
+    .cs-h small { display: block; font-size: 12px; color: #667085; margin-top: 2px; }
+    .cs-amt { font-size: 26px; font-weight: 700; margin: 14px 0 4px; font-variant-numeric: tabular-nums; color: #101828; }
+    .cs-amt.in { color: #067647; } .cs-amt.out { color: #d92d20; } .cs-amt.pay, .cs-amt.kept { color: #0f8a6c; } .cs-amt.move { color: #2563eb; }
+    .cs-short { font-size: 13px; color: #344054; line-height: 1.5; margin: 0 0 16px; padding: 10px 12px; background: #f8f9fc; border-radius: 10px; }
+    .cs-t { font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #98a2b3; margin-bottom: 8px; }
+    .cs-steps { list-style: none; margin: 0; padding: 0; }
+    .cs-steps li { display: grid; grid-template-columns: 30px 1fr; gap: 10px; position: relative; padding-bottom: 14px; animation: cgUp .4s cubic-bezier(.22,1,.36,1) both; }
+    .cs-steps li:nth-child(2) { animation-delay: .06s; } .cs-steps li:nth-child(3) { animation-delay: .12s; } .cs-steps li:nth-child(4) { animation-delay: .18s; } .cs-steps li:nth-child(5) { animation-delay: .24s; }
+    .cs-steps li:not(:last-child)::before { content: ''; position: absolute; left: 14px; top: 30px; bottom: 0; width: 2px; background: #eceef3; }
+    .cs-dot { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #f4f3ff; color: var(--brand); }
+    .cs-dot svg { width: 15px; height: 15px; }
+    .cs-steps li.end .cs-dot { background: var(--brand); color: #fff; }
+    .cs-steps b { display: block; font-size: 13px; color: #101828; font-weight: 600; padding-top: 5px; }
+    .cs-steps small { display: block; font-size: 12px; color: #667085; margin-top: 2px; line-height: 1.45; }
+    .cs-bal { display: flex; align-items: center; gap: 10px; margin-top: 6px; padding: 12px; border: 1px solid #eceef3; border-radius: 12px; }
+    .cs-bal > div { flex: 1; } .cs-bal > svg { width: 16px; height: 16px; color: #98a2b3; }
+    .cs-bal span { display: block; font-size: 11px; color: #98a2b3; text-transform: uppercase; letter-spacing: .05em; }
+    .cs-bal b { font-size: 14px; color: #101828; font-variant-numeric: tabular-nums; } .cs-bal b.up { color: #067647; } .cs-bal b.down { color: #d92d20; }
+    @media (max-width: 1200px) { .cm-split { grid-template-columns: minmax(0, 1fr); } .cm-side { position: static; max-height: none; } }
     @media (max-width: 1100px) { .sboxes { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pb-hero { grid-template-columns: 1fr; } .pb-arrow { display: none; } }
   </style>
 </head>
@@ -565,12 +780,7 @@
               <label class="range" data-help="Show only activity between these dates"><i data-lucide="calendar" class="ic"></i><select id="range" aria-label="Dates">
                 <option value="all">All dates</option><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 3 months</option><option value="365">Last 12 months</option><option value="custom">Custom range…</option></select></label>
               <span class="dates" id="dates" hidden><input type="date" id="from" aria-label="From date"><span>to</span><input type="date" id="to" aria-label="To date"></span>
-              <details class="moref"><summary><i data-lucide="sliders-horizontal" class="ic"></i>More filters</summary><div class="moref-b"><select id="atype" aria-label="Activity type" data-help="Show only one type of activity, for example every unsubscription"></select>
-              <div class="seg" role="group" aria-label="Done by">
-                <button type="button" data-by="all" aria-pressed="true">Everyone</button>
-                <button type="button" data-by="person" aria-pressed="false" data-help="Done by a person on the team"><i data-lucide="user-round" class="ic"></i>Team</button>
-                <button type="button" data-by="system" aria-pressed="false" data-help="Done by the system on its own"><i data-lucide="cpu" class="ic"></i>Automatic</button>
-              </div></div></details>
+              <select id="by" aria-label="Done by"><option value="all">Everyone</option><option value="person">Manual · by the team</option><option value="system">System · automatic</option></select>
               <span class="count" id="count"></span>
             </div>
           </section>
@@ -666,7 +876,7 @@
   }
   // Activity type dropdown: every type in the data (within the dates and the category picked), grouped by category, with counts.
   function renderActSelect() {
-    const sel = document.getElementById('atype'), count = {};
+    const sel = document.getElementById('atype'); if (!sel) { F.act = 'all'; return; } const count = {};
     D.events.filter(e => inRange(e) && (F.cat === 'all' || e.category === F.cat)).forEach(e => count[e.action] = (count[e.action] || 0) + 1);
     const types = [...new Set(D.events.map(e => e.action))];
     if (F.act !== 'all' && !types.some(a => a === F.act && (F.cat === 'all' || D.events.some(e => e.action === a && e.category === F.cat)))) F.act = 'all';
@@ -777,20 +987,19 @@
   document.addEventListener('click', ev => {
     const t = ev.target;
     const cat = t.closest('[data-cat]'); if (cat) { F.cat = cat.closest('.sbox') && F.cat === cat.dataset.cat ? 'all' : cat.dataset.cat; renderStats(); renderAll(); return; }
-    const by = t.closest('[data-by]'); if (by) { F.by = by.dataset.by; document.querySelectorAll('[data-by]').forEach(b => b.setAttribute('aria-pressed', b === by)); renderFeed(); return; }
-    if (t.closest('#clear')) {
+        if (t.closest('#clear')) {
       Object.assign(F, { cat: 'all', act: 'all', sub: 'all', by: 'all', q: '' }); setRange('all'); renderStats();
       document.getElementById('q').value = ''; document.getElementById('sub').value = 'all';
-      document.querySelectorAll('[data-by]').forEach(b => b.setAttribute('aria-pressed', b.dataset.by === 'all')); renderAll(); return;
+      document.getElementById('by').value = 'all'; renderAll(); return;
     }
     if (t.closest('#more')) { LIMIT += PAGE; renderFeed(true); return; }
     const e = t.closest('[data-ev]'); if (e) { pick(e.dataset.ev, false, true); return; }
-    const pk = t.closest('[data-pick]'); if (pk) { if (!VISIBLE.includes(pk.dataset.pick)) { Object.assign(F, { cat: 'all', act: 'all', by: 'all', q: '' }); setRange('all'); renderStats(); document.getElementById('q').value = ''; document.querySelectorAll('[data-by]').forEach(b => b.setAttribute('aria-pressed', b.dataset.by === 'all')); renderAll(); } while (!VISIBLE.includes(pk.dataset.pick) && HIDDEN) { LIMIT += PAGE; renderFeed(true); } pick(pk.dataset.pick, true); return; }
+    const pk = t.closest('[data-pick]'); if (pk) { if (!VISIBLE.includes(pk.dataset.pick)) { Object.assign(F, { cat: 'all', act: 'all', by: 'all', q: '' }); setRange('all'); renderStats(); document.getElementById('q').value = ''; document.getElementById('by').value = 'all'; renderAll(); } while (!VISIBLE.includes(pk.dataset.pick) && HIDDEN) { LIMIT += PAGE; renderFeed(true); } pick(pk.dataset.pick, true); return; }
     const cp = t.closest('[data-copy]'); if (cp) { navigator.clipboard?.writeText(cp.dataset.copy); cp.innerHTML = icon('check') + 'Copied'; refreshIcons(); return; }
   });
   document.getElementById('q').addEventListener('input', e => { F.q = e.target.value.trim().toLowerCase(); renderFeed(); });
   document.getElementById('sub').addEventListener('change', e => { F.sub = e.target.value; renderJourney(); renderFeed(); });
-  document.getElementById('atype').addEventListener('change', e => { F.act = e.target.value; renderFeed(); });
+  document.getElementById('by').addEventListener('change', e => { F.by = e.target.value; renderFeed(); });
   // Date range: presets, or Custom with from/to.
   function setRange(v) {
     const today = new Date(), back = n => { const d = new Date(today); d.setDate(d.getDate() - n); return isoDay(d); };
@@ -858,13 +1067,13 @@
     }
     const sold = (s.trades || []).filter(t => t.sell_date && t.status !== 'OPEN' && typeof t.net_profit === 'number');
     const paid = +sub?.profit_paid_out || 0, pos = sold.filter(t => t.net_profit > 0), posTot = pos.reduce((a, t) => a + t.net_profit, 0);
-    const list = comp ? sold.map(t => [dOnly(t.sell_date), t.net_profit]) : paid > 0 && posTot ? pos.map(t => [dOnly(t.sell_date), paid * t.net_profit / posTot]) : [];
+    const list = comp ? sold.map(t => [dOnly(t.sell_date), t.net_profit, t]) : paid > 0 && posTot ? pos.map(t => [dOnly(t.sell_date), paid * t.net_profit / posTot, t]) : [];
     const m = new Map();
-    list.forEach(([d, v]) => { const k = d.slice(0, 7); if (!m.has(k)) m.set(k, { d, v: 0, n: 0 }); const g = m.get(k); g.v += v; g.n++; if (d > g.d) g.d = d; });
+    list.forEach(([d, v, t]) => { const k = d.slice(0, 7); if (!m.has(k)) m.set(k, { d, v: 0, n: 0, ts: [] }); const g = m.get(k); g.v += v; g.n++; g.ts.push({ t, v }); if (d > g.d) g.d = d; });
     [...m.entries()].sort().forEach(([k, g]) => {
       const mon = new Date(`${k}-01T00:00:00`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
       const lbl = `${plural(g.n, 'sale')} in ${mon}`;
-      out.push(comp ? { type: 'reinvest', date: g.d, amount: R2(g.v), label: lbl, n: g.n, mon } : { type: 'payout', date: g.d, amount: -R2(g.v), label: lbl, n: g.n, mon, to, monthly: true });
+      out.push(comp ? { type: 'reinvest', date: g.d, amount: R2(g.v), label: lbl, n: g.n, mon, ts: g.ts } : { type: 'payout', date: g.d, amount: -R2(g.v), label: lbl, n: g.n, mon, to, monthly: true, ts: g.ts });
     });
     return out;
   }
@@ -1050,9 +1259,9 @@
   }
 
   // ---------- capital movements: passbook ----------
-  const CF = { grp: 'all', sub: 'all', fy: 'all', q: '', lim: 80 };
+  const CF = { grp: 'all', sub: 'all', fy: 'all', from: '', to: '', graph: false, sel: '', q: '', lim: 80 };
   let CAP = null, CAPPTS = [];
-  const GRP = [['all', 'Everything'], ['in', 'Funds in'], ['out', 'Funds out'], ['move', 'Moves'], ['profit', 'Profit']];
+  const GRP = [['all', 'Everything'], ['in', 'Funds in'], ['out', 'Payouts'], ['move', 'Moves'], ['profit', 'Compounding']];
   const G_ICON = { in: 'arrow-down-left', move: 'arrow-left-right', out: 'landmark', payout: 'banknote', kept: 'refresh-ccw', sched: 'calendar-clock' };
   const fyOf = d => { const y = +d.slice(0, 4), m = +d.slice(5, 7); const s = m >= 4 ? y : y - 1; return `FY ${s}-${String(s + 1).slice(2)}`; };
   const cmp = v => { const a = Math.abs(v); return (v < 0 ? '−' : '') + (a >= 1e7 ? '₹' + R2(a / 1e7) + ' Cr' : a >= 1e5 ? '₹' + R2(a / 1e5) + ' L' : a >= 1e3 ? '₹' + R2(a / 1e3) + 'K' : '₹' + Math.round(a)); };
@@ -1084,8 +1293,8 @@
       }
       used.add(i);
       const counts = !['payout', 'kept'].includes(r.grp);
-      if (counts) bal = R2(bal + r.amount + (pair ? pair.amount : 0));
-      out.push({ r, pair, bal: all ? bal : r.bal, counts });
+      if (counts) bal = all ? R2(bal + r.amount + (pair ? pair.amount : 0)) : (r.bal ?? bal);
+      out.push({ r, pair, bal, counts });
     });
     return out.reverse();
   }
@@ -1094,12 +1303,216 @@
     if (x.pair) { const [f, t] = r.amount < 0 ? [r.sub, x.pair.sub] : [x.pair.sub, r.sub]; return ['Moved between plans', `${f} → ${t}${x.pair.date !== r.date ? ` · arrived ${longDay(x.pair.date)}` : ''}`]; }
     return {
       funding: ['Started the plan', 'First investment from the bank'],
-      top_up: ['Added more funds', r.tu?.mode_label || 'Top-up from the bank'],
+      top_up: ['Top-up', `New funds from the bank${r.tu?.mode_label ? ' · ' + r.tu.mode_label.toLowerCase() : ''}${r.tu?.before && r.tu?.after ? ` (${r.tu.before.units} → ${r.tu.after.units} units)` : ''}`],
       move_in: ['Moved in', `from ${rel}`], move_out: ['Moved out', `to ${rel}`],
       withdrawal: ['Capital paid back', 'sent to the bank'], refund: ['Capital paid back', 'sent to the bank'],
       payout: [r.pending ? 'Profit to be paid' : 'Profit paid', `${r.label}${r.to && r.to !== "Client's bank" ? ' · as ' + r.to.toLowerCase() : ' · to the bank'}`],
-      reinvest: ['Profit kept invested', `${r.label} · compounding`],
+      reinvest: ['Compounding', `Profit kept invested · ${r.label}`],
     }[r.type] || [CAP_TYPE[r.type]?.[0] || r.type, r.label || ''];
+  }
+  const CM_CLOSED = new Set(); let CM_PTS = [];
+  function cmChart(book) {
+    const pts = []; book.slice().reverse().filter(x => x.counts).forEach(x => { const t = +new Date(x.r.date + 'T00:00:00'); const l = pts[pts.length - 1]; if (l && l.t === t) { l.v = x.bal; l.xs.push(x); } else pts.push({ t, v: x.bal, xs: [x] }); });
+    CM_PTS = [];
+    if (!pts.length) return '<div class="empty">No capital movements yet.</div>';
+    const W = 1000, H = 200, L = 70, R = 16, T = 14, B = 28;
+    const t0 = pts[0].t - 864e5 * 5, t1 = Math.max(+new Date((CAP.asOf || isoDay(new Date())) + 'T00:00:00'), pts[pts.length - 1].t + 864e5 * 5);
+    const mx = Math.max(...pts.map(p => p.v), 1), mag = 10 ** Math.floor(Math.log10(mx / 4)), step = [1, 2, 2.5, 5, 10].find(m => m * mag >= mx / 4) * mag, hi = Math.ceil(mx * 1.08 / step) * step;
+    const X = t => L + (t - t0) / (t1 - t0) * (W - L - R), Y = v => T + (1 - v / hi) * (H - T - B);
+    let d = `M${X(t0)},${Y(0)}`; pts.forEach(p => d += `H${X(p.t)}V${Y(p.v)}`); d += `H${X(t1)}`;
+    const grid = Array.from({ length: Math.round(hi / step) + 1 }, (_, i) => i * step).map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="cm-g"/><text x="${L - 10}" y="${Y(v) + 4}" text-anchor="end" class="cm-l">${esc(cmp(v))}</text>`).join('');
+    const span = (t1 - t0) / 864e5, yrs = span > 700, ticks = [], s0 = new Date(t0); s0.setDate(1); if (yrs) s0.setMonth(0);
+    for (let c = new Date(s0); +c <= t1; yrs ? c.setFullYear(c.getFullYear() + 1) : c.setMonth(c.getMonth() + (span > 200 ? 2 : 1))) if (+c >= t0) ticks.push(+c);
+    const xl = ticks.map(t => `<text x="${X(t)}" y="${H - 8}" text-anchor="middle" class="cm-l">${esc(new Date(t).toLocaleDateString('en-GB', yrs ? { year: 'numeric' } : { month: 'short', year: '2-digit' }))}</text>`).join('');
+    const dots = pts.map(p => { const g = p.xs.some(x => x.r.grp === 'out') ? 'out' : p.xs.some(x => x.r.grp === 'in') ? 'in' : 'move'; CM_PTS.push({ x: X(p.t), y: Y(p.v), p }); return `<circle cx="${X(p.t)}" cy="${Y(p.v)}" r="3.5" class="cm-dot ${g}"/>`; }).join('');
+    return `<div class="cm-plot" id="cm-plot"><svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="cmg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#564bf3" stop-opacity=".16"/><stop offset="1" stop-color="#564bf3" stop-opacity="0"/></linearGradient></defs>${grid}${xl}
+      <path d="${d}V${Y(0)}H${X(t0)}Z" fill="url(#cmg)"/><path d="${d}" fill="none" stroke="#564bf3" stroke-width="2.2" stroke-linejoin="round"/>
+      <line id="cm-guide" x1="0" x2="0" y1="${T}" y2="${H - B}" class="cm-guide" visibility="hidden"/>${dots}<circle id="cm-hot" r="6" class="cm-hot" visibility="hidden"/></svg><div class="cm-tip" id="cm-tip" hidden></div></div>`;
+  }
+  function cmHover() {
+    const plot = document.getElementById('cm-plot'); if (!plot || !CM_PTS.length) return;
+    const svg = plot.querySelector('svg'), tip = document.getElementById('cm-tip'), g = document.getElementById('cm-guide'), hot = document.getElementById('cm-hot');
+    plot.onmousemove = e => {
+      const r = svg.getBoundingClientRect(), vx = (e.clientX - r.left) / r.width * 1000;
+      const k = CM_PTS.reduce((b, q) => Math.abs(q.x - vx) < Math.abs(b.x - vx) ? q : b);
+      g.setAttribute('x1', k.x); g.setAttribute('x2', k.x); g.setAttribute('visibility', 'visible');
+      hot.setAttribute('cx', k.x); hot.setAttribute('cy', k.y); hot.setAttribute('visibility', 'visible');
+      tip.innerHTML = `<div class="ct-d">${esc(longDay(k.p.xs[0].r.date))}</div><div class="ct-v">${esc(inrFull(k.p.v))}<small> working</small></div>` + k.p.xs.map(x => { const [w, s] = pbWhat(x); return `<div class="ct-r"><span>${esc(w)} · ${esc(x.pair ? s : x.r.sub)}</span><b>${x.r.amount < 0 && !x.pair ? '−' : x.pair ? '' : '+'}${esc(inrFull(Math.abs(x.r.amount)))}</b></div>`; }).join('');
+      tip.hidden = false;
+      const left = k.x / 1000 * r.width, w = tip.offsetWidth;
+      tip.style.left = (left + 14 + w > r.width ? Math.max(0, left - w - 14) : left + 14) + 'px';
+      tip.style.top = Math.max(0, k.y / 200 * r.height - 20) + 'px';
+    };
+    plot.onmouseleave = () => { tip.hidden = true; g.setAttribute('visibility', 'hidden'); hot.setAttribute('visibility', 'hidden'); };
+  }
+  // ---------- graph view of the passbook: two plain charts a new user can read at a glance ----------
+  const GV = { in: ['Put in', 'From the bank: first investment and top-ups'], pay: ['Paid to you', 'Profit and capital sent to the bank'], kept: ['Compounded', 'Profit kept invested — not sent to the bank'] };
+  const axisL = v => v >= 1e7 ? R2(v / 1e7) + ' Cr' : v >= 1e5 ? R2(v / 1e5) + ' L' : v >= 1e3 ? R2(v / 1e3) + 'K' : String(Math.round(v));
+  const niceMax = v => { if (v <= 0) return 1; v *= 1.04; const p = 10 ** Math.floor(Math.log10(v)), n = v / p; return ([1, 1.2, 1.6, 2, 2.4, 3, 4, 5, 6, 8, 10].find(s => n <= s) || 10) * p; };
+  let CG_DATA = null;
+  function cmGraph(book, inFy) {
+    const asc = book.filter(inFy).slice().reverse();
+    if (!asc.length) return `<div class="empty">${icon('search-x')}<div>Nothing in these dates.</div></div>`;
+    const first = asc[0].r.date, last = asc[asc.length - 1].r.date;
+    const months = (+last.slice(0, 4) - +first.slice(0, 4)) * 12 + (+last.slice(5, 7) - +first.slice(5, 7)) + 1;
+    const byMonth = CF.fy !== 'all' || months <= 18;
+    const keyOf = d => byMonth ? d.slice(0, 7) : fyOf(d);
+    const labOf = k => byMonth ? new Date(k + '-01T00:00:00').toLocaleDateString('en-GB', { month: 'short', year: '2-digit' }) : k.replace('FY ', '');
+    const keys = []; if (byMonth) { let y = +first.slice(0, 4), m = +first.slice(5, 7); for (let i = 0; i < months; i++) { keys.push(`${y}-${String(m).padStart(2, '0')}`); if (++m > 12) { m = 1; y++; } } }
+    const B = new Map(); (byMonth ? keys : [...new Set(asc.map(x => keyOf(x.r.date)))]).forEach(k => B.set(k, { in: 0, pay: 0, kept: 0, profit: 0, back: 0, n: 0 }));
+    asc.forEach(x => { const r = x.r, b = B.get(keyOf(r.date)); if (!b || x.pair || r.grp === 'move') return; const a = Math.abs(r.amount); b.n++;
+      if (r.grp === 'in') b.in += a; else if (r.grp === 'payout') { b.pay += a; b.profit += a; } else if (r.grp === 'out') { b.pay += a; b.back += a; } else if (r.grp === 'kept') b.kept += r.amount; });
+    const has = { in: [...B.values()].some(b => b.in), pay: [...B.values()].some(b => b.pay), kept: [...B.values()].some(b => b.kept) };
+    const ser = ['in', 'pay', 'kept'].filter(s => has[s]);
+    const tot = s => R2([...B.values()].reduce((a, b) => a + b[s], 0));
+    // chart 1: grouped bars per year (or month)
+    const W = 1100, H = 280, L = 64, Rr = 12, T = 16, Bt = 34, pw = W - L - Rr, ph = H - T - Bt;
+    const ks = [...B.keys()], max = niceMax(Math.max(1, ...ks.flatMap(k => ser.map(s => B.get(k)[s])))), y = v => T + ph - v / max * ph;
+    const slot = pw / ks.length, gap = Math.max(2, Math.min(8, slot * 0.06)), bw = Math.max(3, Math.min(34, (slot * 0.72 - gap * (ser.length - 1)) / ser.length));
+    const every = Math.ceil(ks.length / 14);
+    let bars = '';
+    ks.forEach((k, i) => { const b = B.get(k), x0 = L + i * slot + (slot - (bw * ser.length + gap * (ser.length - 1))) / 2;
+      bars += `<g class="cg-col" data-i="${i}"><rect class="cg-hit" x="${L + i * slot + 2}" y="${T}" width="${slot - 4}" height="${ph}" rx="10"/>`;
+      ser.forEach((s, j) => { const v = Math.max(0, b[s]); if (!v) return; const h = Math.max(2, ph - (y(v) - T)), x = x0 + j * (bw + gap), r = Math.min(5, bw / 2, h);
+        bars += `<path class="cg-b ${s}" style="--d:${Math.min(i, 24) * 45 + j * 90}ms" fill="url(#cgg-${s})" d="M${x},${T + ph}V${T + ph - h + r}Q${x},${T + ph - h} ${x + r},${T + ph - h}H${x + bw - r}Q${x + bw},${T + ph - h} ${x + bw},${T + ph - h + r}V${T + ph}Z"/>`; });
+      bars += `<text class="cg-x" x="${L + i * slot + slot / 2}" y="${H - 12}" text-anchor="middle">${i % every === 0 ? esc(labOf(k)) : ''}</text></g>`; });
+    const gdef = `<defs>${[['in', '#5aa2f0', '#1f6fd1'], ['pay', '#2fd6b0', '#00a383'], ['kept', '#ff9a5c', '#e8611f']].map(([k, a, b]) => `<linearGradient id="cgg-${k}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join('')}<linearGradient id="cgg-area" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#564bf3" stop-opacity=".22"/><stop offset=".7" stop-color="#564bf3" stop-opacity=".04"/><stop offset="1" stop-color="#564bf3" stop-opacity="0"/></linearGradient><filter id="cgg-glow" x="-5%" y="-30%" width="110%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#564bf3" flood-opacity=".28"/></filter></defs>`;
+    const grid = [0, .25, .5, .75, 1].map(f => `<line class="cg-g${f ? '' : ' base'}" x1="${L}" x2="${W - Rr}" y1="${y(max * f)}" y2="${y(max * f)}"/><text class="cg-y" x="${L - 10}" y="${y(max * f) + 4}" text-anchor="end">₹${axisL(max * f)}</text>`).join('');
+    // chart 2: capital over time (step line)
+    const pts = []; asc.filter(x => x.counts).forEach(x => { const l = pts[pts.length - 1]; if (l && l.d === x.r.date) { l.v = x.bal; l.xs.push(x); } else pts.push({ d: x.r.date, v: x.bal, xs: [x] }); });
+    const t0 = +new Date(first + 'T00:00:00'), t1 = Math.max(+new Date(last + 'T00:00:00'), t0 + 864e5), H2 = 240, ph2 = H2 - T - Bt;
+    const cmax = niceMax(Math.max(1, ...pts.map(p => p.v))), tx = d => L + (+new Date(d + 'T00:00:00') - t0) / (t1 - t0) * pw, ty = v => T + ph2 - v / cmax * ph2;
+    let line = '', area = '';
+    const prev = book.find(x => x.counts && x.r.date < first)?.bal || 0;
+    if (pts.length) {
+      // smooth curve through every point (monotone, so it never overshoots a real balance)
+      const P = [[L, ty(prev)]]; pts.forEach(q => { const x = tx(q.d), y = ty(q.v), l = P[P.length - 1]; if (x - l[0] < 1) { l[1] = y; if (P.length === 1) l[0] = x; } else P.push([x, y]); });
+      if (W - Rr - P[P.length - 1][0] >= 1) P.push([W - Rr, P[P.length - 1][1]]);
+      const n = P.length, dx = [], m = [], tg = [];
+      for (let i = 0; i < n - 1; i++) { dx[i] = P[i + 1][0] - P[i][0]; m[i] = (P[i + 1][1] - P[i][1]) / dx[i]; }
+      for (let i = 0; i < n; i++) tg[i] = i === 0 ? (m[0] || 0) : i === n - 1 ? m[n - 2] : m[i - 1] * m[i] <= 0 ? 0 : 3 * (dx[i - 1] + dx[i]) / ((2 * dx[i] + dx[i - 1]) / m[i - 1] + (dx[i] + 2 * dx[i - 1]) / m[i]);
+      let p = `M${P[0][0]},${P[0][1]}`;
+      for (let i = 0; i < n - 1; i++) { const h = dx[i] / 3; p += `C${P[i][0] + h},${P[i][1] + tg[i] * h} ${P[i + 1][0] - h},${P[i + 1][1] - tg[i + 1] * h} ${P[i + 1][0]},${P[i + 1][1]}`; }
+      line = p; area = `${p}V${T + ph2}H${P[0][0]}Z`;
+    }
+    const grid2 = [0, .25, .5, .75, 1].map(f => `<line class="cg-g${f ? '' : ' base'}" x1="${L}" x2="${W - Rr}" y1="${ty(cmax * f)}" y2="${ty(cmax * f)}"/><text class="cg-y" x="${L - 10}" y="${ty(cmax * f) + 4}" text-anchor="end">₹${axisL(cmax * f)}</text>`).join('');
+    const yrs = []; for (let yy = +first.slice(0, 4); yy <= +last.slice(0, 4) + 1; yy++) yrs.push(yy);
+    const xt = (months <= 18 ? keys.map(k => k + '-01') : yrs.map(yy => yy + '-01-01')).filter(d => { const t = +new Date(d + 'T00:00:00'); return t >= t0 && t <= t1; });
+    const ev2 = Math.ceil(xt.length / 12);
+    const xlab = xt.map((d, i) => i % ev2 ? '' : `<text class="cg-x" x="${tx(d)}" y="${H2 - 12}" text-anchor="middle">${esc(months <= 18 ? new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { month: 'short', year: '2-digit' }) : d.slice(0, 4))}</text>`).join('');
+    const dots = pts.map((q, i) => `<circle class="cg-d" style="--d:${900 + Math.round(i / Math.max(1, pts.length - 1) * 700)}ms" cx="${tx(q.d)}" cy="${ty(q.v)}" r="4"/>`).join('');
+    CG_DATA = { B, ks, ser, labOf, pts, byMonth, W, px: pts.map(q => tx(q.d)), py: pts.map(q => ty(q.v)), L, xe: W - Rr };
+    const now = pts.length ? pts[pts.length - 1].v : 0;
+    const leg = ser.map(s => `<span class="cg-lg"><i class="${s}"></i><b>${GV[s][0]}</b><em>${esc(inrFull(tot(s)))}</em><small>${GV[s][1]}</small></span>`).join('');
+    return `<div class="cg">
+      <div class="cg-sec">
+        <div class="cg-h"><b>Money in and out, ${byMonth ? 'month by month' : 'year by year'}</b><small>Each group of bars is one ${byMonth ? 'month' : 'financial year (April to March)'}. Point at a ${byMonth ? 'month' : 'year'} to see the exact amounts.</small></div>
+        <div class="cg-legend">${leg}</div>
+        <div class="cg-w" id="cg1"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Money put in, paid to you and compounded per ${byMonth ? 'month' : 'year'}">${gdef}${grid}${bars}</svg><div class="cg-tip" hidden></div></div>
+      </div>
+      <div class="cg-sec">
+        <div class="cg-h"><b>Your capital over time</b><small>The money working in the account. It goes up when funds are added and down when capital is paid back. Profit paid out or compounded does not change it.</small></div>
+        <div class="cg-now"><span>Now</span><b>${esc(inrFull(now))}</b></div>
+        <div class="cg-w" id="cg2"><svg viewBox="0 0 ${W} ${H2}" role="img" aria-label="Capital over time">${gdef}${grid2}<path class="cg-a" fill="url(#cgg-area)" d="${area}"/><path class="cg-l" pathLength="1" filter="url(#cgg-glow)" d="${line}"/>${xlab}${dots}<line class="cg-gd" x1="0" x2="0" y1="${T}" y2="${T + ph2}"/><circle class="cg-fd" r="6.5" cx="-20" cy="-20"/><rect class="cg-hit2" x="${L}" y="${T}" width="${pw}" height="${ph2}"/></svg><div class="cg-tip" hidden></div></div>
+      </div>
+    </div>`;
+  }
+  function cgTip(w, html, ev) {
+    const tp = w.querySelector('.cg-tip'), r = w.getBoundingClientRect(), z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--app-zoom')) || 1;
+    tp.innerHTML = html; tp.hidden = false;
+    const x = (ev.clientX - r.left) / z, yy = (ev.clientY - r.top) / z, tw = tp.offsetWidth, ww = w.offsetWidth;
+    tp.style.left = Math.min(Math.max(8, x + 14), ww - tw - 8) + 'px'; tp.style.top = Math.max(0, yy - tp.offsetHeight - 12) + 'px';
+    if (x + 14 + tw > ww - 8) tp.style.left = Math.max(8, x - tw - 14) + 'px';
+  }
+  document.addEventListener('mousemove', ev => {
+    const w = ev.target.closest?.('#cg1, #cg2'); if (!w || !CG_DATA) { document.querySelectorAll('.cg-tip').forEach(t => t.hidden = true); document.querySelectorAll('.cg-col.on, .cg-w.hov').forEach(e => e.classList.remove('on', 'hov')); return; }
+    const D = CG_DATA;
+    document.querySelectorAll('#cg1, #cg2').forEach(o => { if (o !== w) { o.classList.remove('hov'); o.querySelector('.cg-tip').hidden = true; o.querySelectorAll('.cg-col.on').forEach(e => e.classList.remove('on')); } });
+    if (w.id === 'cg1') { const h = ev.target.closest('.cg-col'); w.querySelectorAll('.cg-col.on').forEach(e => e !== h && e.classList.remove('on'));
+      w.classList.toggle('hov', !!h); if (!h) { w.querySelector('.cg-tip').hidden = true; return; } h.classList.add('on');
+      const k = D.ks[+h.dataset.i], b = D.B.get(k);
+      const row = (s, v, sub) => `<div class="tr"><i class="${s}"></i><span>${GV[s][0]}${sub ? `<small>${sub}</small>` : ''}</span><b>${v ? esc(inrFull(R2(v))) : '—'}</b></div>`;
+      cgTip(w, `<div class="th">${esc(D.byMonth ? new Date(k + '-01T00:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : k)}</div>${D.ser.map(s => row(s, b[s], s === 'pay' && b.pay ? [b.profit ? `${cmp(b.profit)} profit` : '', b.back ? `${cmp(b.back)} capital` : ''].filter(Boolean).join(' + ') : '')).join('')}${b.n ? '' : '<div class="tn">Nothing happened</div>'}`, ev); return; }
+    const svg = w.querySelector('svg'), sr = svg.getBoundingClientRect(), sx = (ev.clientX - sr.left) / sr.width * D.W;
+    let pi = -1; D.px.forEach((x, i) => { if (x <= sx + 6) pi = i; });
+    const gd = w.querySelector('.cg-gd'), fd = w.querySelector('.cg-fd');
+    if (pi < 0 || sx < D.L - 4 || sx > D.xe + 4) { w.querySelector('.cg-tip').hidden = true; w.classList.remove('hov'); return; }
+    w.classList.add('hov'); gd.setAttribute('x1', D.px[pi]); gd.setAttribute('x2', D.px[pi]); fd.setAttribute('cx', D.px[pi]); fd.setAttribute('cy', D.py[pi]);
+    const p = D.pts[pi];
+    cgTip(w, `<div class="th">${esc(longDay(p.d))}</div>${p.xs.map(x => { const [t, s] = pbWhat(x); return `<div class="te"><span>${esc(t)}${x.r.sub && !x.pair ? ` · ${esc(x.r.sub)}` : ''}<small>${esc(s)}</small></span><b>${x.pair ? '' : (x.r.amount > 0 ? '+' : '−') + esc(cmp(Math.abs(x.r.amount)))}</b></div>`; }).join('')}<div class="tr tot"><span>Capital after</span><b>${esc(inrFull(p.v))}</b></div>`, ev);
+  });
+  // ---------- passbook detail: explains one entry step by step ----------
+  const cmKey = x => `${x.r.date}|${x.r.type}|${x.r.sub}|${x.r.amount}`;
+  let CM_LIST = [], CM_ALL = true;
+  function cmDetail(x) {
+    if (!x) return `<div class="cs-empty">${icon('mouse-pointer-click')}<b>Pick an entry</b><span>Click any row in the passbook to see what happened, step by step.</span></div>`;
+    const r = x.r, all = CM_ALL, [what, sub] = pbWhat(x), A = Math.abs(r.amount), d = longDay(r.date);
+    const kind = x.pair || r.grp === 'move' ? 'move' : r.grp;
+    const chg = x.counts ? (x.pair ? 0 : r.amount) : 0, after = x.bal, before = R2(after - (all ? chg : x.counts ? r.amount : 0));
+    const capName = all ? 'Capital in all subscriptions' : `Capital in ${r.sub}`;
+    const rp = (v, c = '') => `<b class="${c}">${esc(inrFull(R2(v)))}</b>`;
+    const S = [], step = (ic, t, s = '', c = '') => S.push(`<li class="${c}"><span class="cs-dot">${icon(ic)}</span><div><b>${t}</b>${s ? `<small>${s}</small>` : ''}</div></li>`);
+    let short = '', sign = '', amtCls = kind;
+    const rot = r.rot, ov = rot?.overview || {}, po = rot?.payout || {};
+    const rotSteps = () => {
+      step('shopping-cart', `Bought ${plural(ov.stocks || rot.stocks?.length || 0, 'stock')} on ${esc(longDay(ov.buy_date))}`, `Spent ${esc(inrFull(ov.buy_amt))}${ov.buy_charges ? ` + ${esc(inrFull(ov.buy_charges))} charges` : ''} · rotation ${rot.rotation} of ${esc(r.sub)}`);
+      step('trending-up', `Sold them on ${esc(longDay(ov.sell_date))}`, `Got ${esc(inrFull(ov.sell_amt))}${ov.sell_charges ? ` − ${esc(inrFull(ov.sell_charges))} charges` : ''}${typeof ov.return_pct === 'number' ? ` · ${R2(ov.return_pct)}% return` : ''}`);
+      step('calculator', `Profit after charges: ${esc(inrFull(ov.net_profit))}`, `Sale ${esc(inrFull(ov.sell_amt))} − buy ${esc(inrFull(ov.buy_amt))} − all charges`);
+    };
+    const saleSteps = () => {
+      const ts = (r.ts || []).slice().sort((a, b) => b.v - a.v);
+      step('trending-up', `${plural(r.n || ts.length, 'stock')} sold at a profit in ${esc(r.mon || '')}`, ts.length ? ts.slice(0, 4).map(o => `${esc(o.t.stock_name)} ${esc(cmp(o.t.net_profit))}`).join(' · ') + (ts.length > 4 ? ` · +${ts.length - 4} more` : '') : '');
+    };
+    if (x.pair) {
+      const [f, t] = r.amount < 0 ? [r, x.pair] : [x.pair, r];
+      sign = ''; short = `${inrFull(A)} moved from ${f.sub} to ${t.sub}. No money left the account, so the total capital did not change.`;
+      step('log-out', `${esc(inrFull(A))} taken out of ${esc(f.sub)}`, esc(longDay(f.date)));
+      step('log-in', `Put into ${esc(t.sub)}`, esc(longDay(t.date)) + (t.date !== f.date ? ' · arrived later' : ''));
+      step('scale', 'Total capital stays the same', `${esc(inrFull(after))} before and after`, 'end');
+    } else if (r.type === 'funding') {
+      sign = '+'; short = `The client started ${r.sub} with ${inrFull(A)} from the bank.`;
+      step('landmark', `Client sent ${esc(inrFull(A))} from the bank`, esc(d));
+      step('play', `${esc(r.sub)} started with this money`, 'This is the first investment of the subscription');
+      step('wallet', `${capName}: ${esc(inrFull(after))}`, before ? `was ${esc(inrFull(before))}` : '', 'end');
+    } else if (r.type === 'top_up') {
+      const tu = r.tu || {}; sign = '+'; short = `The client added ${inrFull(A)} of new money to ${r.sub}${tu.mode_label ? ` as ${tu.mode_label.toLowerCase()}` : ''}.`;
+      step('landmark', `Client sent ${esc(inrFull(A))} from the bank`, esc(d));
+      step('plus', `Added to ${esc(r.sub)}${tu.mode_label ? ` — ${esc(tu.mode_label.toLowerCase())}` : ''}`, tu.before && tu.after ? `${tu.before.units} → ${tu.after.units} units of ${esc(inrFull(tu.after.unit_size))} · ${esc(inrFull(tu.before.capital))} → ${esc(inrFull(tu.after.capital))}` : '');
+      step('wallet', `${capName}: ${esc(inrFull(after))}`, `went up from ${esc(inrFull(before))}`, 'end');
+    } else if (r.type === 'move_in' || r.type === 'move_out') {
+      const out = r.type === 'move_out'; sign = out ? '−' : '+'; short = `${inrFull(A)} moved ${out ? 'out of' : 'into'} ${r.sub} ${out ? 'to' : 'from'} ${r.related || 'another subscription'}. It stays with the client.`;
+      step(out ? 'log-out' : 'log-in', `${esc(inrFull(A))} moved ${out ? 'out to' : 'in from'} ${esc(r.related || 'another subscription')}`, esc(d));
+      step('wallet', `${capName}: ${esc(inrFull(after))}`, `was ${esc(inrFull(before))}`, 'end');
+    } else if (r.grp === 'out') {
+      sign = '−'; short = `${inrFull(A)} of capital was taken out of ${r.sub} and sent to the client's bank.`;
+      step('log-out', `${esc(inrFull(A))} capital taken out of ${esc(r.sub)}`, esc(d));
+      step('landmark', "Sent to the client's bank", '');
+      step('wallet', `${capName}: ${esc(inrFull(after))}`, `went down from ${esc(inrFull(before))}`, 'end');
+    } else if (r.grp === 'payout') {
+      sign = '−'; amtCls = 'pay';
+      if (rot) { rotSteps(); step('landmark', `${r.pending ? 'To be paid' : 'Paid'} ${esc(inrFull(A))} to ${esc(r.to && r.to !== "Client's bank" ? r.to.toLowerCase() : 'the bank')}`, po.paid_on ? `on ${esc(longDay(po.paid_on))}` : (r.pending ? 'not paid yet' : '')); }
+      else { saleSteps(); step('landmark', `${r.pending ? 'To be paid' : 'Paid'} ${esc(inrFull(A))} to ${esc(r.to && r.to !== "Client's bank" ? r.to.toLowerCase() : 'the bank')}`, 'This month’s share of the profit paid out'); }
+      step('scale', 'Capital did not change', `${esc(inrFull(after))} — only the profit was paid, the capital keeps working`, 'end');
+      short = `${r.sub} made a profit${rot ? ` in rotation ${rot.rotation}` : ` in ${r.mon || 'this month'}`}, and ${inrFull(A)} of it was ${r.pending ? 'due to be' : ''} sent to the client.`;
+    } else if (r.grp === 'kept') {
+      sign = r.amount < 0 ? '−' : '+';
+      if (rot) rotSteps(); else saleSteps();
+      step('refresh-ccw', `${esc(inrFull(A))} ${r.amount < 0 ? 'loss taken from' : 'kept invested in'} ${esc(r.sub)}`, 'Compounding plan: profit is not paid out, it is used for the next buys');
+      step('scale', 'Capital figure did not change', `${esc(inrFull(after))} — compounding grows the money at work, not the capital put in`, 'end');
+      short = r.amount < 0 ? `${r.sub} had a loss of ${inrFull(A)} on these sales.` : `${r.sub} made ${inrFull(A)} profit and kept it invested instead of paying it out.`;
+    } else { sign = r.amount < 0 ? '−' : '+'; short = sub; step('circle', esc(what), esc(sub)); }
+    return `<div class="cs-h"><span class="cm-i ${kind}">${icon(G_ICON[kind] || 'circle')}</span><div><b>${esc(what)}</b><small>${esc(d)}${!x.pair ? ` · ${esc(r.sub)}` : ''}</small></div></div>
+      <div class="cs-amt ${amtCls}">${sign}${esc(inrFull(A))}</div>
+      <p class="cs-short">${esc(short)}</p>
+      <div class="cs-t">How it happened</div>
+      <ol class="cs-steps">${S.join('')}</ol>
+      <div class="cs-bal"><div><span>Capital before</span><b>${esc(inrFull(before))}</b></div>${icon('arrow-right')}<div><span>Capital after</span><b class="${after > before ? 'up' : after < before ? 'down' : ''}">${esc(inrFull(after))}</b></div></div>`;
+  }
+  function cmPick(k) {
+    CF.sel = k; const x = CM_LIST.find(y => cmKey(y) === k), side = document.getElementById('cmside');
+    document.querySelectorAll('#cap .cm-r.on').forEach(e => e.classList.remove('on'));
+    document.querySelector(`#cap .cm-r[data-k="${CSS.escape(k)}"]`)?.classList.add('on');
+    if (side) { side.innerHTML = cmDetail(x); side.scrollTop = 0; refreshIcons(); }
   }
   function renderCapital() {
     const box = document.getElementById('cap');
@@ -1111,75 +1524,125 @@
     const capNow = R2(ss.reduce((a, x) => a + x.now, 0));
     const put = sum(r => r.grp === 'in'), back = -sum(r => r.grp === 'out'), paid = -sum(r => r.grp === 'payout'), kept = sum(r => r.grp === 'kept');
     const mIn = sum(r => r.type === 'move_in'), mOut = -sum(r => r.type === 'move_out');
-    const nIn = mine.filter(r => r.grp === 'in').length, nPay = mine.filter(r => r.grp === 'payout').length;
+    const nIn = mine.filter(r => r.grp === 'in').length, nPay = mine.filter(r => r.grp === 'payout').length, nKept = mine.filter(r => r.grp === 'kept').length;
+    const hasComp = rows.some(r => r.grp === 'kept');
     const sched = mine.filter(r => r.grp === 'sched');
     const book = passbook(mine, all);
     const fys = [...new Set(book.map(x => fyOf(x.r.date)))].sort().reverse();
-    if (CF.fy !== 'all' && !fys.includes(CF.fy)) CF.fy = 'all';
-    const inGrp = x => CF.grp === 'all' || (CF.grp === 'profit' ? ['payout', 'kept'].includes(x.r.grp) : CF.grp === 'in' ? x.r.grp === 'in' || (!all && x.r.type === 'move_in') : CF.grp === 'out' ? ['out', 'payout'].includes(x.r.grp) || (!all && x.r.type === 'move_out') : x.r.grp === 'move');
-    const list = book.filter(x => inGrp(x) && (CF.fy === 'all' || fyOf(x.r.date) === CF.fy));
-    const shown = list.slice(0, CF.lim);
-    const grpCount = g => { const save = CF.grp; CF.grp = g; const n = book.filter(x => inGrp(x) && (CF.fy === 'all' || fyOf(x.r.date) === CF.fy)).length; CF.grp = save; return n; };
+    if (CF.fy !== 'all' && CF.fy !== 'custom' && !fys.includes(CF.fy)) CF.fy = 'all';
+    const inGrpOf = (x, g) => g === 'all' || (g === 'profit' ? x.r.grp === 'kept' : g === 'in' ? x.r.grp === 'in' || (!all && x.r.type === 'move_in') : g === 'out' ? ['out', 'payout'].includes(x.r.grp) || (!all && x.r.type === 'move_out') : x.r.grp === 'move');
+    const inFy = x => CF.fy === 'all' || (CF.fy === 'custom' ? (!CF.from || x.r.date >= CF.from) && (!CF.to || x.r.date <= CF.to) : fyOf(x.r.date) === CF.fy);
+    const list = book.filter(x => inGrpOf(x, CF.grp) && inFy(x)), shown = list.slice(0, CF.lim);
+    const months = new Map(); shown.forEach(x => { const k = x.r.date.slice(0, 7); if (!months.has(k)) months.set(k, []); months.get(k).push(x); });
+    const kpi = (k, v, s, cls = '') => `<div class="ck ${cls}"><span class="ck-k">${k}</span><span class="ck-v">${v}</span><span class="ck-s">${s}</span></div>`;
+    const amt = x => { const r = x.r, A = num(Math.abs(r.amount));
+      if (x.pair) return [`<span class="am mv">${icon('arrow-left-right')}${A}</span>`, ''];
+      if (r.grp === 'kept') return [`<span class="am kept">${A}</span>`, ''];
+      return r.amount > 0 ? [`<span class="am in${r.grp === 'move' ? ' mv' : ''}">+${A}</span>`, ''] : ['', `<span class="am ${r.grp === 'payout' ? 'pay' : r.grp === 'move' ? 'mv' : 'out'}">−${A}</span>`]; };
     const line = x => {
-      const r = x.r, [what, sub] = pbWhat(x), A = Math.abs(r.amount);
-      let inC = '', outC = '';
-      if (x.pair) inC = `<span class="pb-mv">${icon('arrow-left-right')}${num(A)}</span>`;
-      else if (r.grp === 'kept') inC = `<span class="pb-kept">${num(A)}</span>`;
-      else if (r.amount > 0) inC = `<span class="pb-in${r.grp === 'move' ? ' mv' : ''}">${num(A)}</span>`;
-      else outC = `<span class="pb-out${r.grp === 'payout' ? ' pay' : r.grp === 'move' ? ' mv' : ''}">${num(A)}</span>`;
-      const ic = x.pair ? 'move' : r.grp === 'move' ? 'move' : r.grp === 'payout' ? 'payout' : r.grp === 'kept' ? 'kept' : r.grp;
-      return `<tr class="${x.counts ? '' : 'nc'}">
-        <td class="pb-d">${esc(longDay(r.date))}</td>
-        <td><div class="pb-w"><span class="pb-i ${ic}">${icon(G_ICON[ic])}</span><div><b>${esc(what)}${all && !x.pair ? `<span class="pb-p">${esc(r.sub)}</span>` : ''}${r.pending ? '<span class="pb-due">due</span>' : ''}</b><small>${esc(sub)}</small></div></div></td>
-        <td class="pb-n">${inC || '<span class="pb-z">–</span>'}</td>
-        <td class="pb-n">${outC || '<span class="pb-z">–</span>'}</td>
-        <td class="pb-n pb-b">${num(x.bal)}${x.counts ? '' : `<small>${r.grp === 'kept' ? 'profit kept' : 'from profit'}</small>`}</td></tr>`;
+      const r = x.r, [what, sub] = pbWhat(x), [ic, oc] = amt(x), d = new Date(r.date + 'T00:00:00');
+      const kind = x.pair || r.grp === 'move' ? 'move' : r.grp;
+      return `<tr class="cm-r ${x.counts ? '' : 'nc'} ${cmKey(x) === CF.sel ? 'on' : ''}" data-k="${esc(cmKey(x))}">
+        <td class="cm-d"><b>${d.getDate()} ${esc(d.toLocaleDateString('en-GB', { month: 'short' }))}</b><small>${esc(d.toLocaleDateString('en-GB', { weekday: 'short' }))}</small></td>
+        <td><div class="cm-w"><span class="cm-i ${kind}">${icon(G_ICON[kind])}</span><div><b>${esc(what)}${all && !x.pair ? `<span class="cm-p">${esc(r.sub)}</span>` : ''}${r.pending ? '<span class="cm-due">due</span>' : ''}</b><small>${esc(sub)}</small></div></div></td>
+        <td class="n">${ic}</td><td class="n">${oc}</td>
+        <td class="n bal${x.counts ? '' : ' same'}" data-help="${x.counts ? 'Capital in the account after this entry' : r.grp === 'kept' ? 'Profit kept invested — the capital stays the same' : 'Paid from profit — the capital stays the same'}">${num(x.bal)}</td></tr>`;
     };
-    let curFy = '';
-    const body = shown.map(x => { const f = fyOf(x.r.date); const h = f !== curFy ? (curFy = f, `<tr class="pb-fy"><td colspan="5">${esc(f.replace('FY ', 'Financial year '))}</td></tr>`) : ''; return h + line(x); }).join('');
+    const monHead = (k, arr) => {
+      const t = f => R2(arr.filter(f).reduce((a, x) => a + Math.abs(x.r.amount), 0)), shut = CM_CLOSED.has(k);
+      const fin = t(x => !x.pair && x.r.amount > 0 && x.r.grp !== 'kept'), fout = t(x => !x.pair && x.r.amount < 0 && !['payout', 'kept'].includes(x.r.grp)), pp = t(x => x.r.grp === 'payout');
+      return `<tr class="cm-mh ${shut ? 'shut' : ''}" data-mon="${k}"><td colspan="5"><div>
+        <span class="mh-l">${icon('chevron-down', 'ic mh-c')}<b>${esc(monName(k))}</b><em>${plural(arr.length, 'entry').replace('entrys', 'entries')}</em></span>
+        <span class="mh-r">${fin ? `<i class="in">+${esc(cmp(fin))} in</i>` : ''}${fout ? `<i class="out">−${esc(cmp(fout))} out</i>` : ''}${pp ? `<i class="pay">${esc(cmp(pp))} profit paid</i>` : ''}</span></div></td></tr>`;
+    };
+    const body = [...months].map(([k, arr]) => monHead(k, arr) + (CM_CLOSED.has(k) ? '' : arr.map(line).join(''))).join('');
+    CM_LIST = list; CM_ALL = all;
+    if (!list.some(x => cmKey(x) === CF.sel)) CF.sel = shown[0] ? cmKey(shown[0]) : '';
     box.innerHTML = `
-      <div class="pb-plans">
-        <button type="button" data-csub="all" class="${all ? 'on' : ''}"><b>All plans</b><span>${esc(inrFull(R2(subs.reduce((a, x) => a + x.now, 0))))}</span></button>
-        ${subs.map(x => `<button type="button" data-csub="${esc(x.name)}" class="${CF.sub === x.name ? 'on' : ''} ${x.closed ? 'closed' : ''}"><b>${esc(x.name)}</b><span>${x.closed ? 'Closed' : esc(inrFull(x.now))}</span></button>`).join('')}
+      <div class="ck-row">
+        ${kpi('Put in', esc(inrFull(put)), nIn ? `${plural(nIn, 'time')} from the bank${!all && mIn ? ` · +${esc(cmp(mIn))} moved in` : ''}` : (!all && mIn ? `${esc(cmp(mIn))} moved in from other plans` : 'Nothing put in'))}
+        ${kpi('Working now', esc(inrFull(capNow)), one ? `${esc(one.closed ? 'Closed' : one.state)} · ${esc(one.plan)}${mOut ? ` · ${esc(cmp(mOut))} moved out` : ''}` : `in ${plural(ss.filter(x => !x.closed).length, 'active plan')}`, 'main')}
+        ${kpi('Got back', esc(inrFull(R2(paid + back))), paid || back ? [paid ? `${esc(cmp(paid))} profit · ${plural(nPay, 'payout')}` : '', back ? `${esc(cmp(back))} capital` : ''].filter(Boolean).join(' + ') : 'Nothing yet', paid || back ? '' : 'zero')}
+        ${kpi('Compounded', esc(inrFull(kept)), kept ? `profit kept invested ${plural(nKept, 'time')}` : hasComp ? 'Not on this plan' : 'No compounding plan', kept ? '' : 'zero')}
       </div>
-
-      <section class="pb-hero">
-        <div class="pb-box in"><div class="pb-k">${icon('arrow-down-left')}Put in</div><div class="pb-v">${esc(inrFull(put))}</div>
-          <div class="pb-s">${nIn ? `${plural(nIn, 'time')} from the bank` : 'Nothing put in directly'}${!all && mIn ? ` · +${esc(cmp(mIn))} moved in` : ''}</div></div>
-        <div class="pb-arrow">${icon('arrow-right')}</div>
-        <div class="pb-box now"><div class="pb-k">${icon('wallet')}Working now</div><div class="pb-v">${esc(inrFull(capNow))}</div>
-          <div class="pb-s">${one ? `${esc(one.closed ? 'Closed' : one.state)} · ${esc(one.plan)}` : `in ${plural(ss.filter(x => !x.closed).length, 'active plan')}`}${back ? ` · after ${esc(cmp(back))} paid back` : ''}${!all && mOut ? ` · ${esc(cmp(mOut))} moved out` : ''}</div></div>
-        <div class="pb-box back"><div class="pb-k">${icon('banknote')}Got back</div><div class="pb-v">${esc(inrFull(R2(paid + back)))}</div>
-          <div class="pb-s">${paid || back ? [paid ? `${esc(inrFull(paid))} profit (${plural(nPay, 'time')})` : '', back ? `${esc(inrFull(back))} capital` : ''].filter(Boolean).join(' + ') : 'Nothing yet'}</div></div>
-      </section>
-      ${kept ? `<div class="pb-note kept">${icon('refresh-ccw')}<span><b>${esc(inrFull(kept))}</b> of profit was kept invested instead of being paid out (compounding).</span></div>` : ''}
       ${sched.length ? `<div class="pb-note sched">${icon('calendar-clock')}<span><b>Coming up:</b> ${sched.map(r => `${esc(inrFull(r.amount))} into ${esc(r.sub)} on ${esc(longDay(r.date))}`).join(' · ')}</span></div>` : ''}
 
-      <section class="rbh-card pb-card">
-        <div class="pb-head">
-          <div><b>Passbook</b><small>${one ? esc(one.name) : 'All plans'} · newest first · read it like a bank statement</small></div>
-          <div class="pb-tools">
-            <div class="pb-segs">${GRP.map(([g, l]) => { const n = grpCount(g); return g === 'all' || n ? `<button type="button" data-cgrp="${g}" aria-pressed="${CF.grp === g}">${l}<span>${n}</span></button>` : ''; }).join('')}</div>
-            <select id="cfy" aria-label="Financial year"><option value="all">All years</option>${fys.map(f => `<option ${CF.fy === f ? 'selected' : ''}>${f}</option>`).join('')}</select>
+
+      <div class="cm-split ${CF.graph ? 'full' : ''}"><section class="rbh-card cm-card">
+        <div class="cm-h">
+          <div class="cm-tools">
+            <div class="cm-segs" ${CF.graph ? 'hidden' : ''}>${GRP.map(([g, l]) => { const n = book.filter(x => inGrpOf(x, g) && inFy(x)).length; return g === 'all' || n ? `<button type="button" data-cgrp="${g}" aria-pressed="${CF.grp === g}">${l}<span>${n}</span></button>` : ''; }).join('')}</div>
+            <select id="csub" aria-label="Subscription"><option value="all">All subscriptions</option>${subs.map(x => `<option value="${esc(x.name)}" ${CF.sub === x.name ? 'selected' : ''}>${esc(x.name)}${x.closed ? ' · Closed' : ''}</option>`).join('')}</select>
+            <select id="cfy" aria-label="Dates"><option value="all">All years</option>${fys.map(f => `<option ${CF.fy === f ? 'selected' : ''}>${f}</option>`).join('')}<option value="custom" ${CF.fy === 'custom' ? 'selected' : ''}>Custom date range…</option></select>
+            ${CF.fy === 'custom' ? `<span class="dates"><input type="date" id="cfrom" aria-label="From date" value="${esc(CF.from)}"><span>to</span><input type="date" id="cto" aria-label="To date" value="${esc(CF.to)}"></span>` : ''}
+            <button type="button" class="cg-btn" id="cgraph" aria-pressed="${CF.graph}" data-help="${CF.graph ? 'Back to the passbook list' : 'Show these entries as a graph'}">${icon(CF.graph ? 'list' : 'chart-column')}</button>
           </div>
         </div>
-        <div class="pb-scroll"><table class="pb">
-          <thead><tr><th>Date</th><th>What happened</th><th class="pb-n">Funds in (₹)</th><th class="pb-n">Funds out (₹)</th><th class="pb-n" data-help="Funds working in ${one ? 'this plan' : 'all plans'} after this line">Balance (₹)</th></tr></thead>
+        ${CF.graph ? cmGraph(book, inFy) : `<table class="cm-t">
+          <thead><tr><th>Date</th><th>What happened</th><th class="n">Funds in</th><th class="n">Funds out</th><th class="n">Balance</th></tr></thead>
           <tbody>${body || `<tr><td colspan="5"><div class="empty">${icon('search-x')}<div>Nothing here.</div></div></td></tr>`}</tbody>
-        </table></div>
-        ${list.length > shown.length ? `<div class="more"><button class="btn" type="button" id="cmore">${icon('chevrons-down')}Show older · ${list.length - shown.length} more</button></div>` : ''}
-        <div class="pb-legend"><span><i class="in"></i>Funds in: added from the bank${all ? '' : ' or moved in'}</span><span><i class="out"></i>Funds out: capital back to the bank</span><span><i class="pay"></i>Profit paid: from earnings, the balance stays the same</span>${all ? '<span><i class="mv"></i>Moved between plans: the total stays the same</span>' : ''}</div>
-      </section>`;
-    refreshIcons();
+        </table>
+        ${list.length > shown.length ? `<div class="more"><button class="btn" type="button" id="cmore">${icon('chevrons-down')}Show older · ${list.length - shown.length} more</button></div>` : ''}`}
+      </section>${CF.graph ? '' : `<aside class="rbh-card cm-side" id="cmside">${cmDetail(list.find(x => cmKey(x) === CF.sel))}</aside>`}</div>`;
+    refreshIcons(); ddEnhance();
+    const ch = box.querySelector('.cm-h'); if (ch) { const fit = () => box.style.setProperty('--cmh', ch.offsetHeight + 'px'); fit(); new ResizeObserver(fit).observe(ch); }
   }
   document.addEventListener('click', ev => {
     const t = ev.target;
     const g = t.closest('[data-cgrp]'); if (g) { CF.grp = g.dataset.cgrp; CF.lim = 80; renderCapital(); return; }
-    const s = t.closest('[data-csub]'); if (s) { CF.sub = s.dataset.csub; CF.fy = 'all'; CF.lim = 80; renderCapital(); return; }
-    if (t.closest('#cmore')) { CF.lim += 80; renderCapital(); }
+    const rw = t.closest('#cap .cm-r[data-k]'); if (rw) { cmPick(rw.dataset.k); return; }
+    const m = t.closest('[data-mon]'); if (m) { const k = m.dataset.mon; CM_CLOSED.has(k) ? CM_CLOSED.delete(k) : CM_CLOSED.add(k); renderCapital(); return; }
+    if (t.closest('#cmore')) { CF.lim += 80; renderCapital(); return; }
+    if (t.closest('#cgraph')) { CF.graph = !CF.graph; renderCapital(); }
   });
-  document.addEventListener('change', ev => { if (ev.target.id === 'cfy') { CF.fy = ev.target.value; CF.lim = 80; renderCapital(); } });
+  document.addEventListener('change', ev => { if (ev.target.id === 'csub') { CF.sub = ev.target.value; if (CF.fy !== 'custom') CF.fy = 'all'; CF.lim = 80; renderCapital(); return; } if (ev.target.id === 'cfy') { CF.fy = ev.target.value; CF.lim = 80; renderCapital(); return; }
+    if (ev.target.id === 'cfrom' || ev.target.id === 'cto') { CF[ev.target.id === 'cfrom' ? 'from' : 'to'] = ev.target.value; CF.lim = 80; renderCapital(); } });
 
+  // Keep the tabs and filters pinned: tell the day headers and the details card how tall the bar is.
+  (() => {
+    const main = document.getElementById('app-main'), act = document.getElementById('act'), bar = act.querySelector('.bar');
+    const fit = () => act.style.setProperty('--barh', bar.offsetHeight + 'px');
+    const stuck = () => bar.classList.toggle('stuck', bar.getBoundingClientRect().top - main.getBoundingClientRect().top <= 17 && main.scrollTop > 0);
+    new ResizeObserver(fit).observe(bar); fit();
+    main.addEventListener('scroll', stuck, { passive: true });
+  })();
+  // ---------- custom dropdowns: the native <select> stays as the source of truth, hidden ----------
+  const ddParts = t => { const m = t.match(/^(.*?)(?:\s*\((\d+)\))?$/), [main, ...rest] = m[1].split(' · '); return { main, sub: rest.join(' · '), n: m[2] }; };
+  function ddSync(sel) {
+    const w = sel._dd; if (!w) return;
+    const o = sel.options[sel.selectedIndex];
+    w.querySelector('.dd-t').textContent = o ? ddParts(o.textContent).main + (ddParts(o.textContent).sub ? ' · ' + ddParts(o.textContent).sub : '') : '';
+  }
+  function ddClose() { document.querySelectorAll('.dd.open').forEach(w => { w.classList.remove('open'); w.querySelector('.dd-m')?.remove(); }); }
+  function ddOpen(w) {
+    const sel = w._sel; ddClose(); w.classList.add('open');
+    const opt = o => { const p = ddParts(o.textContent); return `<button type="button" class="dd-o ${o.value === sel.value ? 'on' : ''}" data-v="${esc(o.value)}">${icon('check', 'ic dd-ck')}<span class="lb">${esc(p.main)}${p.sub ? ` <span class="sub">· ${esc(p.sub)}</span>` : ''}</span>${p.n != null ? `<span class="cnt">${p.n}</span>` : ''}</button>`; };
+    const html = [...sel.children].map(c => c.tagName === 'OPTGROUP' ? `<div class="dd-g">${esc(c.label)}</div>${[...c.children].map(opt).join('')}` : opt(c)).join('');
+    w.insertAdjacentHTML('beforeend', `<div class="dd-m" role="listbox">${html}</div>`);
+    const r = w.getBoundingClientRect(); w.classList.toggle('right', r.left + 300 > innerWidth);
+    refreshIcons();
+    w.querySelector('.dd-o.on')?.scrollIntoView({ block: 'nearest' });
+  }
+  function ddEnhance() {
+    document.querySelectorAll('#act .bar select, #cap select').forEach(sel => {
+      if (sel._dd) return ddSync(sel);
+      const w = document.createElement('div'); w.className = 'dd'; w._sel = sel; sel._dd = w;
+      w.innerHTML = `<button type="button" class="dd-b" aria-haspopup="listbox" aria-label="${esc(sel.getAttribute('aria-label') || '')}"><span class="dd-t"></span>${icon('chevron-down', 'ic dd-c')}</button>`;
+      sel.after(w); sel.hidden = true;
+      new MutationObserver(() => ddSync(sel)).observe(sel, { childList: true, subtree: true });
+      ddSync(sel);
+    });
+    refreshIcons();
+  }
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest('.dd-b');
+    if (b) { ev.preventDefault(); ev.stopPropagation(); const w = b.parentElement; w.classList.contains('open') ? ddClose() : ddOpen(w); return; }
+    const o = ev.target.closest('.dd-o');
+    if (o) { ev.preventDefault(); ev.stopPropagation(); const sel = o.closest('.dd')._sel; ddClose(); if (sel.value !== o.dataset.v) { sel.value = o.dataset.v; sel.dispatchEvent(new Event('change', { bubbles: true })); } ddSync(sel); ddEnhance(); return; }
+    if (!ev.target.closest('.dd-m')) ddClose();
+    setTimeout(ddEnhance, 0);
+  }, true);
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape') ddClose(); });
   // ---------- start ----------
   const CK = CLIENTS[QS.get('client')] ? QS.get('client') : 'arvind';
   const REPORT_FILE = { '1': 'json.js', '2': 'json_simple.js', arvind: 'json_arvind.js', milind: 'json_milind.js' }[CK];
@@ -1213,7 +1676,7 @@
       d.people.forEach(p => PPL.set(p.id, p));
       d.categories.forEach(c => { if (c.key === 'money') c.label = 'Funds'; if (c.key === 'trading') c.label = 'Trading Activity'; CAT.set(c.key, c); });
       ACT = d.actions || {};
-      renderStats(); renderSubSelect(); renderAll(); showView();
+      renderStats(); renderSubSelect(); renderAll(); showView(); ddEnhance();
     })
     .catch(err => {
       document.getElementById(location.hash === '#capital' ? 'cap' : 'act').innerHTML = `<div class="err"><b>Couldn’t load the data.</b> ${esc(err.message)}<br>Open this page through VS Code Live Server or the GitHub Pages link — browsers block reading the data files from a page opened straight from disk.</div>`;
