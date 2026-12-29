@@ -258,8 +258,253 @@
   
     #tip { position: fixed; z-index: 60; max-width: 280px; padding: 7px 10px; border-radius: 8px; background: #111827; color: #f8fafc; font-size: 12px; line-height: 1.45; pointer-events: none; box-shadow: 0 8px 24px rgba(15,23,42,.25); }
     #tip[hidden] { display: none; }
+    .pill.profit { color: var(--good); background: #f0fdf4; } .pill.loss { color: var(--bad); background: #fff5f5; } .pill.kept { color: #0f766e; background: #f0fdfa; } .pill.payout { color: #0f766e; background: #ecfdf5; }
+    .notime .mo { grid-template-columns: minmax(0, 1fr); } .notime .mo-time { display: none; }
+    .more { display: flex; justify-content: center; padding: 14px 0 4px; }
+    .more .btn { height: 34px; padding: 0 16px; font-weight: 600; color: var(--brand); }
+    #act[hidden], #cap[hidden] { display: none; }
+    /* ===== premium refresh: activity ===== */
+    .act, .cap { --good: #079455; --bad: #d92d20; --mv: #2e6be6; --pay: #0e9384; --card-sh: 0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.06); }
+    .stat, .rbh-card.bar, .rbh-card.feed, .rbh-card.detail, .rbh-card.journey, .cap-card { border-color: #e6e9f0; box-shadow: var(--card-sh); border-radius: 14px; }
+    .stats { gap: 14px; }
+    .stat { padding: 16px 18px; position: relative; }
+    .stat .k { font-size: 12.5px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #667085; padding-right: 40px; }
+    .stat .k .ic { position: absolute; right: 16px; top: 14px; width: 32px; height: 32px; padding: 8px; border-radius: 10px; background: #f2f1ff; color: var(--brand); }
+    .stat .v { font-family: Roboto, sans-serif; font-variant-numeric: tabular-nums; font-size: 24px; font-weight: 700; margin-top: 10px; letter-spacing: -.01em; }
+    .stat .s { font-size: 12px; color: #667085; margin-top: 4px; }
+    .bar { padding: 10px 16px 14px; gap: 12px; }
+    .cats { gap: 4px; border-bottom: 1px solid #eef0f4; padding-bottom: 10px; }
+    .cat { height: 34px; border: 0; background: transparent; border-radius: 9px; color: #475467; font-weight: 500; padding: 0 12px; }
+    .cat:hover { background: #f5f6fa; border: 0; }
+    .cat[aria-pressed="true"] { background: #f2f1ff; color: var(--brand); border: 0; }
+    .cat .n { font-family: Roboto, sans-serif; font-variant-numeric: tabular-nums; background: #f2f4f7; border-radius: 99px; padding: 1px 7px; font-size: 11px; color: #475467; }
+    .cat[aria-pressed="true"] .n { color: var(--brand); background: #e4e1ff; }
+    .search input, .bar select, .cap-tools select { border-color: #e4e7ec; background: #fff; border-radius: 9px; }
+    .feed { padding: 0 20px 20px; }
+    .mon-h { position: sticky; top: -16px; z-index: 4; display: flex; align-items: baseline; gap: 10px; padding: 16px 0 10px; background: #fff; border-bottom: 1px solid #eef0f4; }
+    .mon-h b { font-size: 15px; font-weight: 700; color: var(--ink); }
+    .mon-h span { font-size: 12px; color: #98a2b3; }
+    .day { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 14px; padding: 12px 0; }
+    .day + .day { border-top: 1px dashed #eaecf0; }
+    .day-d { text-align: center; padding-top: 6px; position: sticky; top: 32px; align-self: start; }
+    .day-d b { display: block; font-size: 22px; font-weight: 700; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .day-d span { display: block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--brand); margin-top: 4px; }
+    .day-d small { display: block; font-size: 11px; color: #98a2b3; margin-top: 2px; }
+    .day-l { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .mcard { border: 1px solid #eaecf0; border-radius: 12px; background: #fff; overflow: hidden; }
+    .mcard:hover { border-color: #d9d6fe; box-shadow: 0 4px 14px rgba(40,40,120,.06); }
+    .mhead { display: flex; align-items: center; gap: 8px; padding: 9px 14px; background: #fafbfc; border-bottom: 1px solid #f0f2f5; }
+    .mhead b { font-size: 12.5px; font-weight: 600; color: #344054; }
+    .mhead .steps { font-size: 11px; color: #667085; background: #fff; border: 1px solid #eaecf0; border-radius: 99px; padding: 0 8px; font-weight: 500; }
+    .mhead .mt { margin-left: auto; font-size: 11.5px; color: #98a2b3; }
+    .ev { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; padding: 12px 14px; }
+    .ev + .ev { border-top: 1px solid #f2f4f7; }
+    .ev:hover { background: #fafaff; }
+    .ev.sel { background: #f5f4ff; }
+    .ev.sel::before { top: 0; bottom: 0; border-radius: 0; }
+    .eic { width: 36px; height: 36px; border-radius: 50%; }
+    .et { font-size: 13.5px; font-weight: 600; gap: 8px; }
+    .eh { font-size: 12.5px; color: #667085; margin-top: 3px; }
+    .sch { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 99px; background: #f4f3ff; color: #5925dc; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .er { gap: 2px; text-align: right; }
+    .amt { font-family: Roboto, sans-serif; font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; white-space: nowrap; color: var(--ink); }
+    .amt.in, .amt.profit { color: var(--good); } .amt.out, .amt.loss { color: var(--bad); } .amt.internal_in, .amt.internal_out { color: var(--mv); } .amt.kept { color: var(--pay); } .amt.snapshot { color: #475467; }
+    .er small { font-size: 11px; color: #98a2b3; white-space: nowrap; }
+    .journey { padding: 16px 20px; }
+    .d-top { padding: 20px 22px 18px; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 7%, #fff), #fff 85%); border-radius: 14px 14px 0 0; }
+    .d-cat { font-size: 12px; color: #667085; font-weight: 500; }
+    .d-cat .eic { border-radius: 50%; }
+    .d-top h2 { font-size: 19px; margin-top: 12px; }
+    .d-top p { font-size: 13.5px; color: #475467; }
+    .d-amt { margin-top: 14px; }
+    .d-amt .amt { font-size: 26px; letter-spacing: -.01em; }
+    .d-amt small { color: #98a2b3; }
+    .d-sec { padding: 16px 22px; border-bottom-color: #f2f4f7; }
+    .d-sec h4 { color: #98a2b3; letter-spacing: .08em; }
+    .mean { background: #f8f8ff; border-color: #ebe9fe; color: #3e4784; }
+    .mean .ic { color: var(--brand); }
+    .fact { background: #fff; border: 1px solid #eaecf0; border-radius: 10px; }
+    .fact b { font-family: Roboto, sans-serif; font-variant-numeric: tabular-nums; font-size: 14px; }
+    .why { border-left-color: #bdb4fe; background: #fafaff; }
+    .chg-r .v { font-family: Roboto, sans-serif; font-variant-numeric: tabular-nums; }
+    .more .btn { border-radius: 10px; }
+    /* ===== capital movements ===== */
+    .cap { display: flex; flex-direction: column; gap: 16px; }
+    .cap-hero { display: grid; grid-template-columns: minmax(0, 1fr) 340px; background: #fff; border: 1px solid #e6e9f0; border-radius: 16px; box-shadow: var(--card-sh); overflow: hidden; }
+    .ch-main { padding: 24px 28px; background: radial-gradient(120% 140% at 0% 0%, #f3f1ff 0%, #fff 55%); min-width: 0; }
+    .ch-k { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #667085; font-weight: 500; } .ch-k .ic { width: 16px; height: 16px; color: var(--brand); }
+    .ch-v { margin-top: 8px; font-size: 38px; font-weight: 700; letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .ch-s { margin-top: 4px; font-size: 12.5px; color: #667085; }
+    .ch-eq { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 20px; }
+    .eq { padding: 10px 14px; border-radius: 12px; background: #fff; border: 1px solid #eaecf0; min-width: 150px; }
+    .eq span { display: block; font-size: 11.5px; color: #667085; } .eq b { display: block; margin-top: 3px; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .eq.in b { color: var(--good); } .eq.mv b { color: var(--mv); } .eq.out b { color: var(--bad); }
+    .op.sep { width: 1px; height: 34px; background: #e4e7ec; margin: 0 4px; }
+    .op { font-style: normal; color: #98a2b3; font-size: 18px; font-weight: 500; }
+    .ch-side { padding: 24px; border-left: 1px solid #eef0f4; background: #fcfdfd; display: flex; flex-direction: column; }
+    .cs-k { display: flex; gap: 8px; align-items: center; font-size: 13px; color: #667085; font-weight: 500; } .cs-k .ic { width: 16px; height: 16px; color: var(--pay); }
+    .cs-v { margin-top: 8px; font-size: 28px; font-weight: 700; color: var(--pay); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+    .cs-s { font-size: 12.5px; color: #667085; margin-top: 3px; }
+    .cs-kept { margin-top: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; background: #f0fdf9; border-radius: 10px; font-size: 12.5px; color: #107569; }
+    .cs-kept span { display: flex; gap: 6px; align-items: center; } .cs-kept .ic { width: 14px; height: 14px; } .cs-kept b { font-variant-numeric: tabular-nums; }
+    .cs-note { margin-top: auto; padding-top: 14px; font-size: 11.5px; color: #98a2b3; }
+    .cap-card { padding: 18px 22px 20px; min-width: 0; }
+    .cap-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .cap-h b { display: block; font-size: 15px; font-weight: 700; color: var(--ink); }
+    .cap-h small { display: block; font-size: 12px; color: #98a2b3; margin-top: 2px; }
+    .cap-lg { display: flex; gap: 14px; font-size: 12px; color: #475467; }
+    .cap-lg span { display: inline-flex; align-items: center; gap: 6px; }
+    .cap-lg i { width: 10px; height: 10px; border-radius: 50%; border: 2.4px solid; background: #fff; }
+    .cap-plot { position: relative; margin-top: 8px; cursor: crosshair; }
+    .cap-svg { width: 100%; height: auto; display: block; }
+    .cap-svg .cg { stroke: #f0f2f5; stroke-width: 1; } .cap-svg .cg.z { stroke: #d0d5dd; } .cap-svg .cl { font: 11px Roboto, sans-serif; fill: #98a2b3; }
+    .cap-svg .guide { stroke: #bdb4fe; stroke-width: 1.2; stroke-dasharray: 3 3; }
+    .cap-tip { position: absolute; z-index: 5; min-width: 230px; max-width: 340px; padding: 10px 12px; background: #101828; color: #fff; border-radius: 10px; box-shadow: 0 12px 32px rgba(16,24,40,.25); pointer-events: none; font-size: 12px; }
+    .cap-tip[hidden] { display: none; }
+    .tt-d { color: #98a2b3; font-size: 11px; } .tt-v { font-size: 16px; font-weight: 700; margin: 2px 0 6px; font-variant-numeric: tabular-nums; } .tt-v small { font-size: 11px; color: #98a2b3; font-weight: 400; margin-left: 6px; }
+    .tt-r { display: grid; grid-template-columns: 8px 1fr auto; gap: 8px; align-items: center; padding: 4px 0; border-top: 1px solid rgba(255,255,255,.08); } .tt-r i { width: 8px; height: 8px; border-radius: 50%; } .tt-r b { font-variant-numeric: tabular-nums; }
+    .sec-h { display: flex; align-items: baseline; gap: 10px; margin: 2px 2px 10px; } .sec-h b { font-size: 15px; color: var(--ink); } .sec-h small { font-size: 12px; color: #98a2b3; }
+    .sub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+    .sc { text-align: left; font: inherit; cursor: pointer; background: #fff; border: 1px solid #e6e9f0; border-radius: 14px; padding: 16px; box-shadow: var(--card-sh); display: flex; flex-direction: column; transition: border-color .15s, box-shadow .15s, transform .15s; }
+    .sc:hover { border-color: #c7c2fb; box-shadow: 0 8px 20px rgba(86,75,243,.08); transform: translateY(-1px); }
+    .sc.on { border-color: var(--brand); box-shadow: 0 0 0 3px #ebe9fe; }
+    .sc.closed .sc-v { color: #98a2b3; }
+    .sc-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .sc-h b { font-size: 14px; color: var(--ink); }
+    .kch { font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: #f4f3ff; color: #5925dc; } .kch.basket { background: #fff6ed; color: #c4320a; }
+    .sc-v { margin-top: 10px; font-size: 20px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .sc-st { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #667085; margin-top: 2px; }
+    .sc-st .dot { width: 6px; height: 6px; border-radius: 50%; background: #98a2b3; } .sc-st .dot.ok { background: #12b76a; }
+    .sc-rows { margin-top: 12px; padding-top: 10px; border-top: 1px solid #f2f4f7; display: flex; flex-direction: column; gap: 6px; }
+    .sc-rows div { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: #667085; } .sc-rows b { color: #344054; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .sc-rows b.mv { color: var(--mv); } .sc-rows b.out { color: var(--bad); } .sc-rows b.pay { color: var(--pay); }
+    .sc-f { margin-top: auto; padding-top: 10px; font-size: 11px; color: #98a2b3; }
+    .cap-tools { display: flex; flex-direction: column; gap: 10px; margin: 12px 0 4px; }
+    .segs { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; background: #f2f4f7; border-radius: 10px; align-self: flex-start; }
+    .segs button { height: 30px; padding: 0 12px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 12.5px; font-weight: 500; color: #475467; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .segs button span { font-size: 11px; color: #98a2b3; font-variant-numeric: tabular-nums; }
+    .segs button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(16,24,40,.1); }
+    .ledger { margin-top: 4px; }
+    .lmon { position: sticky; top: -16px; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 4px 8px; background: #fff; border-bottom: 1px solid #eef0f4; }
+    .lmon b { font-size: 13px; font-weight: 700; color: var(--ink); }
+    .ms { display: flex; gap: 14px; font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; } .ms .g { color: var(--good); } .ms .b { color: var(--mv); } .ms .r { color: var(--bad); } .ms .t { color: var(--pay); }
+    .lr { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 4px; border-bottom: 1px solid #f2f4f7; }
+    .lr:hover { background: #fafbff; }
+    .li { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; } .li .ic { width: 17px; height: 17px; }
+    .li.in { background: #ecfdf3; color: var(--good); } .li.out { background: #fef3f2; color: var(--bad); } .li.min, .li.mout { background: #eff4ff; color: var(--mv); } .li.pay, .li.kept { background: #f0fdf9; color: var(--pay); } .li.sched { background: #fffaeb; color: #b54708; }
+    .lt { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+    .ls { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 3px; font-size: 12px; color: #667085; } .ls .ft { display: inline-flex; align-items: center; gap: 4px; } .ls .ft .ic { width: 12px; height: 12px; color: #a4bcfd; } .ls .due { color: #b54708; }
+    .la { text-align: right; } .la b { display: block; font-size: 14.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); }
+    .la b.in { color: var(--good); } .la b.out { color: var(--bad); } .la b.min, .la b.mout { color: var(--mv); } .la b.pay, .la b.kept { color: var(--pay); } .la b.sched { color: #b54708; }
+    .la small { display: block; font-size: 11px; color: #98a2b3; margin-top: 2px; white-space: nowrap; }
     @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-    .mo { animation: rise .3s ease-out both; }
+    .mcard { animation: rise .25s ease-out both; }
+    /* ===== v3: summary first + passbook ===== */
+    .act .stats { display: block; }
+    .sum-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .sum-h b { font-size: 16px; font-weight: 700; color: var(--ink); display: block; }
+    .sum-h small { font-size: 12.5px; color: #667085; }
+    .per, .pb-segs { display: inline-flex; background: #f2f4f7; border-radius: 10px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+    .per button, .pb-segs button { border: 0; background: transparent; font: inherit; font-size: 12.5px; font-weight: 500; color: #475467; height: 30px; padding: 0 12px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .per button[aria-pressed="true"], .pb-segs button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(16,24,40,.12); }
+    .pb-segs button span { font-size: 11px; color: #98a2b3; font-variant-numeric: tabular-nums; }
+    .sboxes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .sbox { text-align: left; font: inherit; cursor: pointer; border: 1px solid #e6e9f0; background: #fff; box-shadow: var(--card-sh); border-radius: 14px; padding: 16px 18px; display: grid; grid-template-columns: 1fr auto; grid-template-areas: "k i" "v v" "s s"; row-gap: 4px; transition: all .15s; min-width: 0; }
+    .sbox:hover { border-color: #d0d5dd; background: #fff; box-shadow: 0 4px 12px rgba(16,24,40,.06); }
+    .sbox[aria-pressed="true"] { border-color: var(--brand); background: #f7f6ff; box-shadow: 0 0 0 3px #ebe9fe; }
+    .sb-i { grid-area: i; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: #f2f1ff; color: var(--brand); }
+    .sb-i .ic { width: 17px; height: 17px; }
+    .sbox.pos .sb-i { background: #ecfdf3; color: var(--good); } .sbox.neg .sb-i { background: #fef3f2; color: var(--bad); }
+    .sbox.pay .sb-i { background: #f0fdf9; color: var(--pay); } .sbox.add .sb-i { background: #eff4ff; color: var(--mv); }
+    .sb-k { grid-area: k; font-size: 13px; font-weight: 600; color: #475467; align-self: center; }
+    .sb-v { grid-area: v; font-family: Roboto, sans-serif; font-variant-numeric: tabular-nums; font-size: 24px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; }
+    .sbox.pos .sb-v { color: var(--good); } .sbox.neg .sb-v { color: var(--bad); }
+    .sb-s { grid-area: s; font-size: 12px; color: #667085; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .moref { position: relative; }
+    .moref summary { list-style: none; cursor: pointer; height: 36px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 1px solid #e4e7ec; border-radius: 9px; font-size: 13px; color: #475467; background: #fff; }
+    .moref summary::-webkit-details-marker { display: none; }
+    .moref[open] summary { border-color: var(--brand); color: var(--brand); }
+    .moref-b { position: absolute; z-index: 20; top: 42px; left: 0; background: #fff; border: 1px solid #e4e7ec; border-radius: 12px; box-shadow: 0 12px 28px rgba(16,24,40,.14); padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 280px; }
+    .act .feed { padding: 4px 20px 16px; }
+    .dh { position: sticky; top: -16px; z-index: 3; background: #fff; display: flex; align-items: baseline; justify-content: space-between; padding: 16px 4px 8px; border-bottom: 1px solid #eef0f4; }
+    .dh b { font-size: 14px; font-weight: 700; color: var(--ink); }
+    .dh span { font-size: 12px; color: #98a2b3; }
+    .dl { display: flex; flex-direction: column; }
+    .act .ev { grid-template-columns: 40px minmax(0, 1fr) auto 20px; gap: 14px; padding: 14px 8px; border-radius: 10px; }
+    .act .ev + .ev { border-top: 1px solid #f2f4f7; }
+    .act .ev .eic { width: 40px; height: 40px; border-radius: 12px; }
+    .act .ev .et { font-size: 14px; font-weight: 600; color: var(--ink); display: block; }
+    .act .ev .eh { font-size: 13px; color: #475467; margin-top: 2px; white-space: normal; display: block; }
+    .act .ev .em { display: block; font-size: 12px; color: #98a2b3; margin-top: 3px; }
+    .act .ev .er { text-align: right; }
+    .act .ev .er .amt { font-size: 15px; }
+    .act .ev .er small { display: block; font-size: 11.5px; color: #98a2b3; margin-top: 2px; }
+    .act .ev .chev { color: #c0c5d0; transition: transform .15s; display: grid; place-items: center; }
+    .act .ev .chev .ic { width: 16px; height: 16px; }
+    .act .ev.sel { background: #f7f6ff; } .act .ev.sel::before { display: none; }
+    .act .ev.sel .chev { color: var(--brand); }
+    .act .ev.sel { box-shadow: inset 3px 0 0 var(--brand); }
+    .inline-d { position: static; max-height: none; overflow: visible; margin: 0 8px 12px 62px; border: 1px solid #e4e1ff; border-radius: 12px; background: #fff; box-shadow: 0 6px 18px rgba(60,50,180,.07); }
+    .inline-d .d-top { display: none; }
+    .inline-d .d-sec:first-of-type { border-top: 0; }
+    .inline-d .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .act .amt.out { color: var(--pay); }
+    /* passbook */
+    .pb-plans { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .pb-plans button { font: inherit; cursor: pointer; border: 1px solid #e4e7ec; background: #fff; border-radius: 12px; padding: 9px 14px; text-align: left; display: flex; flex-direction: column; gap: 2px; min-width: 130px; transition: all .15s; }
+    .pb-plans button:hover { border-color: #c4c0fb; }
+    .pb-plans button b { font-size: 13px; font-weight: 600; color: #344054; }
+    .pb-plans button span { font-size: 12.5px; color: #667085; font-variant-numeric: tabular-nums; }
+    .pb-plans button.on { border-color: var(--brand); background: #f7f6ff; box-shadow: 0 0 0 3px #ebe9fe; }
+    .pb-plans button.on b { color: var(--brand); }
+    .pb-plans button.closed span { color: #98a2b3; }
+    .pb-hero { display: grid; grid-template-columns: 1fr 36px 1fr 1fr; gap: 14px; align-items: stretch; }
+    .pb-box { background: #fff; border: 1px solid #e6e9f0; border-radius: 14px; box-shadow: var(--card-sh); padding: 18px 20px; border-top: 4px solid var(--c); min-width: 0; }
+    .pb-box.in { --c: var(--good); } .pb-box.now { --c: var(--brand); } .pb-box.back { --c: var(--pay); }
+    .pb-box.now { background: linear-gradient(180deg, #f7f6ff, #fff 70%); }
+    .pb-k { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--c); }
+    .pb-k .ic { width: 18px; height: 18px; }
+    .pb-v { font-family: Roboto, sans-serif; font-variant-numeric: tabular-nums; font-size: 28px; font-weight: 700; color: var(--ink); margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pb-s { font-size: 12.5px; color: #667085; margin-top: 4px; }
+    .pb-arrow { display: grid; place-items: center; color: #98a2b3; }
+    .pb-arrow .ic { width: 26px; height: 26px; }
+    .pb-note { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 14px; border-radius: 10px; font-size: 13px; color: #344054; }
+    .pb-note .ic { width: 17px; height: 17px; flex: none; }
+    .pb-note.kept { background: #f0fdf9; color: #115e59; } .pb-note.sched { background: #fffaeb; color: #93370d; }
+    .pb-card { margin-top: 16px; padding: 0; overflow: hidden; border-radius: 14px; border-color: #e6e9f0; box-shadow: var(--card-sh); }
+    .pb-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px 20px; border-bottom: 1px solid #eef0f4; }
+    .pb-head b { font-size: 16px; font-weight: 700; color: var(--ink); display: block; }
+    .pb-head small { font-size: 12.5px; color: #667085; }
+    .pb-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .pb-tools select { height: 36px; border: 1px solid #e4e7ec; border-radius: 9px; padding: 0 10px; font: inherit; font-size: 13px; background: #fff; }
+    .pb-scroll { overflow-x: auto; }
+    table.pb { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .pb th { position: sticky; top: 0; background: #f9fafb; text-align: left; font-size: 12px; font-weight: 600; color: #475467; padding: 10px 16px; border-bottom: 1px solid #eaecf0; white-space: nowrap; }
+    .pb td { padding: 11px 16px; border-bottom: 1px solid #f2f4f7; vertical-align: middle; }
+    .pb tbody tr:hover td { background: #fafbff; }
+    .pb .pb-n { text-align: right; font-family: Roboto, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .pb-d { white-space: nowrap; color: #475467; width: 110px; }
+    .pb-w { display: flex; align-items: center; gap: 12px; }
+    .pb-w b { font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pb-w small { display: block; font-size: 12px; color: #667085; margin-top: 2px; }
+    .pb-p { font-size: 11px; font-weight: 600; color: #475467; background: #f2f4f7; border-radius: 6px; padding: 1px 7px; }
+    .pb-due { font-size: 11px; font-weight: 600; color: #b54708; background: #fffaeb; border-radius: 6px; padding: 1px 7px; }
+    .pb-i { width: 32px; height: 32px; flex: none; border-radius: 10px; display: grid; place-items: center; }
+    .pb-i .ic { width: 16px; height: 16px; }
+    .pb-i.in { background: #ecfdf3; color: var(--good); } .pb-i.out { background: #fef3f2; color: var(--bad); } .pb-i.move { background: #eff4ff; color: var(--mv); }
+    .pb-i.payout, .pb-i.kept { background: #f0fdf9; color: var(--pay); }
+    .pb-in { color: var(--good); font-weight: 600; } .pb-out { color: var(--bad); font-weight: 600; }
+    .pb-in.mv, .pb-out.mv, .pb-mv { color: var(--mv); font-weight: 600; } .pb-out.pay, .pb-kept { color: var(--pay); font-weight: 600; }
+    .pb-mv { display: inline-flex; align-items: center; gap: 4px; } .pb-mv .ic { width: 13px; height: 13px; }
+    .pb-z { color: #d0d5dd; }
+    .pb-b { font-weight: 700; color: var(--ink); }
+    .pb-b small { display: block; font-family: Roboto, sans-serif; font-size: 11px; font-weight: 500; color: #98a2b3; }
+    tr.nc .pb-b { color: #98a2b3; font-weight: 500; }
+    .pb-fy td { background: #fcfcfd; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--brand); padding: 8px 16px; }
+    .pb-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 12px 20px 16px; font-size: 12px; color: #667085; border-top: 1px solid #f2f4f7; }
+    .pb-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .pb-legend i { width: 9px; height: 9px; border-radius: 3px; }
+    .pb-legend i.in { background: var(--good); } .pb-legend i.out { background: var(--bad); } .pb-legend i.pay { background: var(--pay); } .pb-legend i.mv { background: var(--mv); }
+    @media (max-width: 1100px) { .sboxes { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pb-hero { grid-template-columns: 1fr; } .pb-arrow { display: none; } }
   </style>
 </head>
 <body>
@@ -290,7 +535,7 @@
   <div class="app-col">
     <header class="topbar">
       <i data-lucide="panel-left-close" class="tg"></i><span class="sep"></span>
-      <div class="crumbs"><i data-lucide="home" class="ic"></i><i data-lucide="chevron-right" class="chev"></i>Client Management<i data-lucide="chevron-right" class="chev"></i>Client Details<i data-lucide="chevron-right" class="chev"></i><b>Activity</b></div>
+      <div class="crumbs"><i data-lucide="home" class="ic"></i><i data-lucide="chevron-right" class="chev"></i>Client Management<i data-lucide="chevron-right" class="chev"></i>Client Details<i data-lucide="chevron-right" class="chev"></i><b id="crumb-b">Activity</b></div><span class="client-sw" id="client-sw"></span>
       <div class="top-right">
         <span class="top-icon"><i data-lucide="shopping-bag" class="ic"></i></span>
         <span class="top-icon"><i data-lucide="bell" class="ic"></i><span class="badge-n">729</span></span>
@@ -306,7 +551,7 @@
             <span class="cl-dot">•</span><span class="cl-meta">Individual • Single Account • RA: -</span></div>
           <div class="cl-btns"><button class="btn" type="button"><i data-lucide="download" class="ic"></i>Download Report</button><button class="btn" type="button"><i data-lucide="edit-2" class="ic"></i>Edit Profile</button></div>
         </div></section>
-        <nav class="client-tabs" aria-label="Client sections"><a><i data-lucide="user" class="ic"></i>Profile</a><a><i data-lucide="layers" class="ic"></i>Subscriptions</a><a><i data-lucide="briefcase" class="ic"></i>Holdings</a><a><i data-lucide="history" class="ic"></i>Order History</a><a><i data-lucide="arrow-left-right" class="ic"></i>Capital Movements</a><a><i data-lucide="wallet" class="ic"></i>Payouts</a><a><i data-lucide="ban" class="ic"></i>Restrictions</a><a class="on" href="activity.html" id="tab-activity"><i data-lucide="activity" class="ic"></i>Activity</a><a href="index.html#overview" id="tab-report"><i data-lucide="file-text" class="ic"></i>Report</a></nav>
+        <nav class="client-tabs" aria-label="Client sections"><a><i data-lucide="user" class="ic"></i>Profile</a><a><i data-lucide="layers" class="ic"></i>Subscriptions</a><a><i data-lucide="briefcase" class="ic"></i>Holdings</a><a><i data-lucide="history" class="ic"></i>Order History</a><a href="#capital" id="tab-capital"><i data-lucide="arrow-left-right" class="ic"></i>Capital Movements</a><a><i data-lucide="wallet" class="ic"></i>Payouts</a><a><i data-lucide="ban" class="ic"></i>Restrictions</a><a class="on" href="#activity" id="tab-activity"><i data-lucide="activity" class="ic"></i>Activity</a><a href="index.html#overview" id="tab-report"><i data-lucide="file-text" class="ic"></i>Report</a></nav>
         </div></div>
 
         <div class="act" id="act">
@@ -317,15 +562,15 @@
             <div class="row2">
               <label class="search"><i data-lucide="search" class="ic"></i><input type="search" id="q" placeholder="Search a stock, amount, reason…" aria-label="Search activity"></label>
               <select id="sub" aria-label="Subscription"></select>
-              <select id="atype" aria-label="Activity type" data-help="Show only one type of activity, for example every unsubscription"></select>
               <label class="range" data-help="Show only activity between these dates"><i data-lucide="calendar" class="ic"></i><select id="range" aria-label="Dates">
-                <option value="all">All dates</option><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="custom">Custom range…</option></select></label>
+                <option value="all">All dates</option><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 3 months</option><option value="365">Last 12 months</option><option value="custom">Custom range…</option></select></label>
               <span class="dates" id="dates" hidden><input type="date" id="from" aria-label="From date"><span>to</span><input type="date" id="to" aria-label="To date"></span>
+              <details class="moref"><summary><i data-lucide="sliders-horizontal" class="ic"></i>More filters</summary><div class="moref-b"><select id="atype" aria-label="Activity type" data-help="Show only one type of activity, for example every unsubscription"></select>
               <div class="seg" role="group" aria-label="Done by">
                 <button type="button" data-by="all" aria-pressed="true">Everyone</button>
                 <button type="button" data-by="person" aria-pressed="false" data-help="Done by a person on the team"><i data-lucide="user-round" class="ic"></i>Team</button>
                 <button type="button" data-by="system" aria-pressed="false" data-help="Done by the system on its own"><i data-lucide="cpu" class="ic"></i>Automatic</button>
-              </div>
+              </div></div></details>
               <span class="count" id="count"></span>
             </div>
           </section>
@@ -337,6 +582,7 @@
             <aside class="rbh-card detail" id="detail" aria-live="polite"></aside>
           </div>
         </div>
+        <div class="cap" id="cap" hidden></div>
       </div>
     </div>
   </div>
@@ -348,7 +594,7 @@
   const DATA_URL = 'json_activity.js';
   const QS = new URLSearchParams(location.search);
   const CLIENTS = { arvind: ['Arvind Madhusudan Kale', 'PRB4049'], milind: ['Milind Subhas Pendse', 'PRB9529'], '1': ['Client 1', ''], '2': ['Client 2', ''] };
-  const FLOW = { in: ['+', 'Added by the client'], out: ['−', 'Returned to the client'], internal_in: ['+', 'Moved in from another subscription'], internal_out: ['−', 'Moved out to another subscription'], snapshot: ['', 'Value at that moment — nothing moved'] };
+  const FLOW = { in: ['+', 'Added by the client'], out: ['−', 'Returned to the client'], internal_in: ['+', 'Moved in from another subscription'], internal_out: ['−', 'Moved out to another subscription'], snapshot: ['', 'Value at that moment — nothing moved'], profit: ['+', 'Net profit booked'], loss: ['−', 'Net loss booked'], kept: ['+', 'Kept invested'] };
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const icon = (n, cls = 'ic') => `<i data-lucide="${n}" class="${cls}"></i>`;
@@ -366,6 +612,8 @@
   const inrFull = v => '₹' + v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const timeOf = iso => new Date(iso).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }).toLowerCase();
 
+  const tm = x => x.no_time ? '' : timeOf(x.at);
+  const whenOf = x => x.no_time ? longDay(x.date) : timeOf(x.at);
   let D = null;
   const EV = new Map(), SUB = new Map(), PPL = new Map(), CAT = new Map();
   let ACT = {};
@@ -378,32 +626,28 @@
   const whoHtml = e => e.by === 'system'
     ? `<span class="tag auto" data-help="Done by the system on its own">${icon('cpu')}Automatic</span>`
     : (p => `<span class="who" data-help="Done by ${esc(p.name)} (${esc(p.role)})"><span class="av">${esc(p.initials)}</span>${esc(p.name)}</span>`)(PPL.get(e.actor_id) || { name: 'Someone', initials: '?', role: '' });
-  const amtHtml = a => a ? `<span class="pill ${a.flow}" data-help="${esc(a.label)}">${FLOW[a.flow]?.[0] || ''}${esc(a.text)}</span>` : '';
+  const amtHtml = a => a ? `<b class="amt ${a.flow}" data-help="${esc(a.label)}">${FLOW[a.flow]?.[0] || ''}${esc(a.text)}</b>` : '';
 
   // ---------- summary cards ----------
   function renderStats() {
-    const list = D.events.filter(inRange), n = list.length;
-    const flow = f => list.filter(e => e.amount && e.amount.flow === f);
-    const total = a => Math.round(a.reduce((x, e) => x + e.amount.value, 0) * 100) / 100;
-    const added = flow('in'), back = flow('out');
-    const people = list.filter(e => e.by === 'person').length, auto = n - people;
-    const per = new Map(); list.forEach(e => e.subscription_id && per.set(e.subscription_id, (per.get(e.subscription_id) || 0) + 1));
-    const [busyId, busyN] = [...per].sort((a, b) => b[1] - a[1])[0] || [];
-    const busy = SUB.get(busyId), pct = n ? Math.round(people / n * 100) : 0;
-    const first = list[list.length - 1], last = list[0];
-    const when = !n ? 'No activity in these dates' : first.date === last.date
-      ? `${dayText(last.date)[0]}, ${timeOf(first.at)} – ${timeOf(last.at)}` : `${shortDay(first.date)} – ${shortDay(last.date)}`;
+    const list = D.events.filter(inRange);
+    const pick = f => list.filter(e => e.amount && f(e)), total = a => R2(a.reduce((x, e) => x + e.amount.value, 0));
+    const added = pick(e => e.amount.flow === 'in');
+    const capBack = pick(e => e.amount.flow === 'out' && e.action !== 'payout');
+    const paid = pick(e => e.amount.flow === 'out' && e.action === 'payout');
+    const prof = R2(total(pick(e => e.amount.flow === 'profit')) - total(pick(e => e.amount.flow === 'loss'))), nP = pick(e => e.amount.flow === 'profit').length, nL = pick(e => e.amount.flow === 'loss').length;
+    const reinv = pick(e => e.action === 'reinvest'), comp = R2(reinv.reduce((x, e) => x + (e.amount.flow === 'loss' ? -1 : 1) * e.amount.value, 0));
+    const hasComp = D.events.some(e => e.action === 'reinvest');
+    const box = (cat, ic, k, v, cls, sub, help) => `<button type="button" class="sbox ${cls}" ${cat ? `data-cat="${cat}"` : ''} aria-pressed="${F.cat === cat}" data-help="${esc(help)}">
+        <span class="sb-i">${icon(ic)}</span><span class="sb-k">${k}</span><span class="sb-v">${v}</span><span class="sb-s">${sub}</span></button>`;
     document.getElementById('stats').innerHTML = `
-      <div class="stat"><div class="k">${icon('list-checks')}Activities</div><div class="v">${n}</div>
-        <div class="s">${esc(when)}${n ? ` · ${plural(per.size, 'subscription')}` : ''}</div></div>
-      <div class="stat" data-help="New money the client put in (new subscriptions and top-ups)"><div class="k">${icon('arrow-down-left')}Client added</div><div class="v ${added.length ? 'in' : ''}">${added.length ? '+' + esc(inrShort(total(added))) : '₹0'}</div><div class="s">${added.length ? `${esc(inrFull(total(added)))} · ${plural(added.length, 'time')}` : 'Nothing added'}</div></div>
-      <div class="stat" data-help="Money sent back to the client when subscriptions closed"><div class="k">${icon('arrow-up-right')}Returned to client</div><div class="v ${back.length ? 'out' : ''}">${back.length ? '−' + esc(inrShort(total(back))) : '₹0'}</div><div class="s">${back.length ? `${esc(inrFull(total(back)))} · ${plural(back.length, 'subscription')} closed` : 'Nothing returned'}</div></div>
-      <div class="stat"><div class="k">${icon('users')}Who did it</div>
-        <div class="split"><i style="width:${pct}%;background:var(--brand)"></i><i style="width:${n ? 100 - pct : 0}%;background:#c7cbf9"></i></div>
-        <div class="split-l"><span>${D.people.map(p => esc(p.name)).join(', ') || 'Team'} · ${people}</span><span>Automatic · ${auto}</span></div>
-        <div class="s" style="margin-top:6px">${busy ? `Busiest: ${esc(busy.name)} (${acts(busyN)})` : '&nbsp;'}</div></div>`;
+      <div class="sboxes">
+        ${box('money', 'wallet', 'Total invested', esc(inrFull(total(added))), added.length ? 'add' : '', added.length ? `${plural(added.length, 'time')}${capBack.length ? ` · ${esc(inrFull(total(capBack)))} paid back` : ''}` : 'Nothing invested in these dates', 'Funds the client put in: first investments and top-ups. Click to see only fund movements.')}
+        ${box('trading', prof < 0 ? 'trending-down' : 'trending-up', 'Profit earned', nP || nL ? (prof < 0 ? '−' : '+') + esc(inrFull(Math.abs(prof))) : '₹0', nP || nL ? (prof < 0 ? 'neg' : 'pos') : '', nP || nL ? `${nP} in profit · ${nL} at a loss` : 'Nothing sold yet', 'Net profit after charges from everything sold. Click to see only trading activity.')}
+        ${box('payout', 'banknote', 'Paid out to the client', esc(inrFull(total(paid))), paid.length ? 'pay' : '', paid.length ? `${plural(paid.length, 'time')} · last on ${esc(longDay(paid[0].date))}` : 'Nothing paid out', 'Profit sent to the client. Capital stays invested. Click to see only payouts.')}
+        ${box('payout', 'refresh-ccw', 'Compounded', esc(inrFull(comp)), reinv.length ? 'pay' : '', reinv.length ? `kept invested ${plural(reinv.length, 'time')}` : hasComp ? 'Nothing compounded in these dates' : 'No compounding plan', 'Profit kept invested on compounding plans instead of being paid out.')}
+      </div>`;
   }
-
 
   // ---------- filters ----------
   const inRange = e => (!F.from || e.date >= F.from) && (!F.to || e.date <= F.to);
@@ -445,57 +689,53 @@
     const box = document.getElementById('journey');
     const s = SUB.get(F.sub);
     if (!s) { box.hidden = true; return; }
-    const evs = D.events.filter(e => (e.subscription_id || e.subscription_hint) === s.id && e.importance !== 'low').slice().reverse();
+    const evs = D.events.filter(e => (e.subscription_id || e.subscription_hint) === s.id && e.importance !== 'low' && inRange(e)).slice().reverse();
     box.hidden = false;
     box.innerHTML = `<div class="jh">${icon('route')}Journey of ${esc(s.name)} <small>${esc(s.full_name)} · ${esc(s.level || '')} · now ${esc(s.state)} · ${plural(evs.length, 'main step')}, oldest first</small></div>
-      <div class="jsteps">${evs.map(e => `<div class="js" data-pick="${e.id}" style="--c:${catOf(e).color}" data-help="${esc(e.headline)}"><span class="jd">${icon(actOf(e).icon)}</span><b>${esc(actOf(e).label)}</b><span>${esc(timeOf(e.at))}${e.amount ? ' · ' + esc(e.amount.text) : ''}</span></div>`).join('')}</div>`;
+      <div class="jsteps">${evs.map(e => `<div class="js" data-pick="${e.id}" style="--c:${catOf(e).color}" data-help="${esc(e.headline)}"><span class="jd">${icon(actOf(e).icon)}</span><b>${esc(actOf(e).label)}</b><span>${esc(whenOf(e))}${e.amount ? ' · ' + esc(e.amount.text) : ''}</span></div>`).join('')}</div>`;
     refreshIcons();
   }
 
   // ---------- feed ----------
-  function renderFeed() {
-    const days = new Map();
-    VISIBLE = [];
-    D.moments.forEach(m => {
-      const evs = m.event_ids.map(id => EV.get(id)).filter(matches);
-      if (!evs.length) return;
-      if (!days.has(m.date)) days.set(m.date, []);
-      days.get(m.date).push([m, evs]);
-      VISIBLE.push(...evs.map(e => e.id));
-    });
+  const PAGE = 150; let LIMIT = PAGE, HIDDEN = 0;
+  const FSHORT = { in: 'Added', out: 'Paid out', internal_in: 'Moved in', internal_out: 'Moved out', snapshot: 'Value', profit: 'Profit', loss: 'Loss', kept: 'Kept invested' };
+  function renderFeed(more) {
+    if (!more) LIMIT = PAGE;
+    const days = new Map(); VISIBLE = []; HIDDEN = 0; let total = 0;
+    D.moments.forEach(m => m.event_ids.map(id => EV.get(id)).filter(matches).forEach(e => {
+      total++;
+      if (VISIBLE.length >= LIMIT) { HIDDEN++; return; }
+      if (!days.has(e.date)) days.set(e.date, []);
+      days.get(e.date).push(e); VISIBLE.push(e.id);
+    }));
     const filtered = F.cat !== 'all' || F.act !== 'all' || F.sub !== 'all' || F.by !== 'all' || F.q || F.from || F.to;
-    document.getElementById('count').innerHTML = filtered ? `${acts(VISIBLE.length)} shown · <button class="linkish" type="button" id="clear">Clear filters</button>` : acts(VISIBLE.length);
-
-    document.getElementById('feed').innerHTML = VISIBLE.length ? [...days].map(([day, list]) => {
-      const [rel, full] = dayText(day);
-      return `<div class="day-h"><b>${esc(rel)}</b><span>${esc(full)} · ${acts(list.reduce((a, [, e]) => a + e.length, 0))}</span></div>` +
-        list.map(([m, evs]) => `<div class="mo ${m.importance}" style="--c:${catOf(EV.get(m.lead_event_id)).color}">
-            <div class="mo-time">${esc(timeOf(m.at))}</div>
-            <div class="mo-rail"><div class="mcard">
-              ${evs.length > 1 ? `<div class="mhead"><b>${esc(m.title)}</b><span class="steps">${plural(evs.length, 'step')}</span></div>` : ''}
-              ${evs.map(evRow).join('')}
-            </div></div></div>`).join('');
+    document.getElementById('count').innerHTML = filtered ? `${acts(total)} shown · <button class="linkish" type="button" id="clear">Clear filters</button>` : acts(total);
+    document.getElementById('feed').innerHTML = VISIBLE.length ? [...days].map(([day, evs]) => {
+      const rel = dayText(day)[0], d = new Date(day + 'T00:00:00');
+      const lbl = (rel === 'Today' || rel === 'Yesterday' ? rel + ', ' : d.toLocaleDateString('en-GB', { weekday: 'short' }) + ', ') + longDay(day);
+      return `<div class="dh"><b>${esc(lbl)}</b><span>${acts(evs.length)}</span></div><div class="dl">${evs.map(e => evRow(e, true)).join('')}</div>`;
     }).join('') : `<div class="empty">${icon('search-x')}<div>Nothing matches these filters.</div><button class="linkish" type="button" id="clear">Clear filters</button></div>`;
-
-    document.getElementById('foot').innerHTML = D.notice ? `<div class="foot"><span class="note">${icon('info')}<span>${esc(D.notice)}</span></span></div>` : '';
+    document.getElementById('foot').innerHTML = (HIDDEN ? `<div class="more"><button class="btn" type="button" id="more">${icon('chevrons-down')}Show older · ${acts(HIDDEN)} more</button></div>` : '') + (D.notice ? `<div class="foot"><span class="note">${icon('info')}<span>${esc(D.notice)}</span></span></div>` : '');
     if (!SEL || !VISIBLE.includes(SEL)) SEL = VISIBLE[0] || null;
     markSel(); renderDetail();
     refreshIcons();
   }
   function evRow(e) {
-    const c = catOf(e), a = actOf(e), s = subOf(e);
-    return `<button class="ev ${e.id === SEL ? 'sel' : ''}" type="button" data-ev="${e.id}" style="--c:${c.color}">
+    const c = catOf(e), a = actOf(e), s = subOf(e), am = e.amount, p = PPL.get(e.actor_id);
+    const meta = [s ? s.name : '', tm(e), e.by === 'person' ? `by ${p?.name || 'the team'}` : ''].filter(Boolean).join(' · ');
+    return `<button class="ev ${e.id === SEL ? 'sel' : ''}" type="button" data-ev="${e.id}" style="--c:${c.color}" aria-expanded="${e.id === SEL}">
       <span class="eic" data-help="${esc(c.label)}">${icon(a.icon)}</span>
-      <span style="min-width:0"><span class="et">${esc(e.title)}${s ? `<span class="tag sub">${esc(s.name)}</span>` : ''}</span><span class="eh">${esc(e.headline)}</span></span>
-      <span class="er">${amtHtml(e.amount)}${whoHtml(e)}</span></button>`;
+      <span style="min-width:0"><span class="et">${esc(e.title)}</span><span class="eh">${esc(e.headline)}</span>${meta ? `<span class="em">${esc(meta)}</span>` : ''}</span>
+      <span class="er">${am ? `<b class="amt ${am.flow}" data-help="${esc(am.label)}">${FLOW[am.flow]?.[0] || ''}${esc(am.text)}</b><small>${esc(am.short || FSHORT[am.flow] || '')}</small>` : ''}</span>
+      <span class="chev">${icon('chevron-right')}</span></button>`;
   }
-  function markSel() { document.querySelectorAll('.ev').forEach(b => b.classList.toggle('sel', b.dataset.ev === SEL)); }
+  function markSel() { document.querySelectorAll('.ev').forEach(b => { b.classList.toggle('sel', b.dataset.ev === SEL); b.setAttribute('aria-expanded', b.dataset.ev === SEL); }); }
 
   // ---------- detail ----------
   function renderDetail() {
     const box = document.getElementById('detail');
     const e = EV.get(SEL);
-    if (!e) { box.innerHTML = `<div class="d-empty">${icon('mouse-pointer-click')}<p>Pick an activity on the left to see it explained here.</p></div>`; refreshIcons(); return; }
+    if (!e) { box.innerHTML = `<div class="d-empty">${icon('mouse-pointer-click')}<p>Click any activity on the left to see all its details here.</p></div>`; refreshIcons(); return; }
     const c = catOf(e), a = actOf(e), s = subOf(e), m = D.moments.find(x => x.id === e.moment_id), p = PPL.get(e.actor_id);
     const facts = (e.facts || []).map(f => `<div class="fact ${f.tone || ''} ${typeof f.value === 'number' ? '' : 'text'}"><span>${esc(f.label)}</span><b>${esc(f.text)}</b></div>`).join('');
     const changes = (e.changes || []).map(ch => `<div class="chg-r"><div class="l"><span>${esc(ch.label)}</span>${ch.difference_text ? `<em class="${ch.trend}">${ch.trend === 'up' ? '▲' : '▼'} ${esc(ch.difference_text)}</em>` : ''}</div>
@@ -504,7 +744,7 @@
     box.style.setProperty('--c', c.color);
     box.innerHTML = `
       <div class="d-top">
-        <div class="d-cat"><span class="eic" style="--c:${c.color}">${icon(a.icon)}</span>${esc(c.label)} · ${esc(timeOf(e.at))}</div>
+        <div class="d-cat"><span class="eic" style="--c:${c.color}">${icon(a.icon)}</span>${esc(c.label)} · ${esc(whenOf(e))}</div>
         <h2>${esc(e.title)}${s ? ` <span class="tag sub" style="vertical-align:3px">${esc(s.name)}</span>` : ''}</h2>
         <p>${esc(e.headline)}</p>
         ${e.amount ? `<div class="d-amt">${amtHtml(e.amount)}<small>${esc(e.amount.label)}${e.amount.flow === 'snapshot' ? ' — nothing moved' : ''}</small></div>` : ''}
@@ -515,20 +755,20 @@
       ${e.reason ? `<div class="d-sec"><h4>${icon('message-square-quote')}Why</h4><div class="why">${esc(e.reason)}</div></div>` : ''}
       ${sibs ? `<div class="d-sec"><h4>${icon('list-ordered')}Happened together · ${esc(m.title)}</h4><div class="sib">${sibs}</div></div>` : ''}
       <div class="d-sec"><h4>${icon('info')}Details</h4><dl class="kv">
-        <dt>When</dt><dd>${esc(new Date(e.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit' }))}</dd>
+        <dt>When</dt><dd>${e.no_time ? esc(new Date(e.date + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })) : esc(new Date(e.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit' }))}</dd>
         <dt>Done by</dt><dd>${e.by === 'system' ? `${icon('cpu')}The system, automatically` : `<span class="av">${esc(p?.initials || '?')}</span>${esc(p?.name || 'Someone')} · ${esc(p?.role || '')}`}</dd>
         ${s ? `<dt>Subscription</dt><dd>${esc(s.full_name)} · ${esc(s.state)}</dd>` : ''}
         ${e.record ? `<dt>Record</dt><dd>${esc(e.record.label)} <span class="mono" style="font-size:11.5px;color:var(--mute)">${esc(e.record.id.slice(0, 8))}</span><button class="copy" type="button" data-copy="${esc(e.record.id)}">${icon('copy')}Copy ID</button></dd>` : ''}
         ${e.note ? `<dt>Note</dt><dd>${esc(e.note)}</dd>` : ''}
       </dl></div>
-      <div class="d-sec"><details class="raw"><summary>Original system message</summary><p>${esc(e.system_text)}</p></details></div>`;
+      ${e.system_text ? `<div class="d-sec"><details class="raw"><summary>Original system message</summary><p>${esc(e.system_text)}</p></details></div>` : ''}`;
     refreshIcons();
   }
 
 
   function renderAll() { renderCats(); renderActSelect(); renderJourney(); renderFeed(); }
   function refreshIcons() { if (window.lucide) lucide.createIcons(); }
-  function pick(id, scroll) {
+  function pick(id, scroll, toggle) {
     SEL = id; markSel(); renderDetail();
     if (scroll) document.querySelector(`.ev[data-ev="${id}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
@@ -536,15 +776,16 @@
   // ---------- events ----------
   document.addEventListener('click', ev => {
     const t = ev.target;
-    const cat = t.closest('[data-cat]'); if (cat) { F.cat = cat.dataset.cat; renderAll(); return; }
+    const cat = t.closest('[data-cat]'); if (cat) { F.cat = cat.closest('.sbox') && F.cat === cat.dataset.cat ? 'all' : cat.dataset.cat; renderStats(); renderAll(); return; }
     const by = t.closest('[data-by]'); if (by) { F.by = by.dataset.by; document.querySelectorAll('[data-by]').forEach(b => b.setAttribute('aria-pressed', b === by)); renderFeed(); return; }
     if (t.closest('#clear')) {
       Object.assign(F, { cat: 'all', act: 'all', sub: 'all', by: 'all', q: '' }); setRange('all'); renderStats();
       document.getElementById('q').value = ''; document.getElementById('sub').value = 'all';
       document.querySelectorAll('[data-by]').forEach(b => b.setAttribute('aria-pressed', b.dataset.by === 'all')); renderAll(); return;
     }
-    const e = t.closest('[data-ev]'); if (e) { pick(e.dataset.ev); return; }
-    const pk = t.closest('[data-pick]'); if (pk) { if (!VISIBLE.includes(pk.dataset.pick)) { Object.assign(F, { cat: 'all', act: 'all', by: 'all', q: '' }); setRange('all'); renderStats(); document.getElementById('q').value = ''; document.querySelectorAll('[data-by]').forEach(b => b.setAttribute('aria-pressed', b.dataset.by === 'all')); renderAll(); } pick(pk.dataset.pick, true); return; }
+    if (t.closest('#more')) { LIMIT += PAGE; renderFeed(true); return; }
+    const e = t.closest('[data-ev]'); if (e) { pick(e.dataset.ev, false, true); return; }
+    const pk = t.closest('[data-pick]'); if (pk) { if (!VISIBLE.includes(pk.dataset.pick)) { Object.assign(F, { cat: 'all', act: 'all', by: 'all', q: '' }); setRange('all'); renderStats(); document.getElementById('q').value = ''; document.querySelectorAll('[data-by]').forEach(b => b.setAttribute('aria-pressed', b.dataset.by === 'all')); renderAll(); } while (!VISIBLE.includes(pk.dataset.pick) && HIDDEN) { LIMIT += PAGE; renderFeed(true); } pick(pk.dataset.pick, true); return; }
     const cp = t.closest('[data-copy]'); if (cp) { navigator.clipboard?.writeText(cp.dataset.copy); cp.innerHTML = icon('check') + 'Copied'; refreshIcons(); return; }
   });
   document.getElementById('q').addEventListener('input', e => { F.q = e.target.value.trim().toLowerCase(); renderFeed(); });
@@ -561,10 +802,10 @@
       if (!to.value) to.value = D.range.to.slice(0, 10);
       [F.from, F.to] = from.value <= to.value || !from.value || !to.value ? [from.value, to.value] : [to.value, from.value];
     } else {
-      [F.from, F.to] = { all: ['', ''], today: [back(0), back(0)], yesterday: [back(1), back(1)], 7: [back(6), back(0)], 30: [back(29), back(0)] }[v];
+      [F.from, F.to] = { all: ['', ''], today: [back(0), back(0)], yesterday: [back(1), back(1)], 7: [back(6), back(0)], 30: [back(29), back(0)], 90: [back(89), back(0)], 365: [back(364), back(0)] }[v];
     }
   }
-  const onRange = v => { setRange(v); renderStats(); renderCats(); renderActSelect(); renderFeed(); };
+  const onRange = v => { setRange(v); renderStats(); renderCats(); renderActSelect(); renderJourney(); renderFeed(); };
   document.getElementById('range').addEventListener('change', e => onRange(e.target.value));
   ['from', 'to'].forEach(id => document.getElementById(id).addEventListener('change', () => onRange('custom')));
   document.getElementById('to').max = document.getElementById('from').max = isoDay(new Date());
@@ -588,27 +829,395 @@
   });
   document.addEventListener('scroll', () => tip.hidden = true, true);
 
+  // ---------- activity built from the client's portfolio data (Arvind, Milind, Client 2) ----------
+  // Dates come from the data; times of day are only there for some basket trades, so most activities show the date alone.
+  const R2 = v => Math.round((+v || 0) * 100) / 100;
+  const dOnly = x => String(x || '').slice(0, 10);
+  const tOf = x => /T\d\d:\d\d/.test(String(x || '')) ? String(x).slice(11, 16) : null;
+  const longDay = k => new Date(k + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  const signed = v => (v < 0 ? '−' : '+') + inrFull(Math.abs(v));
+  const qty = n => (+n || 0).toLocaleString('en-IN');
+  const KIND_LBL = { individual: 'Individual', basket: 'Basket' };
+  const PAY_TO = { payout: "Client's bank", payout_mutual_fund: 'Mutual fund', payout_other_stock: 'Other stock' };
+  const PAY_HOW = { "Client's bank": "to the client's bank", 'Mutual fund': 'as a mutual fund', 'Other stock': 'as another stock' };
+
+  // Profit paid out or kept invested: baskets per rotation, individuals per month (paid out in proportion to the profit booked).
+  function profitMoves(s, kind, sub) {
+    const pt = String(s.payout_type || '').toLowerCase(), comp = pt === 'compounding', out = [];
+    if (pt === 'no_payout') return out;
+    const to = PAY_TO[pt] || "Client's bank";
+    if (kind === 'basket') {
+      (s.baskets || []).forEach(b => {
+        const o = b.overview || {}, po = b.payout || {};
+        if (b.status !== 'CLOSED' || !o.sell_date || typeof o.net_profit !== 'number') return;
+        if (comp) { out.push({ type: 'reinvest', date: dOnly(o.sell_date), amount: R2(o.net_profit), label: `Rotation ${b.rotation} profit, kept invested`, rot: b }); return; }
+        const amt = +(po.paid ?? po.amount ?? 0) || 0;
+        if (amt && po.state !== 'none') out.push({ type: 'payout', date: dOnly(po.paid_on || o.sell_date), amount: -R2(amt), label: `Rotation ${b.rotation} profit`, pending: po.state !== 'paid', to, rot: b, booked: o.net_profit });
+      });
+      return out;
+    }
+    const sold = (s.trades || []).filter(t => t.sell_date && t.status !== 'OPEN' && typeof t.net_profit === 'number');
+    const paid = +sub?.profit_paid_out || 0, pos = sold.filter(t => t.net_profit > 0), posTot = pos.reduce((a, t) => a + t.net_profit, 0);
+    const list = comp ? sold.map(t => [dOnly(t.sell_date), t.net_profit]) : paid > 0 && posTot ? pos.map(t => [dOnly(t.sell_date), paid * t.net_profit / posTot]) : [];
+    const m = new Map();
+    list.forEach(([d, v]) => { const k = d.slice(0, 7); if (!m.has(k)) m.set(k, { d, v: 0, n: 0 }); const g = m.get(k); g.v += v; g.n++; if (d > g.d) g.d = d; });
+    [...m.entries()].sort().forEach(([k, g]) => {
+      const mon = new Date(`${k}-01T00:00:00`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+      const lbl = `${plural(g.n, 'sale')} in ${mon}`;
+      out.push(comp ? { type: 'reinvest', date: g.d, amount: R2(g.v), label: lbl, n: g.n, mon } : { type: 'payout', date: g.d, amount: -R2(g.v), label: lbl, n: g.n, mon, to, monthly: true });
+    });
+    return out;
+  }
+
+  // Capital moves of one subscription, oldest first, with the subscription's capital after each one.
+  const CAP_TYPE = {
+    funding: ['First investment', 'in'], top_up: ['Top-up', 'in'], move_in: ['Moved in', 'move'], move_out: ['Moved out', 'move'],
+    withdrawal: ['Paid back', 'out'], refund: ['Paid back', 'out'], payout: ['Profit paid out', 'payout'], reinvest: ['Profit reinvested', 'kept'], scheduled: ['Top-up scheduled', 'sched'],
+  };
+  function capitalRows(s, kind, sub) {
+    const rows = (s.capital_history || []).map(c => {
+      const date = dOnly(c.date), tu = c.type === 'top_up' ? (s.top_ups || []).find(t => dOnly(t.effective_from || t.requested_at) === date && +t.amount === +c.amount) : null;
+      return { date, type: CAP_TYPE[c.type] ? c.type : (+c.amount < 0 ? 'withdrawal' : 'top_up'), amount: R2(c.amount), label: c.label || '', related: c.related_strategy || null, tu };
+    });
+    (s.top_ups || []).filter(t => t.state && t.state !== 'applied').forEach(t => rows.push({ date: dOnly(t.effective_from || t.requested_at), type: 'scheduled', amount: R2(t.amount), label: `${t.mode_label || 'Top-up'} · ${t.state}`, tu: t }));
+    profitMoves(s, kind, sub).forEach(p => rows.push(p));
+    rows.sort((a, b) => a.date.localeCompare(b.date) || (a.type === 'payout') - (b.type === 'payout'));
+    let bal = 0;
+    rows.forEach(r => { if (!['payout', 'scheduled', 'reinvest'].includes(r.type)) bal = R2(bal + r.amount); r.bal = bal; r.sub = s.strategy; r.kind = kind; r.grp = CAP_TYPE[r.type][1]; });
+    return rows;
+  }
+
+  function buildActivity(R) {
+    const EVS = [], subs = [], SUBREC = {};
+    ['individual', 'basket'].forEach(k => (R.subscriptions?.[k] || []).forEach(x => SUBREC[x.strategy] = x));
+    let seq = 0;
+    const add = (s, e) => {
+      const date = dOnly(e.when), t = tOf(e.when);
+      const x = {
+        id: 'g' + (++seq), date, at: `${date}T${t || '00:00'}:00`, no_time: !t, _o: e.ord || 5, category: e.cat, action: e.action, title: e.title, headline: e.headline,
+        importance: e.imp || 'normal', subscription_id: s ? 'sub:' + s.strategy : null, by: e.by || 'system', actor_id: e.by === 'person' ? 'team' : null,
+        amount: e.amount ?? null, facts: (e.facts || []).filter(f => f && f.text != null && f.text !== ''), changes: e.changes || [], reason: e.reason || null, note: e.note || null, record: null, system_text: null, group: e.group,
+      };
+      if (x.amount) x.amount.text = inrFull(Math.abs(x.amount.value));
+      EVS.push(x); return x;
+    };
+    const money = (v, flow, label, short) => ({ value: R2(Math.abs(v)), flow, label, short });
+    const F_ = (label, v, tone) => ({ label, value: typeof v === 'number' ? v : undefined, text: typeof v === 'number' ? inrFull(v) : v, tone });
+    const Fs = (label, v, tone) => ({ label, value: v, text: (v < 0 ? '−' : '') + inrFull(Math.abs(v)), tone: tone || (v < 0 ? 'bad' : 'good') });
+    const T = (label, text) => ({ label, text: String(text) });
+
+    ['individual', 'basket'].forEach(kind => (R.strategies?.[kind] || []).forEach(s => {
+      const name = s.strategy, sub = SUBREC[name] || {}, U = s.units || {}, kl = KIND_LBL[kind];
+      const plan = `${s.payout_type_label || s.profit_mode || ''}`;
+      const mg = d => 'money|' + dOnly(d), tg = d => `trade|${dOnly(d)}|${name}`;
+      subs.push({ id: 'sub:' + name, name, full_name: `Strategy ${name}`, level: kind, count: 0, state: s.status_label || s.status || '' });
+
+      // money in & out
+      const rows = capitalRows(s, kind, sub);
+      const first = (s.capital_history || [])[0];
+      if (first) {
+        const tu0 = (s.top_ups || []).find(t => t.before);
+        const units0 = tu0?.before?.units ?? U.total, size0 = tu0?.before?.unit_size ?? U.unit_size;
+        add(s, { when: first.date, ord: 1, cat: 'subscription', action: 'subscription_created', imp: 'high', by: 'person', group: mg(first.date),
+          title: 'Subscribed', headline: `${name} (${kl.toLowerCase()}) started with ${inrFull(Math.abs(first.amount))}${first.type === 'move_in' && first.related_strategy ? ` moved in from ${first.related_strategy}` : ''}${units0 ? ` · ${plural(units0, 'unit')} of ${inrFull(size0)}` : ''} · profit: ${plan.toLowerCase()}.`,
+          facts: [F_('Capital', Math.abs(first.amount)), units0 ? T('Units', `${units0} × ${inrFull(size0)}`) : null, s.target_pct ? T('Target', `+${R2(s.target_pct * 100)}% a trade`) : null, T('Profit', plan)] });
+      }
+      rows.forEach(r => {
+        const A = Math.abs(r.amount), tu = r.tu, base = { when: r.date, by: 'person', group: mg(r.date), imp: 'high', ord: 2, cat: 'money' };
+        const capF = r.type === 'scheduled' ? null : F_('Capital after', r.bal);
+        if (r.type === 'funding') add(s, { ...base, action: 'funding', title: 'Funds added', headline: `${inrFull(A)} put in as the first investment of ${name}.`, amount: money(A, 'in', 'Added by the client'), facts: [F_('Amount', A, 'in'), capF] });
+        else if (r.type === 'top_up') add(s, { ...base, action: 'top_up', title: 'Top-up', headline: `${inrFull(A)} added to ${name}${tu?.mode_label ? ` — ${tu.mode_label.toLowerCase()}` : ''}${tu?.before && tu?.after ? ` · ${tu.before.units} → ${tu.after.units} units` : ''}.`,
+          amount: money(A, 'in', 'Added by the client'), facts: [F_('Amount', A, 'in'), capF, tu?.mode_label ? T('Used for', tu.mode_label) : null],
+          changes: tu?.before && tu?.after ? [
+            { label: 'Capital', before_text: inrFull(tu.before.capital), after_text: inrFull(tu.after.capital), difference_text: inrFull(tu.after.capital - tu.before.capital), trend: 'up' },
+            { label: 'Units', before_text: String(tu.before.units), after_text: String(tu.after.units), difference_text: tu.after.units !== tu.before.units ? String(tu.after.units - tu.before.units) : '', trend: 'up' },
+            ...(tu.before.unit_size !== tu.after.unit_size ? [{ label: 'Unit size', before_text: inrFull(tu.before.unit_size), after_text: inrFull(tu.after.unit_size), difference_text: inrFull(tu.after.unit_size - tu.before.unit_size), trend: 'up' }] : []),
+          ] : [] });
+        else if (r.type === 'scheduled') add(s, { ...base, imp: 'normal', action: 'top_up_scheduled', title: 'Top-up scheduled', headline: `${inrFull(A)} will be added to ${name}${tu?.mode_label ? ` — ${tu.mode_label.toLowerCase()}` : ''}.`, amount: money(A, 'snapshot', 'Scheduled — not added yet', 'Scheduled'), facts: [F_('Amount', A), T('State', tu?.state || 'scheduled')] });
+        else if (r.type === 'move_out') add(s, { ...base, action: 'book_moved_out', title: 'Funds moved out', headline: `${inrFull(A)} moved from ${name} to ${r.related || 'another subscription'}.`, amount: money(A, 'internal_out', 'Moved out to another subscription'), facts: [F_('Amount', A), capF, T('Moved to', r.related || '—')], reason: r.label || null });
+        else if (r.type === 'move_in') add(s, { ...base, action: 'book_moved_in', title: 'Funds moved in', headline: `${inrFull(A)} moved into ${name} from ${r.related || 'another subscription'}.`, amount: money(A, 'internal_in', 'Moved in from another subscription'), facts: [F_('Amount', A), capF, T('Moved from', r.related || '—')] });
+        else if (r.type === 'withdrawal' || r.type === 'refund') add(s, { ...base, action: 'withdrawal', title: 'Funds paid back', headline: `${inrFull(A)} paid back to the client from ${name}.`, amount: money(A, 'out', 'Returned to the client', 'Paid back'), facts: [F_('Amount', A, 'out'), capF], reason: r.label || null });
+        else if (r.type === 'payout') {
+          const ro = r.rot;
+          add(s, { when: r.date, ord: 8, cat: 'payout', action: 'payout', imp: ro ? 'normal' : 'low', group: ro ? `trade|${r.date}|${name}` : `pay|${r.date}|${name}`,
+            title: r.pending ? 'Profit to pay out' : 'Profit paid out',
+            headline: ro ? `Rotation ${ro.rotation} profit of ${inrFull(A)} ${r.pending ? 'is due to be paid' : 'paid'} ${PAY_HOW[r.to] || 'out'}.` : `Profit from ${r.label} paid ${PAY_HOW[r.to] || 'out'}.`,
+            amount: money(A, r.pending ? 'snapshot' : 'out', r.pending ? 'Due — not paid yet' : `Paid out · ${r.to}`, r.pending ? 'Due' : 'Paid out'),
+            facts: [F_('Paid out', A, 'out'), ro && typeof r.booked === 'number' ? Fs('Profit booked', r.booked) : null, T('Paid to', r.to), r.n ? T('Sales', r.n) : null],
+            note: r.monthly ? 'Paid out profit is shared over the months in proportion to the profit booked; the exact payout dates are not in this data.' : (ro?.payout?.note || null) });
+        } else if (r.type === 'reinvest') {
+          add(s, { when: r.date, ord: 8, cat: 'payout', action: 'reinvest', imp: r.rot ? 'normal' : 'low', group: r.rot ? `trade|${r.date}|${name}` : `pay|${r.date}|${name}`, title: 'Profit reinvested',
+            headline: `${r.amount < 0 ? 'Loss' : 'Profit'} of ${inrFull(A)} from ${r.label.replace(/, kept invested$/, '')} stays invested in ${name} (compounding).`,
+            amount: money(A, r.amount < 0 ? 'loss' : 'kept', 'Kept invested in the subscription'), facts: [Fs('Kept invested', r.amount), F_('Capital', r.bal)], note: r.rot ? null : 'Reinvested profit is shown by month. It grows the money at work but is not counted as new capital.' });
+        }
+      });
+
+      // trading: individual stocks
+      (s.trades || []).forEach(t => {
+        const st = t.stock_name, rp = t.replacement || {}, rb = t.replaced_by, rs = t.replaces;
+        if (t.buy_date) add(s, { when: t.buy_date, ord: 5, cat: 'trading', action: 'stock_bought', imp: 'low', group: tg(t.buy_date), title: `Bought ${st}`,
+          headline: `${qty(t.buy_qty)} shares at ${inrFull(t.buy_price)} = ${inrFull(t.buy_amt)}${rs ? ` · replaces ${rs.stock_name}` : t.moved_from ? ` · moved from ${t.moved_from.stock_name || t.moved_from.strategy || t.moved_from}` : t.buy_type && t.buy_type !== 'New stock' ? ` · ${t.buy_type.toLowerCase()}` : ''}.`,
+          facts: [T('Qty', qty(t.buy_qty)), F_('Buy price', t.buy_price), F_('Buy amount', t.buy_amt), t.exit_above ? F_('Sells at', t.exit_above) : null] });
+        if (t.sell_date && +t.sell_qty) {
+          const np = +t.net_profit || 0;
+          add(s, { when: t.sell_date, ord: 3, cat: 'trading', action: 'stock_sold', imp: 'low', group: tg(t.sell_date), title: `Sold ${st}`,
+            headline: `${qty(t.sell_qty)} shares at ${inrFull(t.sell_price)} = ${inrFull(t.sell_amt)} · net ${np < 0 ? 'loss' : 'profit'} ${inrFull(Math.abs(np))} after ${inrFull(+t.total_charges || 0)} charges${t.sell_type ? ` (${t.sell_type.toLowerCase()})` : ''}.`,
+            amount: money(np, np < 0 ? 'loss' : 'profit', np < 0 ? 'Net loss booked' : 'Net profit booked'),
+            facts: [T('Qty', qty(t.sell_qty)), F_('Sell price', t.sell_price), F_('Sell amount', t.sell_amt), Fs('Gross profit', +t.pandl || 0), F_('Charges', +t.total_charges || 0), Fs('Net profit', np), T('Bought on', longDay(dOnly(t.buy_date)))] });
+        }
+        if (t.sell_date && rp.label && !['No replacement'].includes(rp.label)) {
+          const act = rp.label === 'Moved out' ? 'unit_moved_out' : rp.label === 'Corporate action' ? 'corporate_action' : 'switch';
+          add(s, { when: t.sell_date, ord: 4, cat: 'trading', action: act, imp: 'high', group: tg(t.sell_date),
+            title: act === 'unit_moved_out' ? 'Unit not replaced' : act === 'corporate_action' ? 'Corporate action' : `Stock ${rp.label.toLowerCase()}`,
+            headline: act === 'unit_moved_out' ? `${st} was sold and its unit's money left ${name} instead of buying a new stock.` : `${st} → ${rb?.stock_name || 'new stock'}${rb?.buy_spent ? ` · ${inrFull(rb.buy_spent)} reinvested` : ''}.`,
+            facts: [T('Sold', st), rb ? T('Bought', rb.stock_name) : null, typeof t.net_profit === 'number' ? Fs('Net on the sale', t.net_profit) : null], reason: rp.reason || null });
+        }
+      });
+
+      // trading: basket rotations
+      (s.baskets || []).forEach(b => {
+        const o = b.overview || {}, n = b.rotation, stocks = b.stocks || [], orig = stocks.filter(x => x.role !== 'Replacement');
+        if (o.buy_date) add(s, { when: o.buy_date, ord: 5, cat: 'trading', action: 'basket_bought', imp: 'high', group: tg(o.buy_date), title: `Rotation ${n} bought`,
+          headline: `Bought ${plural(orig.length || o.stocks, 'stock')} for ${inrFull(+o.buy_amt || +o.invested || 0)}: ${orig.map(x => x.stock_name).join(', ')}.`,
+          amount: money(+o.buy_amt || +o.invested || 0, 'snapshot', 'Invested in stocks — no funds in or out', 'Invested'),
+          facts: [F_('Invested', +o.buy_amt || +o.invested || 0), T('Stocks', orig.length || o.stocks), b.units ? T('Units', `${b.units} × ${inrFull(b.unit_size)}`) : null, o.target ? T('Target', `+${R2(o.target)}%`) : null, o.target_value ? F_('Sells at value', o.target_value) : null, b.basket_id ? T('Basket', b.basket_id) : null] });
+        stocks.filter(x => x.replaced_by && x.sell_date).forEach(x => add(s, { when: x.sell_date, ord: 4, cat: 'trading', action: 'switch', imp: 'high', group: tg(x.sell_date), title: `Stock ${(x.replacement?.label || 'replaced').toLowerCase()}`,
+          headline: `${x.stock_name} → ${x.replaced_by.stock_name} inside rotation ${n}${x.replaced_by.buy_spent ? ` · ${inrFull(x.replaced_by.buy_spent)} reinvested` : ''}.`,
+          facts: [T('Sold', x.stock_name), T('Bought', x.replaced_by.stock_name), typeof x.net_profit === 'number' ? Fs('Net on the sale', x.net_profit) : null], reason: x.replacement?.reason || null }));
+        if (b.status === 'CLOSED' && o.sell_date) {
+          const np = +o.net_profit || 0, days = o.buy_date ? Math.round((new Date(dOnly(o.sell_date)) - new Date(dOnly(o.buy_date))) / 864e5) : null;
+          add(s, { when: o.sell_date, ord: 3, cat: 'trading', action: 'basket_sold', imp: 'high', group: tg(o.sell_date), title: `Rotation ${n} sold`,
+            headline: `All stocks sold for ${inrFull(+o.sell_amt || 0)} · net ${np < 0 ? 'loss' : 'profit'} ${inrFull(Math.abs(np))}${typeof o.return_pct === 'number' ? ` (${R2(o.return_pct)}%)` : ''} after ${inrFull((+o.buy_charges || 0) + (+o.sell_charges || 0))} charges${days != null ? ` · held ${plural(days, 'day')}` : ''}.`,
+            amount: money(np, np < 0 ? 'loss' : 'profit', np < 0 ? 'Net loss booked' : 'Net profit booked'),
+            facts: [F_('Bought for', +o.buy_amt || 0), F_('Sold for', +o.sell_amt || 0), Fs('Gross profit', +o.pandl || 0), F_('Charges', (+o.buy_charges || 0) + (+o.sell_charges || 0)), Fs('Net profit', np), days != null ? T('Held', plural(days, 'day')) : null] });
+        }
+      });
+
+      const u = s.unsubscribed;
+      if (u && (u.date || u.on || u.unsubscribed_on)) add(s, { when: u.date || u.on || u.unsubscribed_on, ord: 9, cat: 'subscription', action: 'unsubscribed', imp: 'high', by: 'person', group: mg(u.date || u.on || u.unsubscribed_on),
+        title: 'Unsubscribed', headline: `The client left ${name}${u.mode_label ? ` — ${u.mode_label.toLowerCase()}` : ''}.`, reason: u.reason || s.status_reason || null });
+    }));
+
+    const mins = e => e.no_time ? 0 : +e.at.slice(11, 13) * 60 + +e.at.slice(14, 16);
+    EVS.sort((a, b) => b.date.localeCompare(a.date) || mins(b) - mins(a) || b._o - a._o || (b.id > a.id ? 1 : -1));
+    const IMP = { high: 3, normal: 2, low: 1 }, mo = new Map();
+    EVS.forEach(e => { if (!mo.has(e.group)) mo.set(e.group, []); mo.get(e.group).push(e); });
+    const SHORT = { stock_sold: 'sold', switch: 'switched', corporate_action: 'corporate action', unit_moved_out: 'not replaced', stock_bought: 'bought' };
+    const moments = [...mo.values()].map((list, i) => {
+      list.reverse();   // oldest first inside a moment
+      const lead = list.slice().sort((a, b) => IMP[b.importance] - IMP[a.importance] || b._o - a._o)[0];
+      const has = a => list.some(e => e.action === a), cnt = a => list.filter(e => e.action === a).length, sn = subs.find(x => x.id === lead.subscription_id)?.name || '';
+      let title;
+      if (lead.group.startsWith('money|')) title = has('subscription_created') ? `${subs.find(x => x.id === list.find(e => e.action === 'subscription_created').subscription_id).name} started`
+        : has('book_moved_out') && has('book_moved_in') ? 'Funds moved between subscriptions' : 'Funds in & out';
+      else if (list.some(e => /^basket_/.test(e.action)) || has('payout') || has('reinvest')) { const tc = new Map(); list.filter(e => !['stock_sold', 'stock_bought'].includes(e.action)).forEach(e => tc.set(e.title, (tc.get(e.title) || 0) + 1)); title = [...tc].map(([t, n]) => n > 1 ? `${t} ×${n}` : t).join(' → '); }
+      else title = Object.keys(SHORT).filter(has).map(a => `${cnt(a)} ${SHORT[a]}`).join(' · ') + (sn ? ` · ${sn}` : '');
+      const id = 'm' + (i + 1);
+      list.forEach(e => { e.moment_id = id; const sb = subs.find(x => x.id === e.subscription_id); if (sb) sb.count++; });
+      return { id, event_ids: list.map(e => e.id), at: lead.at, date: lead.date, no_time: lead.no_time, title, lead_event_id: lead.id, subscription_id: lead.subscription_id, importance: list.reduce((a, e) => IMP[e.importance] > IMP[a] ? e.importance : a, 'low') };
+    });
+    const people = EVS.some(e => e.by === 'person') ? [{ id: 'team', name: 'RBH team', initials: 'RT', role: 'Recorded by the team' }] : [];
+    return {
+      generated: true, client: R.client, range: { from: EVS[EVS.length - 1]?.at, to: EVS[0]?.at },
+      notice: 'Built from the client’s portfolio data. Dates are exact; the time of day is not recorded for most activities. Fund movements are recorded by the team; trades and payouts run automatically.',
+      categories: [
+        { key: 'subscription', label: 'Subscriptions', icon: 'layers', color: '#7c5cf0', meaning: 'A subscription was started or closed.' },
+        { key: 'money', label: 'Funds', icon: 'wallet', color: '#16a34a', meaning: 'Funds came in or went out: first investment, top-ups, moves between subscriptions and funds paid back.' },
+        { key: 'trading', label: 'Trading Activity', icon: 'candlestick-chart', color: '#2f80ed', meaning: 'Stocks were bought or sold: basket rotations, single stocks, switches and replacements.' },
+        { key: 'payout', label: 'Payouts', icon: 'banknote', color: '#0d9488', meaning: 'Profit paid out to the client, or kept invested for compounding plans.' },
+      ],
+      actions: {
+        subscription_created: { label: 'Subscribed', icon: 'circle-plus', meaning: 'The client started this subscription. Its first money and units are shown below.' },
+        unsubscribed: { label: 'Unsubscribed', icon: 'circle-minus', meaning: 'The client left this subscription.' },
+        funding: { label: 'Funds added', icon: 'arrow-down-left', meaning: 'New money the client put in to start the subscription.' },
+        top_up: { label: 'Top-up', icon: 'circle-plus', meaning: 'More money added to a running subscription — usually for more units, or a bigger unit size.' },
+        top_up_scheduled: { label: 'Top-up scheduled', icon: 'calendar-clock', meaning: 'A top-up that is planned but not added yet.' },
+        book_moved_out: { label: 'Funds moved out', icon: 'arrow-up-right', meaning: 'Funds taken out of this subscription and put into another one of the same client. Nothing left the account.' },
+        book_moved_in: { label: 'Funds moved in', icon: 'arrow-down-left', meaning: 'Funds that came in from another subscription of the same client. Nothing new came from the bank.' },
+        withdrawal: { label: 'Funds paid back', icon: 'landmark', meaning: 'Funds sent back to the client’s bank from this subscription.' },
+        stock_bought: { label: 'Stock bought', icon: 'shopping-cart', meaning: 'A stock was bought for one unit of the subscription.' },
+        stock_sold: { label: 'Stock sold', icon: 'badge-indian-rupee', meaning: 'A stock was sold. Net profit is after brokerage and government charges.' },
+        switch: { label: 'Switched / replaced', icon: 'repeat', meaning: 'A stock was sold and the same money bought another stock right away.' },
+        corporate_action: { label: 'Corporate action', icon: 'building-2', meaning: 'The company changed (merger, demerger…) and the holding became another stock.' },
+        unit_moved_out: { label: 'Unit not replaced', icon: 'log-out', meaning: 'The stock was sold and its money moved to another subscription, so no new stock was bought for this unit.' },
+        basket_bought: { label: 'Rotation bought', icon: 'shopping-basket', meaning: 'A new basket of stocks was bought. It is sold together once the basket reaches its target.' },
+        basket_sold: { label: 'Rotation sold', icon: 'check-check', meaning: 'Every stock in the basket was sold. The profit is paid out or kept, by the plan.' },
+        payout: { label: 'Profit paid out', icon: 'banknote', meaning: 'Profit sent to the client. Capital stays invested; only the profit leaves.' },
+        reinvest: { label: 'Profit reinvested', icon: 'refresh-ccw', meaning: 'On compounding plans the profit is not paid out: it stays in and grows the capital.' },
+      },
+      people, subscriptions: subs.filter(x => x.count), moments, events: EVS,
+    };
+  }
+
+  // ---------- capital movements: passbook ----------
+  const CF = { grp: 'all', sub: 'all', fy: 'all', q: '', lim: 80 };
+  let CAP = null, CAPPTS = [];
+  const GRP = [['all', 'Everything'], ['in', 'Funds in'], ['out', 'Funds out'], ['move', 'Moves'], ['profit', 'Profit']];
+  const G_ICON = { in: 'arrow-down-left', move: 'arrow-left-right', out: 'landmark', payout: 'banknote', kept: 'refresh-ccw', sched: 'calendar-clock' };
+  const fyOf = d => { const y = +d.slice(0, 4), m = +d.slice(5, 7); const s = m >= 4 ? y : y - 1; return `FY ${s}-${String(s + 1).slice(2)}`; };
+  const cmp = v => { const a = Math.abs(v); return (v < 0 ? '−' : '') + (a >= 1e7 ? '₹' + R2(a / 1e7) + ' Cr' : a >= 1e5 ? '₹' + R2(a / 1e5) + ' L' : a >= 1e3 ? '₹' + R2(a / 1e3) + 'K' : '₹' + Math.round(a)); };
+  const monName = k => new Date(k + '-01T00:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+  const num = v => Math.abs(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  function buildCapital(R) {
+    const SUBREC = {}; ['individual', 'basket'].forEach(k => (R.subscriptions?.[k] || []).forEach(x => SUBREC[x.strategy] = x));
+    const subs = [], rows = [];
+    ['individual', 'basket'].forEach(kind => (R.strategies?.[kind] || []).forEach(s => {
+      const r = capitalRows(s, kind, SUBREC[s.strategy]); rows.push(...r);
+      const closed = /closed/i.test(s.status || '');
+      subs.push({ name: s.strategy, kind, state: s.status_label || '', closed, plan: s.payout_type_label || '', start: r.find(x => x.grp !== 'payout')?.date,
+        now: closed ? 0 : +(SUBREC[s.strategy]?.capital ?? r.filter(x => !['payout', 'sched', 'kept'].includes(x.grp)).reduce((a, x) => a + x.amount, 0)) });
+    }));
+    rows.sort((a, b) => a.date.localeCompare(b.date) || (a.type === 'payout') - (b.type === 'payout'));
+    return { subs, rows, asOf: dOnly(R.as_of) };
+  }
+  // One passbook line per movement. In "all plans", the two halves of a move between plans become one line.
+  function passbook(rows, all) {
+    const out = [], used = new Set(); let bal = 0;
+    rows.forEach((r, i) => {
+      if (used.has(i) || r.grp === 'sched') return;
+      let pair = null;
+      if (all && r.grp === 'move') {
+        const ok = (x, k) => k !== i && !used.has(k) && x.grp === 'move' && R2(x.amount) === R2(-r.amount) && x.sub !== r.sub;
+        let j = rows.findIndex((x, k) => ok(x, k) && x.date === r.date);
+        if (j < 0) j = rows.findIndex((x, k) => ok(x, k) && (!x.related || x.related === r.sub) && (!r.related || r.related === x.sub));
+        if (j >= 0) { used.add(j); pair = rows[j]; }
+      }
+      used.add(i);
+      const counts = !['payout', 'kept'].includes(r.grp);
+      if (counts) bal = R2(bal + r.amount + (pair ? pair.amount : 0));
+      out.push({ r, pair, bal: all ? bal : r.bal, counts });
+    });
+    return out.reverse();
+  }
+  function pbWhat(x) {
+    const r = x.r, rel = r.related || 'another plan';
+    if (x.pair) { const [f, t] = r.amount < 0 ? [r.sub, x.pair.sub] : [x.pair.sub, r.sub]; return ['Moved between plans', `${f} → ${t}${x.pair.date !== r.date ? ` · arrived ${longDay(x.pair.date)}` : ''}`]; }
+    return {
+      funding: ['Started the plan', 'First investment from the bank'],
+      top_up: ['Added more funds', r.tu?.mode_label || 'Top-up from the bank'],
+      move_in: ['Moved in', `from ${rel}`], move_out: ['Moved out', `to ${rel}`],
+      withdrawal: ['Capital paid back', 'sent to the bank'], refund: ['Capital paid back', 'sent to the bank'],
+      payout: [r.pending ? 'Profit to be paid' : 'Profit paid', `${r.label}${r.to && r.to !== "Client's bank" ? ' · as ' + r.to.toLowerCase() : ' · to the bank'}`],
+      reinvest: ['Profit kept invested', `${r.label} · compounding`],
+    }[r.type] || [CAP_TYPE[r.type]?.[0] || r.type, r.label || ''];
+  }
+  function renderCapital() {
+    const box = document.getElementById('cap');
+    if (!CAP) { box.innerHTML = '<div class="empty">Loading…</div>'; return; }
+    const { subs, rows } = CAP, all = CF.sub === 'all';
+    const mine = rows.filter(r => all || r.sub === CF.sub);
+    const sum = f => R2(mine.filter(f).reduce((a, r) => a + r.amount, 0));
+    const ss = all ? subs : subs.filter(x => x.name === CF.sub), one = all ? null : ss[0];
+    const capNow = R2(ss.reduce((a, x) => a + x.now, 0));
+    const put = sum(r => r.grp === 'in'), back = -sum(r => r.grp === 'out'), paid = -sum(r => r.grp === 'payout'), kept = sum(r => r.grp === 'kept');
+    const mIn = sum(r => r.type === 'move_in'), mOut = -sum(r => r.type === 'move_out');
+    const nIn = mine.filter(r => r.grp === 'in').length, nPay = mine.filter(r => r.grp === 'payout').length;
+    const sched = mine.filter(r => r.grp === 'sched');
+    const book = passbook(mine, all);
+    const fys = [...new Set(book.map(x => fyOf(x.r.date)))].sort().reverse();
+    if (CF.fy !== 'all' && !fys.includes(CF.fy)) CF.fy = 'all';
+    const inGrp = x => CF.grp === 'all' || (CF.grp === 'profit' ? ['payout', 'kept'].includes(x.r.grp) : CF.grp === 'in' ? x.r.grp === 'in' || (!all && x.r.type === 'move_in') : CF.grp === 'out' ? ['out', 'payout'].includes(x.r.grp) || (!all && x.r.type === 'move_out') : x.r.grp === 'move');
+    const list = book.filter(x => inGrp(x) && (CF.fy === 'all' || fyOf(x.r.date) === CF.fy));
+    const shown = list.slice(0, CF.lim);
+    const grpCount = g => { const save = CF.grp; CF.grp = g; const n = book.filter(x => inGrp(x) && (CF.fy === 'all' || fyOf(x.r.date) === CF.fy)).length; CF.grp = save; return n; };
+    const line = x => {
+      const r = x.r, [what, sub] = pbWhat(x), A = Math.abs(r.amount);
+      let inC = '', outC = '';
+      if (x.pair) inC = `<span class="pb-mv">${icon('arrow-left-right')}${num(A)}</span>`;
+      else if (r.grp === 'kept') inC = `<span class="pb-kept">${num(A)}</span>`;
+      else if (r.amount > 0) inC = `<span class="pb-in${r.grp === 'move' ? ' mv' : ''}">${num(A)}</span>`;
+      else outC = `<span class="pb-out${r.grp === 'payout' ? ' pay' : r.grp === 'move' ? ' mv' : ''}">${num(A)}</span>`;
+      const ic = x.pair ? 'move' : r.grp === 'move' ? 'move' : r.grp === 'payout' ? 'payout' : r.grp === 'kept' ? 'kept' : r.grp;
+      return `<tr class="${x.counts ? '' : 'nc'}">
+        <td class="pb-d">${esc(longDay(r.date))}</td>
+        <td><div class="pb-w"><span class="pb-i ${ic}">${icon(G_ICON[ic])}</span><div><b>${esc(what)}${all && !x.pair ? `<span class="pb-p">${esc(r.sub)}</span>` : ''}${r.pending ? '<span class="pb-due">due</span>' : ''}</b><small>${esc(sub)}</small></div></div></td>
+        <td class="pb-n">${inC || '<span class="pb-z">–</span>'}</td>
+        <td class="pb-n">${outC || '<span class="pb-z">–</span>'}</td>
+        <td class="pb-n pb-b">${num(x.bal)}${x.counts ? '' : `<small>${r.grp === 'kept' ? 'profit kept' : 'from profit'}</small>`}</td></tr>`;
+    };
+    let curFy = '';
+    const body = shown.map(x => { const f = fyOf(x.r.date); const h = f !== curFy ? (curFy = f, `<tr class="pb-fy"><td colspan="5">${esc(f.replace('FY ', 'Financial year '))}</td></tr>`) : ''; return h + line(x); }).join('');
+    box.innerHTML = `
+      <div class="pb-plans">
+        <button type="button" data-csub="all" class="${all ? 'on' : ''}"><b>All plans</b><span>${esc(inrFull(R2(subs.reduce((a, x) => a + x.now, 0))))}</span></button>
+        ${subs.map(x => `<button type="button" data-csub="${esc(x.name)}" class="${CF.sub === x.name ? 'on' : ''} ${x.closed ? 'closed' : ''}"><b>${esc(x.name)}</b><span>${x.closed ? 'Closed' : esc(inrFull(x.now))}</span></button>`).join('')}
+      </div>
+
+      <section class="pb-hero">
+        <div class="pb-box in"><div class="pb-k">${icon('arrow-down-left')}Put in</div><div class="pb-v">${esc(inrFull(put))}</div>
+          <div class="pb-s">${nIn ? `${plural(nIn, 'time')} from the bank` : 'Nothing put in directly'}${!all && mIn ? ` · +${esc(cmp(mIn))} moved in` : ''}</div></div>
+        <div class="pb-arrow">${icon('arrow-right')}</div>
+        <div class="pb-box now"><div class="pb-k">${icon('wallet')}Working now</div><div class="pb-v">${esc(inrFull(capNow))}</div>
+          <div class="pb-s">${one ? `${esc(one.closed ? 'Closed' : one.state)} · ${esc(one.plan)}` : `in ${plural(ss.filter(x => !x.closed).length, 'active plan')}`}${back ? ` · after ${esc(cmp(back))} paid back` : ''}${!all && mOut ? ` · ${esc(cmp(mOut))} moved out` : ''}</div></div>
+        <div class="pb-box back"><div class="pb-k">${icon('banknote')}Got back</div><div class="pb-v">${esc(inrFull(R2(paid + back)))}</div>
+          <div class="pb-s">${paid || back ? [paid ? `${esc(inrFull(paid))} profit (${plural(nPay, 'time')})` : '', back ? `${esc(inrFull(back))} capital` : ''].filter(Boolean).join(' + ') : 'Nothing yet'}</div></div>
+      </section>
+      ${kept ? `<div class="pb-note kept">${icon('refresh-ccw')}<span><b>${esc(inrFull(kept))}</b> of profit was kept invested instead of being paid out (compounding).</span></div>` : ''}
+      ${sched.length ? `<div class="pb-note sched">${icon('calendar-clock')}<span><b>Coming up:</b> ${sched.map(r => `${esc(inrFull(r.amount))} into ${esc(r.sub)} on ${esc(longDay(r.date))}`).join(' · ')}</span></div>` : ''}
+
+      <section class="rbh-card pb-card">
+        <div class="pb-head">
+          <div><b>Passbook</b><small>${one ? esc(one.name) : 'All plans'} · newest first · read it like a bank statement</small></div>
+          <div class="pb-tools">
+            <div class="pb-segs">${GRP.map(([g, l]) => { const n = grpCount(g); return g === 'all' || n ? `<button type="button" data-cgrp="${g}" aria-pressed="${CF.grp === g}">${l}<span>${n}</span></button>` : ''; }).join('')}</div>
+            <select id="cfy" aria-label="Financial year"><option value="all">All years</option>${fys.map(f => `<option ${CF.fy === f ? 'selected' : ''}>${f}</option>`).join('')}</select>
+          </div>
+        </div>
+        <div class="pb-scroll"><table class="pb">
+          <thead><tr><th>Date</th><th>What happened</th><th class="pb-n">Funds in (₹)</th><th class="pb-n">Funds out (₹)</th><th class="pb-n" data-help="Funds working in ${one ? 'this plan' : 'all plans'} after this line">Balance (₹)</th></tr></thead>
+          <tbody>${body || `<tr><td colspan="5"><div class="empty">${icon('search-x')}<div>Nothing here.</div></div></td></tr>`}</tbody>
+        </table></div>
+        ${list.length > shown.length ? `<div class="more"><button class="btn" type="button" id="cmore">${icon('chevrons-down')}Show older · ${list.length - shown.length} more</button></div>` : ''}
+        <div class="pb-legend"><span><i class="in"></i>Funds in: added from the bank${all ? '' : ' or moved in'}</span><span><i class="out"></i>Funds out: capital back to the bank</span><span><i class="pay"></i>Profit paid: from earnings, the balance stays the same</span>${all ? '<span><i class="mv"></i>Moved between plans: the total stays the same</span>' : ''}</div>
+      </section>`;
+    refreshIcons();
+  }
+  document.addEventListener('click', ev => {
+    const t = ev.target;
+    const g = t.closest('[data-cgrp]'); if (g) { CF.grp = g.dataset.cgrp; CF.lim = 80; renderCapital(); return; }
+    const s = t.closest('[data-csub]'); if (s) { CF.sub = s.dataset.csub; CF.fy = 'all'; CF.lim = 80; renderCapital(); return; }
+    if (t.closest('#cmore')) { CF.lim += 80; renderCapital(); }
+  });
+  document.addEventListener('change', ev => { if (ev.target.id === 'cfy') { CF.fy = ev.target.value; CF.lim = 80; renderCapital(); } });
+
   // ---------- start ----------
-  const ck = CLIENTS[QS.get('client')] || CLIENTS.arvind;
+  const CK = CLIENTS[QS.get('client')] ? QS.get('client') : 'arvind';
+  const REPORT_FILE = { '1': 'json.js', '2': 'json_simple.js', arvind: 'json_arvind.js', milind: 'json_milind.js' }[CK];
+  const ck = CLIENTS[CK];
   document.getElementById('who').textContent = ck[0];
   document.getElementById('who-av').textContent = ck[0].split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
   document.getElementById('who-code').textContent = ck[1];
-  document.getElementById('tab-activity').href = 'activity.html' + location.search;
   document.getElementById('tab-report').href = 'index.html' + location.search + '#overview';
-
-  fetch(DATA_URL)
-    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then(d => {
+  document.getElementById('client-sw').innerHTML = Object.entries(CLIENTS).map(([k, [n, c]]) => `<a href="?client=${k}${location.hash}" class="${k === CK ? 'on' : ''} ${c ? 'real' : ''}" data-help="${c ? 'Real client data' : 'Sample data'}">${esc(c ? n.split(' ')[0] + ' ' + n.split(' ').slice(-1)[0] + ' · ' + c : n)}</a>`).join('');
+  function showView() {
+    const cap = location.hash === '#capital';
+    document.getElementById('act').hidden = cap; document.getElementById('cap').hidden = !cap;
+    document.getElementById('tab-activity').classList.toggle('on', !cap); document.getElementById('tab-capital').classList.toggle('on', cap);
+    document.getElementById('crumb-b').textContent = cap ? 'Capital Movements' : 'Activity';
+    document.title = (cap ? 'Capital Movements' : 'Client Activity') + ' · ' + ck[0];
+    document.querySelectorAll('#client-sw a').forEach(x => x.href = x.href.replace(/#.*$/, '') + location.hash);
+    if (cap) renderCapital();
+    tip.hidden = true;
+  }
+  window.addEventListener('hashchange', showView);
+  const getJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status + ' for ' + u); return r.json(); });
+  // Client 1's activity is the backend sample log; the other clients' activity is built from their portfolio data.
+  Promise.all([getJSON(REPORT_FILE), CK === '1' ? getJSON(DATA_URL) : null])
+    .then(([R, A]) => {
+      CAP = buildCapital(R);
+      const d = A || buildActivity(R);
       D = d;
+      document.body.classList.toggle('notime', d.events.length > 0 && d.events.every(e => e.no_time));
       d.events.forEach(e => EV.set(e.id, e));
       d.subscriptions.forEach(s => SUB.set(s.id, s));
       d.people.forEach(p => PPL.set(p.id, p));
-      d.categories.forEach(c => CAT.set(c.key, c));
+      d.categories.forEach(c => { if (c.key === 'money') c.label = 'Funds'; if (c.key === 'trading') c.label = 'Trading Activity'; CAT.set(c.key, c); });
       ACT = d.actions || {};
-      renderStats(); renderSubSelect(); renderAll();
+      renderStats(); renderSubSelect(); renderAll(); showView();
     })
     .catch(err => {
-      document.getElementById('act').innerHTML = `<div class="err"><b>Couldn’t load the activity.</b> ${esc(err.message)}<br>Open this page through VS Code Live Server or the GitHub Pages link — browsers block reading <code>${DATA_URL}</code> from a file opened straight from disk.</div>`;
+      document.getElementById(location.hash === '#capital' ? 'cap' : 'act').innerHTML = `<div class="err"><b>Couldn’t load the data.</b> ${esc(err.message)}<br>Open this page through VS Code Live Server or the GitHub Pages link — browsers block reading the data files from a page opened straight from disk.</div>`;
+      showView();
     });
   refreshIcons();
 </script>

@@ -1214,7 +1214,7 @@
           <div class="cl-btns"><button class="btn" type="button"><i data-lucide="download" class="ic"></i>Download Report</button><button class="btn" type="button"><i data-lucide="edit-2" class="ic"></i>Edit Profile</button></div>
         </div></section>
 
-        <nav class="client-tabs" aria-label="Client sections"><a><i data-lucide="user" class="ic"></i>Profile</a><a><i data-lucide="layers" class="ic"></i>Subscriptions</a><a><i data-lucide="briefcase" class="ic"></i>Holdings</a><a><i data-lucide="history" class="ic"></i>Order History</a><a><i data-lucide="arrow-left-right" class="ic"></i>Capital Movements</a><a><i data-lucide="wallet" class="ic"></i>Payouts</a><a><i data-lucide="ban" class="ic"></i>Restrictions</a><a href="activity.html" data-ctab="activity" id="tab-activity"><i data-lucide="activity" class="ic"></i>Activity</a><a href="#overview" data-ctab="report"><i data-lucide="file-text" class="ic"></i>Report</a></nav>
+        <nav class="client-tabs" aria-label="Client sections"><a><i data-lucide="user" class="ic"></i>Profile</a><a><i data-lucide="layers" class="ic"></i>Subscriptions</a><a><i data-lucide="briefcase" class="ic"></i>Holdings</a><a><i data-lucide="history" class="ic"></i>Order History</a><a href="activity.html#capital" data-ctab="capital" id="tab-capital"><i data-lucide="arrow-left-right" class="ic"></i>Capital Movements</a><a><i data-lucide="wallet" class="ic"></i>Payouts</a><a><i data-lucide="ban" class="ic"></i>Restrictions</a><a href="activity.html" data-ctab="activity" id="tab-activity"><i data-lucide="activity" class="ic"></i>Activity</a><a href="#overview" data-ctab="report"><i data-lucide="file-text" class="ic"></i>Report</a></nav>
         </div></div>
 
         <section class="rbh-card report-card" id="report-card" hidden>
@@ -4916,7 +4916,7 @@
       const s0 = STRATEGIES.find(x => slug(x.strategy) === hash);
       const inReport = hash === 'overview' || !!s0;
       // The Activity tab (and any other hash) is its own page: activity.html.
-      if (!inReport) { location.replace('activity.html' + location.search); return; }
+      if (!inReport) { location.replace('activity.html' + location.search + (hash === 'capital' ? '#capital' : '')); return; }
       document.getElementById('root').classList.toggle('report-focus', inReport);
       document.getElementById('root').classList.remove('ov-fit');   // overview scrolls as a page (profit graph above the table)
       document.getElementById('root').classList.remove('dt-fit');   // strategy pages use normal page scroll (no fit-to-screen inner scrolling)
@@ -4989,6 +4989,7 @@
       document.getElementById('who-av').textContent = nm.slice(0, 2).toUpperCase();
       document.getElementById('who-code').textContent = data.client?.client_code || '';
       document.getElementById('tab-activity').href = 'activity.html' + location.search;
+      document.getElementById('tab-capital').href = 'activity.html' + location.search + '#capital';
       const pre = document.getElementById('dr-preset'), cust = document.getElementById('dr-custom');
       const fromI = document.getElementById('dr-from'), toI = document.getElementById('dr-to');
       pre.onchange = () => { cust.hidden = pre.value !== 'custom'; if (pre.value !== 'custom') setRange(pre.value); else if (fromI.value || toI.value) setRange('custom', fromI.value, toI.value); };
@@ -5010,12 +5011,13 @@
     }
 
     // ---------- Send report: pick period + subscriptions → PDF preview on letterhead → download / send ----------
-    // Company details for the letterhead. Placeholders in [brackets] — fill in the real ones before going live.
+    // Company details for the letterhead.
     const COMPANY = {
-      name: 'RBH Trading Platform',
-      address: '[Registered office address]',
-      contact: '[support email] · [phone] · [website]',
-      reg: 'SEBI Reg. No. [to be added] · CIN [to be added]',
+      name: 'Rainmakers Broking House',
+      address: 'Office No. 124, Siddharth Towers, Kothrud, Pune 411038',
+      support: '9325455678 / 9822477879',
+      whatsapp: '9049 775 678',
+      email: 'rainmakersbh@gmail.com',
     };
     // Same presets as the header date filter, without touching the page.
     function rangeFor(preset, from, to) {
@@ -5617,8 +5619,8 @@
       ev.sort((a, b) => a[0] - b[0]);
       const booked = ev.reduce((a, e) => a + e[1], 0), maxB = Math.max(1, ...rows.map(r => Math.abs(r.realized)));
       const nI = rows.filter(r => !r.s.baskets).length, nB = rows.length - nI;
-      let h = `<header class="lh2"><div class="lh-brand">${logo}<div><b>RBH</b><small>Trading Platform</small></div></div>
-          <div class="lh-co"><b>${esc(COMPANY.name)}</b><br>${esc(COMPANY.address)}<br>${esc(COMPANY.contact)}<br>${esc(COMPANY.reg)}</div></header>
+      let h = `<header class="lh2"><div class="lh-brand">${logo}<div><b>Rainmakers</b><small>Broking House</small></div></div>
+          <div class="lh-co"><b>${esc(COMPANY.name)}</b><br>${esc(COMPANY.address)}<br><i>Back office &amp; support</i> ${esc(COMPANY.support)} · <i>WhatsApp</i> ${esc(COMPANY.whatsapp)}<br><i>Email</i> <a href="mailto:${esc(COMPANY.email)}">${esc(COMPANY.email)}</a></div></header>
         <div class="hero"><div class="hero-l"><small>${open ? 'Open positions' : 'Portfolio report'}</small><h1>${esc(c.name || 'Client')}</h1>
             <p>${[c.client_code ? `Client code ${esc(c.client_code)}` : '', c.email ? esc(c.email) : ''].filter(Boolean).join(' · ')}</p></div>
           <div class="hero-r">${SR.P ? `<div><small>${open ? 'Capital movement' : 'Period'}</small><b>${esc(SR.P.label)}</b></div>` : ''}<div><small>As on</small><b>${pDay(DATA.as_of)}</b></div>            <div><small>Subscriptions</small><b>${[nI ? `${nI} individual` : '', nB ? `${nB} basket${nB === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ')}</b></div></div></div>`;
@@ -5689,7 +5691,7 @@
             <li>A <b>basket</b> sells all its stocks together when it reaches its target; each new rotation is bought with the money from the last one. ${open ? 'All rotations are listed, with the stocks of the running one.' : `${rangeOn() ? 'The rotations of the period' : 'All rotations'} are listed, each with its stocks.`}</li>
             ${open ? `<li>This report shows the stocks held today and how profit was booked.${SR.cap ? ` Top-ups and money in &amp; out cover ${esc(SR.P.from ? `${SR.P.label} (${pDay(SR.P.from)} to ${pDay(SR.P.to)})` : `all time, up to ${pDay(SR.P.to)}`)}.` : ' Top-ups and money in &amp; out are in the full statement.'}</li>` : ''}
             ${SR.P && !open ? `<li>Profit booked, graphs and rotations cover ${esc(SR.P.from ? `${SR.P.label} (${pDay(SR.P.from)} to ${pDay(SR.P.to)})` : `all time, up to ${pDay(SR.P.to)}`)}${SR.cap ? ', and so do the top-ups and money in &amp; out' : ''}. Current value, stocks held, unrealized P&amp;L and the unit-wise graph are as on ${esc(date(DATA.as_of))}.</li>` : ''}
-            <li>This is a computer-generated report and does not require a signature. Please report any difference within 30 days to ${esc(COMPANY.contact)}.</li></ol></section>`;
+            <li>This is a computer-generated report and does not require a signature. Please report any difference within 30 days to ${esc(COMPANY.email)} or ${esc(COMPANY.support)}.</li></ol></section>`;
           const k = pages.lastIndexOf('</section>');
           return pages.slice(0, k) + notes + pages.slice(k);
         });
@@ -5711,7 +5713,7 @@
         .lh { display: flex; justify-content: space-between; align-items: flex-start; }
         .lh-brand { display: flex; align-items: center; gap: 8px; } .lh-brand svg { width: 52px; height: 28px; }
         .lh-brand b { display: block; font: 700 19pt Archivo, sans-serif; color: #0f172a; line-height: 1; } .lh-brand small { display: block; font-size: 6.5pt; letter-spacing: .2em; text-transform: uppercase; color: #64748b; margin-top: 3px; }
-        .lh-co { text-align: right; font-size: 7.5pt; line-height: 1.55; color: #475569; } .lh-co b { color: #0f172a; font-size: 9pt; }
+        .lh-co { text-align: right; font-size: 7.5pt; line-height: 1.55; color: #475569; } .lh-co b { color: #0f172a; font-size: 9pt; } .lh-co i { font-style: normal; color: #94a3b8; }
         .lh-rule { border-top: 2px solid #1e3a8a; border-bottom: 1px solid #1e3a8a; height: 4px; margin: 8px 0 12px; }
         h1 { text-align: center; font: 700 14pt Archivo, sans-serif; letter-spacing: .12em; text-transform: uppercase; margin: 0; color: #0f172a; }
         .period { text-align: center; margin: 2px 0 10px; color: #334155; }
