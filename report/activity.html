@@ -855,7 +855,7 @@
         ${box('money', 'wallet', 'Total invested', esc(inrFull(total(added))), added.length ? 'add' : '', added.length ? `${plural(added.length, 'time')}${capBack.length ? ` · ${esc(inrFull(total(capBack)))} paid back` : ''}` : 'Nothing invested in these dates', 'Funds the client put in: first investments and top-ups. Click to see only fund movements.')}
         ${box('trading', prof < 0 ? 'trending-down' : 'trending-up', 'Profit earned', nP || nL ? (prof < 0 ? '−' : '+') + esc(inrFull(Math.abs(prof))) : '₹0', nP || nL ? (prof < 0 ? 'neg' : 'pos') : '', nP || nL ? `${nP} in profit · ${nL} at a loss` : 'Nothing sold yet', 'Net profit after charges from everything sold. Click to see only trading activity.')}
         ${box('payout', 'banknote', 'Paid out to the client', esc(inrFull(total(paid))), paid.length ? 'pay' : '', paid.length ? `${plural(paid.length, 'time')} · last on ${esc(longDay(paid[0].date))}` : 'Nothing paid out', 'Profit sent to the client. Capital stays invested. Click to see only payouts.')}
-        ${box('payout', 'refresh-ccw', 'Compounded', esc(inrFull(comp)), reinv.length ? 'pay' : '', reinv.length ? `kept invested ${plural(reinv.length, 'time')}` : hasComp ? 'Nothing compounded in these dates' : 'No compounding plan', 'Profit kept invested on compounding plans instead of being paid out.')}
+        ${box('payout', 'refresh-ccw', 'Compounded', esc(inrFull(comp)), reinv.length ? 'pay' : '', reinv.length ? `kept invested ${plural(reinv.length, 'time')}` : hasComp ? 'Nothing compounded in these dates' : 'No compounding subscription', 'Profit kept invested on compounding subscriptions instead of being paid out.')}
       </div>`;
   }
 
@@ -1233,7 +1233,7 @@
         { key: 'subscription', label: 'Subscriptions', icon: 'layers', color: '#7c5cf0', meaning: 'A subscription was started or closed.' },
         { key: 'money', label: 'Funds', icon: 'wallet', color: '#16a34a', meaning: 'Funds came in or went out: first investment, top-ups, moves between subscriptions and funds paid back.' },
         { key: 'trading', label: 'Trading Activity', icon: 'candlestick-chart', color: '#2f80ed', meaning: 'Stocks were bought or sold: basket rotations, single stocks, switches and replacements.' },
-        { key: 'payout', label: 'Payouts', icon: 'banknote', color: '#0d9488', meaning: 'Profit paid out to the client, or kept invested for compounding plans.' },
+        { key: 'payout', label: 'Payouts', icon: 'banknote', color: '#0d9488', meaning: 'Profit paid out to the client, or kept invested for compounding subscriptions.' },
       ],
       actions: {
         subscription_created: { label: 'Subscribed', icon: 'circle-plus', meaning: 'The client started this subscription. Its first money and units are shown below.' },
@@ -1250,9 +1250,9 @@
         corporate_action: { label: 'Corporate action', icon: 'building-2', meaning: 'The company changed (merger, demerger…) and the holding became another stock.' },
         unit_moved_out: { label: 'Unit not replaced', icon: 'log-out', meaning: 'The stock was sold and its money moved to another subscription, so no new stock was bought for this unit.' },
         basket_bought: { label: 'Rotation bought', icon: 'shopping-basket', meaning: 'A new basket of stocks was bought. It is sold together once the basket reaches its target.' },
-        basket_sold: { label: 'Rotation sold', icon: 'check-check', meaning: 'Every stock in the basket was sold. The profit is paid out or kept, by the plan.' },
+        basket_sold: { label: 'Rotation sold', icon: 'check-check', meaning: 'Every stock in the basket was sold. The profit is paid out or kept, by the subscription.' },
         payout: { label: 'Profit paid out', icon: 'banknote', meaning: 'Profit sent to the client. Capital stays invested; only the profit leaves.' },
-        reinvest: { label: 'Profit reinvested', icon: 'refresh-ccw', meaning: 'On compounding plans the profit is not paid out: it stays in and grows the capital.' },
+        reinvest: { label: 'Profit reinvested', icon: 'refresh-ccw', meaning: 'On compounding subscriptions the profit is not paid out: it stays in and grows the capital.' },
       },
       people, subscriptions: subs.filter(x => x.count), moments, events: EVS,
     };
@@ -1299,10 +1299,10 @@
     return out.reverse();
   }
   function pbWhat(x) {
-    const r = x.r, rel = r.related || 'another plan';
-    if (x.pair) { const [f, t] = r.amount < 0 ? [r.sub, x.pair.sub] : [x.pair.sub, r.sub]; return ['Moved between plans', `${f} → ${t}${x.pair.date !== r.date ? ` · arrived ${longDay(x.pair.date)}` : ''}`]; }
+    const r = x.r, rel = r.related || 'another subscription';
+    if (x.pair) { const [f, t] = r.amount < 0 ? [r.sub, x.pair.sub] : [x.pair.sub, r.sub]; return ['Moved between subscriptions', `${f} → ${t}${x.pair.date !== r.date ? ` · arrived ${longDay(x.pair.date)}` : ''}`]; }
     return {
-      funding: ['Started the plan', 'First investment from the bank'],
+      funding: ['Started the subscription', 'First investment from the bank'],
       top_up: ['Top-up', `New funds from the bank${r.tu?.mode_label ? ' · ' + r.tu.mode_label.toLowerCase() : ''}${r.tu?.before && r.tu?.after ? ` (${r.tu.before.units} → ${r.tu.after.units} units)` : ''}`],
       move_in: ['Moved in', `from ${rel}`], move_out: ['Moved out', `to ${rel}`],
       withdrawal: ['Capital paid back', 'sent to the bank'], refund: ['Capital paid back', 'sent to the bank'],
@@ -1346,7 +1346,7 @@
     plot.onmouseleave = () => { tip.hidden = true; g.setAttribute('visibility', 'hidden'); hot.setAttribute('visibility', 'hidden'); };
   }
   // ---------- graph view of the passbook: two plain charts a new user can read at a glance ----------
-  const GV = { in: ['Put in', 'From the bank: first investment and top-ups'], pay: ['Paid to you', 'Profit and capital sent to the bank'], kept: ['Compounded', 'Profit kept invested — not sent to the bank'] };
+  const GV = { in: ['Investment', 'From the bank: first investment and top-ups'], pay: ['Payout', 'Profit and capital sent to the bank'], kept: ['Compounded', 'Profit kept invested — not sent to the bank'] };
   const axisL = v => v >= 1e7 ? R2(v / 1e7) + ' Cr' : v >= 1e5 ? R2(v / 1e5) + ' L' : v >= 1e3 ? R2(v / 1e3) + 'K' : String(Math.round(v));
   const niceMax = v => { if (v <= 0) return 1; v *= 1.04; const p = 10 ** Math.floor(Math.log10(v)), n = v / p; return ([1, 1.2, 1.6, 2, 2.4, 3, 4, 5, 6, 8, 10].find(s => n <= s) || 10) * p; };
   let CG_DATA = null;
@@ -1497,7 +1497,7 @@
     } else if (r.grp === 'kept') {
       sign = r.amount < 0 ? '−' : '+';
       if (rot) rotSteps(); else saleSteps();
-      step('refresh-ccw', `${esc(inrFull(A))} ${r.amount < 0 ? 'loss taken from' : 'kept invested in'} ${esc(r.sub)}`, 'Compounding plan: profit is not paid out, it is used for the next buys');
+      step('refresh-ccw', `${esc(inrFull(A))} ${r.amount < 0 ? 'loss taken from' : 'kept invested in'} ${esc(r.sub)}`, 'Compounding subscription: profit is not paid out, it is used for the next buys');
       step('scale', 'Capital figure did not change', `${esc(inrFull(after))} — compounding grows the money at work, not the capital put in`, 'end');
       short = r.amount < 0 ? `${r.sub} had a loss of ${inrFull(A)} on these sales.` : `${r.sub} made ${inrFull(A)} profit and kept it invested instead of paying it out.`;
     } else { sign = r.amount < 0 ? '−' : '+'; short = sub; step('circle', esc(what), esc(sub)); }
@@ -1560,10 +1560,10 @@
     if (!list.some(x => cmKey(x) === CF.sel)) CF.sel = shown[0] ? cmKey(shown[0]) : '';
     box.innerHTML = `
       <div class="ck-row">
-        ${kpi('Put in', esc(inrFull(put)), nIn ? `${plural(nIn, 'time')} from the bank${!all && mIn ? ` · +${esc(cmp(mIn))} moved in` : ''}` : (!all && mIn ? `${esc(cmp(mIn))} moved in from other plans` : 'Nothing put in'))}
-        ${kpi('Working now', esc(inrFull(capNow)), one ? `${esc(one.closed ? 'Closed' : one.state)} · ${esc(one.plan)}${mOut ? ` · ${esc(cmp(mOut))} moved out` : ''}` : `in ${plural(ss.filter(x => !x.closed).length, 'active plan')}`, 'main')}
-        ${kpi('Got back', esc(inrFull(R2(paid + back))), paid || back ? [paid ? `${esc(cmp(paid))} profit · ${plural(nPay, 'payout')}` : '', back ? `${esc(cmp(back))} capital` : ''].filter(Boolean).join(' + ') : 'Nothing yet', paid || back ? '' : 'zero')}
-        ${kpi('Compounded', esc(inrFull(kept)), kept ? `profit kept invested ${plural(nKept, 'time')}` : hasComp ? 'Not on this plan' : 'No compounding plan', kept ? '' : 'zero')}
+        ${kpi('Investment', esc(inrFull(put)), nIn ? `${plural(nIn, 'time')} from the bank${!all && mIn ? ` · +${esc(cmp(mIn))} moved in` : ''}` : (!all && mIn ? `${esc(cmp(mIn))} moved in from other subscriptions` : 'Nothing invested'))}
+        ${kpi('Invested', esc(inrFull(capNow)), one ? `${esc(one.closed ? 'Closed' : one.state)} · ${esc(one.plan)}${mOut ? ` · ${esc(cmp(mOut))} moved out` : ''}` : `in ${plural(ss.filter(x => !x.closed).length, 'active subscription')}`, 'main')}
+        ${kpi('Payout', esc(inrFull(R2(paid + back))), paid || back ? [paid ? `${esc(cmp(paid))} profit · ${plural(nPay, 'payout')}` : '', back ? `${esc(cmp(back))} capital` : ''].filter(Boolean).join(' + ') : 'Nothing yet', paid || back ? '' : 'zero')}
+        ${kpi('Compounded', esc(inrFull(kept)), kept ? `profit kept invested ${plural(nKept, 'time')}` : hasComp ? 'Not on this subscription' : 'No compounding subscription', kept ? '' : 'zero')}
       </div>
       ${sched.length ? `<div class="pb-note sched">${icon('calendar-clock')}<span><b>Coming up:</b> ${sched.map(r => `${esc(inrFull(r.amount))} into ${esc(r.sub)} on ${esc(longDay(r.date))}`).join(' · ')}</span></div>` : ''}
 
